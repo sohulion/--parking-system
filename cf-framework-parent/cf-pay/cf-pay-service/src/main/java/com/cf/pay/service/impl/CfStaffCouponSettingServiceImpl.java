@@ -1,24 +1,27 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfStaffCouponSettingMapper;
 import com.cf.pay.domain.CfStaffCouponSetting;
-import com.cf.pay.domain.CfStaffCouponSettingExample;
 import com.cf.pay.domain.request.CfStaffCouponSettingQuery;
 import com.cf.pay.service.CfCouponActivityService;
 import com.cf.pay.service.CfStaffCouponSettingService;
 import com.cf.ucenter.service.CfStaffService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfStaffCouponSettingServiceImpl implements CfStaffCouponSettingService {
 
@@ -26,7 +29,7 @@ public class CfStaffCouponSettingServiceImpl implements CfStaffCouponSettingServ
     private CfStaffCouponSettingMapper cfStaffCouponSettingMapper;
     @Autowired
     private IdWorker idWorker;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfStaffService cfStaffService;
     @Autowired
     private CfCouponActivityService cfCouponActivityService;
@@ -65,7 +68,7 @@ public class CfStaffCouponSettingServiceImpl implements CfStaffCouponSettingServ
 
     @Override
     public CfStaffCouponSetting update(CfStaffCouponSetting cfStaffCouponSetting) {
-        cfStaffCouponSettingMapper.updateByPrimaryKey(cfStaffCouponSetting);
+        cfStaffCouponSettingMapper.updateById(cfStaffCouponSetting);
         return cfStaffCouponSetting;
     }
 
@@ -75,7 +78,7 @@ public class CfStaffCouponSettingServiceImpl implements CfStaffCouponSettingServ
         cfStaffService.checkStaffExistByEmployerIdAndStaffId(employerId, cfStaffCouponSetting.getStaffId(), "no");
         //检查优惠券活动是否存在，以及该活动是否属于当前店主
         cfCouponActivityService.checkActivityAscription(employerId, cfStaffCouponSetting.getCouponActivityId());
-        CfStaffCouponSetting staffCouponSetting = cfStaffCouponSettingMapper.selectByPrimaryKey(cfStaffCouponSetting.getId());
+        CfStaffCouponSetting staffCouponSetting = cfStaffCouponSettingMapper.selectById(cfStaffCouponSetting.getId());
         if(staffCouponSetting==null || staffCouponSetting.getId()==null){
             ExceptionCast.cast(CommonCode.NO_MORE_DATAS);
         }
@@ -85,48 +88,48 @@ public class CfStaffCouponSettingServiceImpl implements CfStaffCouponSettingServ
 
     @Override
     public Integer delete(String id) {
-        return cfStaffCouponSettingMapper.deleteByPrimaryKey(id);
+        return cfStaffCouponSettingMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfStaffCouponSettingQuery cfStaffCouponSettingQuery) {
-        return cfStaffCouponSettingMapper.deleteByExample(getExampleByQuery(cfStaffCouponSettingQuery));
+        return cfStaffCouponSettingMapper.delete(getExampleByQuery(cfStaffCouponSettingQuery));
     }
 
     @Override
     public CfStaffCouponSetting findById(String id) {
-        return cfStaffCouponSettingMapper.selectByPrimaryKey(id);
+        return cfStaffCouponSettingMapper.selectById(id);
     }
 
     @Override
-    public CfStaffCouponSettingExample getExampleByQuery(CfStaffCouponSettingQuery cfStaffCouponSettingQuery) {
-        CfStaffCouponSettingExample cfStaffCouponSettingExample = new CfStaffCouponSettingExample();
-        CfStaffCouponSettingExample.Criteria criteria = cfStaffCouponSettingExample.createCriteria();
+    public QueryWrapper<CfStaffCouponSetting> getExampleByQuery(CfStaffCouponSettingQuery cfStaffCouponSettingQuery) {
+        QueryWrapper<CfStaffCouponSetting> cfStaffCouponSettingExample = Wrappers.query();
+        QueryWrapper<CfStaffCouponSetting> criteria = cfStaffCouponSettingExample;
         if(StringUtils.isNotEmpty(cfStaffCouponSettingQuery.getCouponActivityId())){
-            criteria.andCouponActivityIdEqualTo(cfStaffCouponSettingQuery.getCouponActivityId());
+            criteria.eq("coupon_activity_id", cfStaffCouponSettingQuery.getCouponActivityId());
         }
         if(cfStaffCouponSettingQuery.getCouponType()!=null){
-            criteria.andCouponTypeEqualTo(cfStaffCouponSettingQuery.getCouponType());
+            criteria.eq("coupon_type", cfStaffCouponSettingQuery.getCouponType());
         }
         if(cfStaffCouponSettingQuery.getStaffId()!=null){
-            criteria.andStaffIdEqualTo(cfStaffCouponSettingQuery.getStaffId());
+            criteria.eq("staff_id", cfStaffCouponSettingQuery.getStaffId());
         }
         if(cfStaffCouponSettingQuery.getCouponActivityId()!=null){
-            criteria.andCouponActivityIdEqualTo(cfStaffCouponSettingQuery.getCouponActivityId());
+            criteria.eq("coupon_activity_id", cfStaffCouponSettingQuery.getCouponActivityId());
         }
         if(cfStaffCouponSettingQuery.getCouponActivityIds()!=null && cfStaffCouponSettingQuery.getCouponActivityIds().size()>0){
-            criteria.andCouponActivityIdIn(cfStaffCouponSettingQuery.getCouponActivityIds());
+            criteria.in("coupon_activity_id", cfStaffCouponSettingQuery.getCouponActivityIds());
         }
         return cfStaffCouponSettingExample;
     }
 
     @Override
     public List<CfStaffCouponSetting> getListByQuery(CfStaffCouponSettingQuery cfStaffCouponSettingQuery) {
-        return cfStaffCouponSettingMapper.selectByExample(getExampleByQuery(cfStaffCouponSettingQuery));
+        return cfStaffCouponSettingMapper.selectList(getExampleByQuery(cfStaffCouponSettingQuery));
     }
 
     @Override
     public Integer countByQuery(CfStaffCouponSettingQuery cfStaffCouponSettingQuery) {
-        return cfStaffCouponSettingMapper.countByExample(getExampleByQuery(cfStaffCouponSettingQuery));
+        return cfStaffCouponSettingMapper.selectCount(getExampleByQuery(cfStaffCouponSettingQuery)).intValue();
     }
 }

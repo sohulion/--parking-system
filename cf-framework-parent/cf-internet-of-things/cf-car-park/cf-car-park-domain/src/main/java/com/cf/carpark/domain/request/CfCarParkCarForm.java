@@ -1,16 +1,16 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfCarParkCarForm implements Serializable {
     private String id;
-    @ApiModelProperty(value = "车牌号", required = true)
+    @Schema(description = "车牌号", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "^[\\u0391-\\uFFE5A-Za-z]{1}[A-Z0-9]{5,6}[\\u0391-\\uFFE5A-Z0-9]{1,2}$", message = "车牌号不合法")
     private String numberPlate;
 
@@ -29,7 +29,7 @@ public class CfCarParkCarForm implements Serializable {
     private Long createTime;
 
     private Long updateTime;
-    @ApiModelProperty(value = "类型(0-已删除/1-审核中/2-正常)", required = false)
+    @Schema(description = "类型(0-已删除/1-审核中/2-正常)")
     private Byte status;
 
     private String identityImage;

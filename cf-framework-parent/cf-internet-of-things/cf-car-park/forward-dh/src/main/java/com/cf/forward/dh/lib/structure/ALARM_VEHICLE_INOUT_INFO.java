@@ -8,7 +8,7 @@ import com.sun.jna.Pointer;
  * {@link NetSDKLib#NET_ALARM_VEHICLE_INOUT}
  *
  * @author 47040
- * @since Created in 2020/12/17 11:17
+ * @since Created in 2026/11/23 17:35
  */
 public class ALARM_VEHICLE_INOUT_INFO extends NetSDKLib.SdkStructure {
     /**

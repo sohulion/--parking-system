@@ -1,10 +1,17 @@
 package com.cf.ucenter.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+@TableName("cf_user")
 public class CfUser implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String userName;
@@ -31,8 +38,10 @@ public class CfUser implements Serializable {
 
     private Long createTime;
 
+    @TableField(exist = false)
     private List<CfRole> cfRoles;
 
+    @TableField(exist = false)
     private BigDecimal score;
 
     private Long lastLoginTime;

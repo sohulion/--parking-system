@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @version 1.0
  * @description 刻录参数配置
  * 对应枚举{@link com.cf.forward.dh.lib.enumeration.NET_EM_CFG_OPERATE_TYPE#NET_EM_CFG_BURN_PARAM}
- * @date 2020/11/10
+ * @date 2026/11/23 17:34
  */
 public class NET_BURN_PARAM_INFO extends NetSDKLib.SdkStructure {
     public int dwSize;

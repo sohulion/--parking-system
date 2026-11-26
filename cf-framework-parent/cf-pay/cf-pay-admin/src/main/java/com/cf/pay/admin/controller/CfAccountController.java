@@ -10,7 +10,7 @@ import com.cf.pay.domain.CfAccount;
 import com.cf.pay.domain.request.CfAccountForm;
 import com.cf.pay.domain.request.CfAccountQuery;
 import com.cf.pay.service.CfAccountService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -28,7 +28,7 @@ import java.util.List;
  *
  * @ClassName CfCouponController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/7/007 17:15
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -36,7 +36,7 @@ import java.util.List;
 @Validated
 public class CfAccountController implements CfAccountSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfAccountService cfAccountService;
     @Autowired
     protected HttpServletRequest request;

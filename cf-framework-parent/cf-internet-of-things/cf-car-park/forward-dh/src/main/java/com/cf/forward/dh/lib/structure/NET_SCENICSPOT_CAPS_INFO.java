@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 景物信息记录能力集
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 17:20
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_SCENICSPOT_CAPS_INFO extends NetSDKLib.SdkStructure {
     /**

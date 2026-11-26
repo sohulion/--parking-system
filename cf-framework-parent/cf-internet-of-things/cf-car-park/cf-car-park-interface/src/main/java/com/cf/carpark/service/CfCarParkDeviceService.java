@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkDevice;
-import com.cf.carpark.domain.CfCarParkDeviceExample;
 import com.cf.carpark.domain.request.CfCarParkDeviceQuery;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -13,7 +14,7 @@ import java.util.Map;
  *
  * @ClassName CfCarParkDeviceService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/1/001 15:10
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkDeviceService {
@@ -65,7 +66,7 @@ public interface CfCarParkDeviceService {
 
     Integer updateByQuery(CfCarParkDevice cfCarParkDevice, CfCarParkDeviceQuery cfCarParkDeviceQuery);
 
-    public CfCarParkDeviceExample getExampleByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery);
+    public QueryWrapper<CfCarParkDevice> getExampleByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery);
 
     public List<CfCarParkDevice> getListByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery);
 

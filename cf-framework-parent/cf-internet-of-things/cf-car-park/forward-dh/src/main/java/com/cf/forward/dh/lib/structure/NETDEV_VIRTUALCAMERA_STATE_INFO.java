@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/8/27 16:35
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NETDEV_VIRTUALCAMERA_STATE_INFO  extends NetSDKLib.SdkStructure {
 

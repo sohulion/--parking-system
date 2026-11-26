@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfUserRole;
-import com.cf.ucenter.domain.CfUserRoleExample;
 import com.cf.ucenter.request.CfUserRoleQuery;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  *
  * @ClassName CfUserRoleService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/6/006 14:57
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfUserRoleService {
@@ -69,7 +70,7 @@ public interface CfUserRoleService {
      */
     CfUserRole addByUidAndRoleKey(String uid, String flagKey);
 
-    CfUserRoleExample getExampleByQuery(CfUserRoleQuery cfUserRoleQuery);
+    QueryWrapper<CfUserRole> getExampleByQuery(CfUserRoleQuery cfUserRoleQuery);
 
     List<CfUserRole> getListByQuery(CfUserRoleQuery cfUserRoleQuery);
 

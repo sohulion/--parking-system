@@ -1,5 +1,7 @@
 package com.cf.ucenter.auth;
 
+
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -17,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 @EntityScan("com.cf.framework.domain.ucenter.dao")//扫描实体类
 @ComponentScan(basePackages={"com.cf.ucenter.auth"})//扫描接口
 @ComponentScan(basePackages={"com.cf.framework"})//扫描common下的所有类
+@EnableDubbo(scanBasePackages = "com.cf.ucenter.auth.service")
 @MapperScan("com.cf.ucenter.dao.mapper")
 @SpringBootApplication
 public class UcenterAuthApplication {

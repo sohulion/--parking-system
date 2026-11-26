@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.DH_MAX_PERSON_INFO_LEN;
  * className：CUSTOM_PERSON_INFO
  * description：
  * author：251589
- * createTime：2020/12/28 11:08
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

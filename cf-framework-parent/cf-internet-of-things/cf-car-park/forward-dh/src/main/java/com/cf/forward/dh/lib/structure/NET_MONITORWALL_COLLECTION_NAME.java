@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_DEVICE_NAME_LEN;
  * 电视墙预案名称 拆分自{@link NET_IN_MONITORWALL_GET_COLL_SCHD}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 9:28
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_MONITORWALL_COLLECTION_NAME extends NetSDKLib.SdkStructure {
     /**

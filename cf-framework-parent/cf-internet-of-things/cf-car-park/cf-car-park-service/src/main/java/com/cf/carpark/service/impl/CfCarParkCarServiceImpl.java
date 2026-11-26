@@ -1,8 +1,11 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkCarMapper;
 import com.cf.carpark.domain.CfCarParkCar;
-import com.cf.carpark.domain.CfCarParkCarExample;
 import com.cf.carpark.domain.request.CfCarParkCarQuery;
 import com.cf.carpark.domain.request.CfCarParkUseLogQuery;
 import com.cf.framework.domain.carpark.response.CarParkCode;
@@ -12,7 +15,7 @@ import com.cf.framework.utils.DbUtils;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,10 +28,10 @@ import java.util.Map;
  *
  * @ClassName CfCarParkCarService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/29/029 7:06
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkCarServiceImpl implements com.cf.carpark.service.CfCarParkCarService {
 
@@ -50,7 +53,7 @@ public class CfCarParkCarServiceImpl implements com.cf.carpark.service.CfCarPark
         List<CfCarParkCar> cfCarParkCars = mapperSelectByQuery(cfCarParkCarQuery);
         if(cfCarParkCars!=null && cfCarParkCars.size()>0){
             cfCarParkCar.setId(cfCarParkCars.get(0).getId());
-            cfCarParkCarMapper.updateByPrimaryKey(cfCarParkCar);
+            cfCarParkCarMapper.updateById(cfCarParkCar);
         }else{
             cfCarParkCar.setCreateTime(System.currentTimeMillis());
             cfCarParkCarMapper.insert(cfCarParkCar);
@@ -77,30 +80,30 @@ public class CfCarParkCarServiceImpl implements com.cf.carpark.service.CfCarPark
 
     @Override
     public Integer delete(String id) {
-        return cfCarParkCarMapper.deleteByPrimaryKey(id);
+        return cfCarParkCarMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkCarQuery cfCarParkCarQuery) {
-        return cfCarParkCarMapper.deleteByExample(getExampleByQuery(cfCarParkCarQuery));
+        return cfCarParkCarMapper.delete(getExampleByQuery(cfCarParkCarQuery));
     }
 
     @Override
     public CfCarParkCar update(CfCarParkCar cfCarParkCar) {
         handleCfCarParkCarDefaultValue(cfCarParkCar);
         cfCarParkCar.setUpdateTime(System.currentTimeMillis());
-        cfCarParkCarMapper.updateByPrimaryKeySelective(cfCarParkCar);
+        cfCarParkCarMapper.updateById(cfCarParkCar);
         return cfCarParkCar;
     }
 
     @Override
     public Integer updateByQuery(CfCarParkCar cfCarParkCar, CfCarParkCarQuery cfCarParkCarQuery) {
-        return cfCarParkCarMapper.updateByExampleSelective(cfCarParkCar, getExampleByQuery(cfCarParkCarQuery));
+        return cfCarParkCarMapper.update(cfCarParkCar, getExampleByQuery(cfCarParkCarQuery));
     }
 
     @Override
     public CfCarParkCar findById(String id) {
-        return cfCarParkCarMapper.selectByPrimaryKey(id);
+        return cfCarParkCarMapper.selectById(id);
     }
 
     @Override
@@ -119,27 +122,27 @@ public class CfCarParkCarServiceImpl implements com.cf.carpark.service.CfCarPark
 
     @Override
     public List<CfCarParkCar> getMyCarsByCondition(CfCarParkCarQuery cfCarParkCarQuery) {
-        CfCarParkCarExample cfCarParkCarExample = new CfCarParkCarExample();
-        CfCarParkCarExample.Criteria criteria = cfCarParkCarExample.createCriteria();
+        QueryWrapper<CfCarParkCar> cfCarParkCarExample = Wrappers.query();
+        QueryWrapper<CfCarParkCar> criteria = cfCarParkCarExample;
         if(cfCarParkCarQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfCarParkCarQuery.getUid());
+            criteria.eq("uid", cfCarParkCarQuery.getUid());
         }
         if(cfCarParkCarQuery.getNumberPlate()!=null){
-            criteria.andNumberPlateEqualTo(cfCarParkCarQuery.getNumberPlate());
+            criteria.eq("number_plate", cfCarParkCarQuery.getNumberPlate());
         }
         if(cfCarParkCarQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCarParkCarQuery.getStatus());
+            criteria.eq("status", cfCarParkCarQuery.getStatus());
         }
         if(cfCarParkCarQuery.getCarTypeKey()!=null){
-            criteria.andCarTypeKeyEqualTo(cfCarParkCarQuery.getCarTypeKey());
+            criteria.eq("car_type_key", cfCarParkCarQuery.getCarTypeKey());
         }
         if(StringUtils.isNotEmpty(cfCarParkCarQuery.getOrderBy())){
-            cfCarParkCarExample.setOrderByClause(cfCarParkCarQuery.getOrderBy());
+            cfCarParkCarExample.last("order by " + cfCarParkCarQuery.getOrderBy());
         }
         if(cfCarParkCarQuery.getPage()!=null && cfCarParkCarQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkCarQuery.getPage(), cfCarParkCarQuery.getSize());
         }
-        return cfCarParkCarMapper.selectByExample(cfCarParkCarExample);
+        return cfCarParkCarMapper.selectList(cfCarParkCarExample);
     }
 
     @Override
@@ -177,23 +180,23 @@ public class CfCarParkCarServiceImpl implements com.cf.carpark.service.CfCarPark
     }
 
     @Override
-    public CfCarParkCarExample getExampleByQuery(CfCarParkCarQuery cfCarParkCarQuery) {
-        CfCarParkCarExample cfCarParkCarExample = new CfCarParkCarExample();
-        CfCarParkCarExample.Criteria criteria = cfCarParkCarExample.createCriteria();
+    public QueryWrapper<CfCarParkCar> getExampleByQuery(CfCarParkCarQuery cfCarParkCarQuery) {
+        QueryWrapper<CfCarParkCar> cfCarParkCarExample = Wrappers.query();
+        QueryWrapper<CfCarParkCar> criteria = cfCarParkCarExample;
         if(cfCarParkCarQuery.getId()!=null){
-            criteria.andIdEqualTo(cfCarParkCarQuery.getId());
+            criteria.eq("id", cfCarParkCarQuery.getId());
         }
         if(cfCarParkCarQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfCarParkCarQuery.getUid());
+            criteria.eq("uid", cfCarParkCarQuery.getUid());
         }
         if(cfCarParkCarQuery.getNumberPlate()!=null){
-            criteria.andNumberPlateEqualTo(cfCarParkCarQuery.getNumberPlate());
+            criteria.eq("number_plate", cfCarParkCarQuery.getNumberPlate());
         }
         if(cfCarParkCarQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCarParkCarQuery.getStatus());
+            criteria.eq("status", cfCarParkCarQuery.getStatus());
         }
         if(StringUtils.isNotEmpty(cfCarParkCarQuery.getOrderBy())){
-            cfCarParkCarExample.setOrderByClause(cfCarParkCarQuery.getOrderBy());
+            cfCarParkCarExample.last("order by " + cfCarParkCarQuery.getOrderBy());
         }
         if(cfCarParkCarQuery.getPage()!=null && cfCarParkCarQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkCarQuery.getPage(), cfCarParkCarQuery.getSize());
@@ -203,12 +206,12 @@ public class CfCarParkCarServiceImpl implements com.cf.carpark.service.CfCarPark
 
     @Override
     public List<CfCarParkCar> mapperSelectByQuery(CfCarParkCarQuery cfCarParkCarQuery) {
-        return cfCarParkCarMapper.selectByExample(getExampleByQuery(cfCarParkCarQuery));
+        return cfCarParkCarMapper.selectList(getExampleByQuery(cfCarParkCarQuery));
     }
 
     @Override
     public Integer countByQuery(CfCarParkCarQuery cfCarParkCarQuery) {
         cfCarParkCarQuery.setPage(null);
-        return cfCarParkCarMapper.countByExample(getExampleByQuery(cfCarParkCarQuery));
+        return cfCarParkCarMapper.selectCount(getExampleByQuery(cfCarParkCarQuery)).intValue();
     }
 }

@@ -11,7 +11,7 @@ import com.cf.framework.utils.FileUtils;
 import com.cf.framework.utils.Snowflake;
 import com.cf.ucenter.service.CfSystemConfigService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.validation.annotation.Validated;
@@ -26,16 +26,16 @@ import java.util.List;
  *
  * @ClassName CfCarParkUseLogController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/28/028 8:55
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("adlinks/")
 @Validated
 public class CfAdLinksController implements CfAdLinkersSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAdLinksService cfAdLinksService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfSystemConfigService cfSystemConfigService;
 
     private static Logger logger = LoggerFactory.getLogger(Snowflake.class);

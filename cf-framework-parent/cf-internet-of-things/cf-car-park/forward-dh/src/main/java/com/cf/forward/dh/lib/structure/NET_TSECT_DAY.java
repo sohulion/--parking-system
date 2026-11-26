@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_TSCHE_SEC_NUM;
  * 拆分自{@link MONITORWALL_COLLECTION_SCHEDULE}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 9:43
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_TSECT_DAY extends NetSDKLib.SdkStructure {
     /**

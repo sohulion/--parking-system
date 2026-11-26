@@ -1,5 +1,11 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.cf.carpark.dao.mapper.CfCarParkChargingRulesMapper;
 import com.cf.carpark.domain.*;
 import com.cf.carpark.domain.ext.CfCarParkOrder;
@@ -31,26 +37,28 @@ import com.cf.pay.domain.type.PayStatus;
 import com.cf.pay.service.*;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 停车场收费规则
  *
  * @ClassName CfCarParkChargingRulesServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/5/005 16:21
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRulesService {
 
@@ -80,16 +88,18 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
     private CfCarParkCarService cfCarParkCarService;
     @Autowired
     private CfCarParkPackagePriceService cfCarParkPackagePriceService;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponService cfCouponService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CCBpayService ccBpayService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAccountService cfAccountService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserPaymentAgencyService cfUserPaymentAgencyService;
 
     @Override
@@ -121,7 +131,7 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
     }
 
     @Override
-    public ResultMap calculateTheAmounPayableAndHandlePay(String cfCarParkUseLogId, String uid, String couponId, String payTypeId, String ipAddress) throws Exception {
+    public ResultMap calculateTheAmounPayableAndHandlePay(String cfCarParkUseLogId, String uid, String couponId, String payTypeId, String ipAddress, List<String> recoveryOrderIds) throws Exception {
 
         CfCarParkUseLog cfCarParkUseLog = cfCarParkUseLogService.findById(cfCarParkUseLogId, false);
         CfOrderQuery cfOrderQuery = new CfOrderQuery();
@@ -142,8 +152,10 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
             long inTime = cfCoupon.getDenomination().longValue() + cfCarParkUseLog.getInTime();
             cfCarParkUseLog.setInTime(inTime);
         }
-
-        CfCarParkOrder cfCarParkOrder = calculateTheAmounPayable(cfCarParkUseLogId, uid, FeeQueryMode.QUERY_MODE_QUERY_AND_UPDATE);
+        if(cfCarParkUseLog!=null){
+            cfCarParkUseLog.setRecoveryOrderIds(recoveryOrderIds);
+        }
+        CfCarParkOrder cfCarParkOrder = calculateTheAmounPayable(cfCarParkUseLog, uid, FeeQueryMode.QUERY_MODE_QUERY_AND_UPDATE);
         cfCarParkOrder.getCfOrder().setUserPaymentAgencyId(payTypeId);
         if(cfCarParkOrder.getCfOrder().getStatus()!=0){
             ExceptionCast.cast(PayCode.NO_NEED_TO_PAY);
@@ -206,6 +218,10 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
     public CfCarParkOrder calculateTheAmounPayable(CfCarParkUseLog cfCarParkUseLog, String uid, String queryMode) throws Exception {
 
         CfCarParkOrder cfCarParkOrder = calculateTheAmounPayableWithOutOther(cfCarParkUseLog, uid);
+
+        if(cfCarParkOrder.getCfOrder()!=null && (cfCarParkOrder.getCfOrder().getPayTime()>0L || cfCarParkOrder.getCfOrder().getStatus()!=(byte)0)){
+            return cfCarParkOrder;
+        }
 
         //判断是否存在子订单(代收订单)
         CfOrderQuery cfOrderQuery = new CfOrderQuery();
@@ -290,6 +306,41 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
             //判断是否存在预支付停车费
             if(cfCarParkUseLog.getSubscribeTime()>0){
 
+            }
+            //查询其它追缴
+            try {
+                cfCarParkUseLog = cfCarParkUseLogService.handleRecovery(cfCarParkUseLog);
+                if(cfCarParkUseLog.getRecoveryOrder()!=null && cfCarParkUseLog.getRecoveryOrder() instanceof JSONObject){
+                    JSONObject recoveryOrder = (JSONObject) cfCarParkUseLog.getRecoveryOrder();
+                    if(recoveryOrder.containsKey("totalRecords") && recoveryOrder.containsKey("totalAmount") && recoveryOrder.containsKey("records") && recoveryOrder.getDoubleValue("totalAmount")>0D){
+                        //进行拦截，并且累加金额
+                        cfCarParkUseLog.getCfOrder().setPayTime(0L);
+                        if(cfCarParkUseLog.getRecoveryOrderIds()!=null && !cfCarParkUseLog.getRecoveryOrderIds().isEmpty()){
+                            //累加传入的
+                            List<Object> selected = new ArrayList<>();
+                            for(String recoveryOrderId: cfCarParkUseLog.getRecoveryOrderIds()){
+                                JSONArray records = recoveryOrder.getJSONArray("records");
+                                for(Object record: records){
+                                    if( ((JSONObject)record).getString("orderId").equals(recoveryOrderId) ){
+                                        //订单号对比成功，进行金额累加
+                                        cfCarParkUseLog.getCfOrder().setAmountsPayable(cfCarParkUseLog.getCfOrder().getAmountsPayable().add(((JSONObject)record).getBigDecimal("arrears")));
+                                        selected.add(record);
+                                        break;
+                                    }
+                                }
+                            }
+                            //redis缓存传入的追缴订单,有效期5分钟
+                            stringRedisTemplate.boundValueOps("rc_ord_"+cfCarParkUseLog.getCfOrder().getId()).set(JSONObject.toJSONString(selected), 5, TimeUnit.MINUTES);
+                        }else{
+                            //累加全部
+                            cfCarParkUseLog.getCfOrder().setAmountsPayable(cfCarParkUseLog.getCfOrder().getAmountsPayable().add(recoveryOrder.getBigDecimal("totalAmount")));
+                            //redis缓存所有追缴订单,有效期5分钟
+                            stringRedisTemplate.boundValueOps("rc_ord_"+cfCarParkUseLog.getCfOrder().getId()).set(JSONObject.toJSONString(recoveryOrder.get("records")), 5, TimeUnit.MINUTES);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("查询追缴订单时出现异常："+ e.getMessage());
             }
         }
 
@@ -389,6 +440,10 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
                 ExceptionCast.cast(PayCode.ORDER_DOES_NOT_EXIST);
             }
             cfOrder = cfOrderList.get(0);
+        }
+        if(cfOrder!=null && (cfOrder.getPayTime()>0L || cfOrder.getStatus()!=(byte)0)){
+            cfCarParkOrder.setCfOrder(cfOrder);
+            return cfCarParkOrder;
         }
         cfOrder.setUid(uid);
 
@@ -773,36 +828,296 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
     @Override
     public Double fixedCalculateTheAmounPayable(Long startTime, Long endTime, CfCarPark cfCarPark, Double unitPrice, String currentCalculateingCarType, CfCarPark calculateingCfCarPark, Integer counts, Long upperLimitTime) throws Exception
     {
-        //根据自己实际情况计费规则返回
-        return 0D;
+        Double totalFee = 0d;
+        if(endTime<=startTime){
+            return  totalFee;
+        }
+
+        if(counts==0 && cfCarPark.getStartingPrice().doubleValue()>0){
+            totalFee = cfCarPark.getStartingPrice().doubleValue();
+            startTime += cfCarPark.getUnitDuration();
+        }
+        counts++;
+        if(endTime<=startTime){
+            return totalFee;
+        }
+
+        if(cfCarPark.getFeeUpperLimit().doubleValue()>0) {
+            if (endTime <= DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime)) {
+                totalFee += Math.ceil((double)(endTime - startTime) / cfCarPark.getUnitDuration()) * unitPrice;
+                if (totalFee >= cfCarPark.getFeeUpperLimit().doubleValue()) {
+                    totalFee = cfCarPark.getFeeUpperLimit().doubleValue();
+//                    startTime = upperLimitTime.longValue()>0 ? startTime+upperLimitTime : DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime) + 1001;
+//                    totalFee += fixedCalculateTheAmounPayable(startTime, DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime) + 1001, cfCarPark, unitPrice, currentCalculateingCarType, calculateingCfCarPark, counts, upperLimitTime);
+                }
+            } else {
+                if(DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime)>startTime){
+                    totalFee += Math.ceil((double)(DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime) - startTime) / cfCarPark.getUnitDuration()) * unitPrice;
+                    if (totalFee >= cfCarPark.getFeeUpperLimit().doubleValue()) {
+                        totalFee = cfCarPark.getFeeUpperLimit().doubleValue();
+                    }
+                    startTime = upperLimitTime.longValue()>0 ? startTime+upperLimitTime : DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime) + 1001;
+                    totalFee += fixedCalculateTheAmounPayable(startTime, endTime, cfCarPark, unitPrice, currentCalculateingCarType, calculateingCfCarPark, counts, upperLimitTime);
+                }
+            }
+        } else {
+            totalFee += Math.ceil((double)(endTime - startTime) / cfCarPark.getUnitDuration()) * unitPrice;
+        }
+        return totalFee;
     }
 
     @Override
     public Double fixed24HoursCalculateTheAmounPayable(Long startTime, Long endTime, CfCarPark cfCarPark, Double unitPrice, String currentCalculateingCarType, CfCarPark calculateingCfCarPark, Integer counts) throws Exception {
-        //根据自己实际情况计费规则返回
-        return 0D;
+        Double totalFee = 0d;
+        if(endTime<=startTime){
+            return  totalFee;
+        }
+        Long tempStartTime = startTime;
+        if(counts==0 && cfCarPark.getStartingPrice().doubleValue()>0){
+            totalFee = cfCarPark.getStartingPrice().doubleValue();
+            startTime += cfCarPark.getUnitDuration();
+        }
+        if(endTime<=startTime){
+            return  totalFee;
+        }
+        counts++;
+        if(cfCarPark.getFeeUpperLimit().doubleValue()>0) {
+            //停车超过24小时
+            if ((counts==1 && cfCarPark.getStartingPrice().doubleValue()>0) && (endTime-tempStartTime>86400000)){
+                totalFee = cfCarPark.getFeeUpperLimit().doubleValue();
+                startTime += 86400000-cfCarPark.getUnitDuration();
+                totalFee += fixed24HoursCalculateTheAmounPayable(startTime, endTime, cfCarPark, unitPrice, currentCalculateingCarType, calculateingCfCarPark, counts);
+            }else if (endTime-startTime>86400000){
+                totalFee = cfCarPark.getFeeUpperLimit().doubleValue();
+                startTime += 86400000;
+                totalFee += fixed24HoursCalculateTheAmounPayable(startTime, endTime, cfCarPark, unitPrice, currentCalculateingCarType, calculateingCfCarPark, counts);
+            }else{
+                double totalFeeTemp = Math.ceil((double)(endTime - startTime) / cfCarPark.getUnitDuration()) * unitPrice;
+                if(totalFeeTemp+totalFee>=cfCarPark.getFeeUpperLimit().doubleValue()){
+                    totalFee = cfCarPark.getFeeUpperLimit().doubleValue();
+                }else{
+                    totalFee +=totalFeeTemp;
+                }
+            }
+        } else {
+            totalFee += Math.ceil((double)(endTime - startTime) / cfCarPark.getUnitDuration()) * unitPrice;
+        }
+        return totalFee;
     }
 
     @Override
     public Double dynamicCalculateTheAmounPayable(Long startTime, Long endTime, Double totalFee, String carType, CfCarPark calculateingCfCarPark, Integer counts,
                                                   List<CfCarParkChargingRules> carParkChargingRules, Long upperLimitTime, Double countFee, Long originalStartTime) throws Exception {
-        //根据自己实际情况计费规则返回
-        return 0D;
+        if(endTime<=startTime){
+            return totalFee;
+        }
+        if(counts==0 && calculateingCfCarPark.getStartingPrice().doubleValue()>0){
+            totalFee = calculateingCfCarPark.getStartingPrice().doubleValue();
+            startTime += calculateingCfCarPark.getUnitDuration();
+        }
+        if(endTime<=startTime){
+            return  totalFee;
+        }
+        counts++;
+        if(carParkChargingRules==null){
+            CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery = new CfCarParkChargingRulesQuery();
+            cfCarParkChargingRulesQuery.setStatus((byte)1);
+            cfCarParkChargingRulesQuery.setCarType(carType);
+            cfCarParkChargingRulesQuery.setCarParkId(calculateingCfCarPark.getId());
+            carParkChargingRules = getListByCondition(cfCarParkChargingRulesQuery);
+            if(carParkChargingRules==null || carParkChargingRules.size()==0){
+                return totalFee;
+            }
+        }
+
+        Long time1 = 0l;
+        Long time2 = 0l;
+        Double currentDayFee = 0d;
+        boolean crossDays = false;
+        //只停一天
+        if(DateUtil.minMillisecondBaseOnTheDayToTimestamp(startTime).longValue()==DateUtil.minMillisecondBaseOnTheDayToTimestamp(endTime).longValue()){
+            time1 = startTime-DateUtil.minMillisecondBaseOnTheDayToTimestamp(startTime);
+            time2 = endTime-DateUtil.minMillisecondBaseOnTheDayToTimestamp(endTime);
+            crossDays = false;
+        }else{
+            //跨天停车
+            time1 = startTime-DateUtil.minMillisecondBaseOnTheDayToTimestamp(startTime);
+            time2 = 86400000l;
+            crossDays = true;
+        }
+        //判断是否有混合收费模式
+        String billingModel = "";
+        for(CfCarParkChargingRules cfCarParkChargingRule: carParkChargingRules){
+
+            if(time1<cfCarParkChargingRule.getEndTime() && cfCarParkChargingRule.getFeeUpperLimit().doubleValue()>0 && !cfCarParkChargingRule.getGroupFlag().equals(calculateingCfCarPark.getCurrentGroupFlag())){
+                calculateingCfCarPark.setCurrentFeeUpperLimit(cfCarParkChargingRule.getFeeUpperLimit());
+                calculateingCfCarPark.setCurrentGroupFlag(cfCarParkChargingRule.getGroupFlag());
+                totalFee += currentDayFee;
+                currentDayFee = 0d;
+                countFee = 0d;
+
+                calculateingCfCarPark.setFeeUpperLimit(new BigDecimal(0));
+            }
+
+            if(cfCarParkChargingRule.getFeeUpperLimit().doubleValue()>0 && currentDayFee.doubleValue()>=cfCarParkChargingRule.getFeeUpperLimit().doubleValue()){
+                time1 = cfCarParkChargingRule.getEndTime();
+                continue;
+            }
+
+            if(time1>=cfCarParkChargingRule.getEndTime()){
+                continue;
+            }else if(time2>cfCarParkChargingRule.getEndTime()) {
+                if(cfCarParkChargingRule.getType().equals(CfCarParkChargingRulesServiceImpl.EACH)){
+                    currentDayFee = cfCarParkChargingRule.getFee().doubleValue();
+                }else if(cfCarParkChargingRule.getType().equals(CfCarParkChargingRulesServiceImpl.EACH_ADD)){
+                    currentDayFee += cfCarParkChargingRule.getFee().doubleValue();
+                }else{
+                    currentDayFee += Math.ceil((double) (cfCarParkChargingRule.getEndTime() - time1) / calculateingCfCarPark.getUnitDuration()) * (cfCarParkChargingRule.getFee().doubleValue());
+                }
+                time1 = cfCarParkChargingRule.getEndTime();
+                if(cfCarParkChargingRule.getFeeUpperLimit().doubleValue()==0){
+                    if(upperLimitTime.doubleValue()>0 && calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && (currentDayFee+countFee)>=calculateingCfCarPark.getFeeUpperLimit().doubleValue()){
+                        totalFee += calculateingCfCarPark.getFeeUpperLimit().doubleValue();
+                        countFee = 0d;
+                        startTime = originalStartTime+upperLimitTime+1001;
+                        totalFee = dynamicCalculateTheAmounPayable(startTime,endTime,totalFee,carType,calculateingCfCarPark,counts,carParkChargingRules, upperLimitTime, countFee, startTime);
+                        return totalFee;
+                    }
+                    currentDayFee += countFee;
+                }else if(cfCarParkChargingRule.getFeeUpperLimit().doubleValue()>0){
+                    if((currentDayFee+countFee)>=cfCarParkChargingRule.getFeeUpperLimit().doubleValue()){
+                        currentDayFee = cfCarParkChargingRule.getFeeUpperLimit().doubleValue();
+                    }
+                }
+
+            }else if(time2<cfCarParkChargingRule.getEndTime()){
+                if(cfCarParkChargingRule.getType().equals(CfCarParkChargingRulesServiceImpl.EACH)){
+                    currentDayFee = cfCarParkChargingRule.getFee().doubleValue();
+                }else if(cfCarParkChargingRule.getType().equals(CfCarParkChargingRulesServiceImpl.EACH_ADD)){
+                    currentDayFee += cfCarParkChargingRule.getFee().doubleValue();
+                }else{
+                    currentDayFee += Math.ceil((double) (time2 - time1) / calculateingCfCarPark.getUnitDuration()) * (cfCarParkChargingRule.getFee().doubleValue());
+                }
+                crossDays = false;
+                if(cfCarParkChargingRule.getFeeUpperLimit().doubleValue()==0 && upperLimitTime.doubleValue()>0 && calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && (currentDayFee+countFee)>=calculateingCfCarPark.getFeeUpperLimit().doubleValue()){
+                    totalFee += calculateingCfCarPark.getFeeUpperLimit().doubleValue();
+                    countFee = 0d;
+                    startTime = originalStartTime+upperLimitTime+1001;
+                    totalFee = dynamicCalculateTheAmounPayable(startTime,endTime,totalFee,carType,calculateingCfCarPark,counts,carParkChargingRules, upperLimitTime, countFee, startTime);
+                    return totalFee;
+                }else if(cfCarParkChargingRule.getFeeUpperLimit().doubleValue()==0 && upperLimitTime.doubleValue()>0 && calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && (currentDayFee+countFee)<calculateingCfCarPark.getFeeUpperLimit().doubleValue()){
+                    currentDayFee += countFee;
+                }else if(cfCarParkChargingRule.getFeeUpperLimit().doubleValue()>0){
+                    if((currentDayFee+countFee)>=cfCarParkChargingRule.getFeeUpperLimit().doubleValue()){
+                        currentDayFee = cfCarParkChargingRule.getFeeUpperLimit().doubleValue();
+                    }
+                }
+                break;
+            }
+        }
+
+
+
+        if(calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && currentDayFee>=calculateingCfCarPark.getFeeUpperLimit().doubleValue()){
+            currentDayFee = calculateingCfCarPark.getFeeUpperLimit().doubleValue();
+        }
+
+        if(crossDays){
+            if(calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && currentDayFee>=calculateingCfCarPark.getFeeUpperLimit().doubleValue()
+                    && upperLimitTime.doubleValue()>0){
+                startTime = originalStartTime+upperLimitTime+1001;
+            }else if(calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && currentDayFee<calculateingCfCarPark.getFeeUpperLimit().doubleValue()
+                    && upperLimitTime.doubleValue()>0){
+                countFee = currentDayFee;
+                originalStartTime = startTime;
+                startTime = DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime)+1001;
+                currentDayFee = 0d;
+            }else{
+                startTime = DateUtil.maxMillisecondBaseOnTheDayToTimestamp(startTime)+1001;
+                countFee = currentDayFee;
+            }
+            if(calculateingCfCarPark.getCurrentFeeUpperLimit().doubleValue()>0){
+                currentDayFee = 0d;
+            }
+            totalFee = dynamicCalculateTheAmounPayable(startTime,endTime,totalFee,carType,calculateingCfCarPark,counts,carParkChargingRules, upperLimitTime, countFee, originalStartTime);
+        }
+
+        return totalFee+currentDayFee;
     }
 
     @Override
     public Double dynamic24HoursCalculateTheAmounPayable(Long totalTime, Long startCountTime, String carType, CfCarPark calculateingCfCarPark, Integer counts, List<CfCarParkChargingRules> carParkChargingRules, double currentPrice) throws Exception {
-        //根据自己实际情况计费规则返回
-        return 0D;
+        double totalFee = 0d;
+
+        long currentStartCountTime = startCountTime;
+        if(startCountTime>=totalTime){
+            return 0d;
+        }
+        if(counts==0 && calculateingCfCarPark.getStartingPrice().doubleValue()>0){
+            totalFee = calculateingCfCarPark.getStartingPrice().doubleValue();
+            startCountTime += calculateingCfCarPark.getUnitDuration();
+        }
+        if(startCountTime>=totalTime){
+            return totalFee;
+        }
+        counts++;
+        if(carParkChargingRules==null){
+            CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery = new CfCarParkChargingRulesQuery();
+            cfCarParkChargingRulesQuery.setStatus((byte)1);
+            cfCarParkChargingRulesQuery.setCarType(carType);
+            cfCarParkChargingRulesQuery.setCarParkId(calculateingCfCarPark.getId());
+            carParkChargingRules = getListByCondition(cfCarParkChargingRulesQuery);
+            if(carParkChargingRules==null || carParkChargingRules.size()==0){
+                return 0d;
+            }
+        }
+
+        for(CfCarParkChargingRules cfCarParkChargingRules: carParkChargingRules){
+            if(totalTime<cfCarParkChargingRules.getStartTime()){
+                break;
+            }
+            //次数计费
+            if(cfCarParkChargingRules.getType().equals(CfCarParkChargingRulesServiceImpl.EACH)){
+                if(currentPrice==cfCarParkChargingRules.getFee().doubleValue()){
+                    continue;
+                }else{
+                    currentPrice = cfCarParkChargingRules.getFee().doubleValue();
+                    totalFee = currentPrice;
+                }
+            } else if(cfCarParkChargingRules.getType().equals(CfCarParkChargingRulesServiceImpl.EACH_ADD)){
+                if(currentPrice==cfCarParkChargingRules.getFee().doubleValue()){
+                    continue;
+                }else{
+                    currentPrice = cfCarParkChargingRules.getFee().doubleValue();
+                    totalFee += currentPrice;
+                }
+            }
+            //时段计费
+            else{
+                if(totalTime>=cfCarParkChargingRules.getEndTime()){
+                    totalFee += Math.ceil((double)(cfCarParkChargingRules.getEndTime() - cfCarParkChargingRules.getStartTime()) / calculateingCfCarPark.getUnitDuration()) * cfCarParkChargingRules.getFee().doubleValue();
+                }else{
+                    totalFee += Math.ceil((double)(totalTime - cfCarParkChargingRules.getStartTime()) / calculateingCfCarPark.getUnitDuration()) * cfCarParkChargingRules.getFee().doubleValue();
+                }
+            }
+            if(calculateingCfCarPark.getFeeUpperLimit().doubleValue()>0 && totalFee>calculateingCfCarPark.getFeeUpperLimit().doubleValue()){
+                totalFee = calculateingCfCarPark.getFeeUpperLimit().doubleValue();
+            }
+        }
+        //跨24小时
+        if(totalTime-currentStartCountTime>=86400000l) {
+            totalFee += dynamic24HoursCalculateTheAmounPayable(totalTime - 86400000l, 0l, carType, calculateingCfCarPark, counts, carParkChargingRules, 0);
+        }
+        return totalFee;
     }
 
     @Override
     public List<CfCarParkChargingRules> getListByCarParkId(String carParkId) throws Exception {
-        CfCarParkChargingRulesExample cfCarParkChargingRulesExample = new CfCarParkChargingRulesExample();
-        CfCarParkChargingRulesExample.Criteria criteria = cfCarParkChargingRulesExample.createCriteria();
-        criteria.andCarParkIdEqualTo(carParkId);
-        cfCarParkChargingRulesExample.setOrderByClause("start_time ASC");
-        List<CfCarParkChargingRules> cfCarParkChargingRules = cfCarParkChargingRulesMapper.selectByExample(cfCarParkChargingRulesExample);
+        QueryWrapper<CfCarParkChargingRules> cfCarParkChargingRulesExample = Wrappers.query();
+        QueryWrapper<CfCarParkChargingRules> criteria = cfCarParkChargingRulesExample;
+        criteria.eq("car_park_id", carParkId);
+        cfCarParkChargingRulesExample.orderByAsc("start_time");
+        List<CfCarParkChargingRules> cfCarParkChargingRules = cfCarParkChargingRulesMapper.selectList(cfCarParkChargingRulesExample);
         if(cfCarParkChargingRules!=null && cfCarParkChargingRules.size()>0){
             for(CfCarParkChargingRules carParkChargingRules: cfCarParkChargingRules){
                 carParkChargingRules.setStartTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(carParkChargingRules.getStartTime()));
@@ -814,40 +1129,40 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
 
     @Override
     public List<CfCarParkChargingRules> getListByCondition(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery) {
-        CfCarParkChargingRulesExample cfCarParkChargingRulesExample = new CfCarParkChargingRulesExample();
-        CfCarParkChargingRulesExample.Criteria criteria = cfCarParkChargingRulesExample.createCriteria();
+        QueryWrapper<CfCarParkChargingRules> cfCarParkChargingRulesExample = Wrappers.query();
+        QueryWrapper<CfCarParkChargingRules> criteria = cfCarParkChargingRulesExample;
         if(cfCarParkChargingRulesQuery.getMinStartTime()!=null && cfCarParkChargingRulesQuery.getMinStartTime()>0){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfCarParkChargingRulesQuery.getMinStartTime());
+            criteria.ge("start_time", cfCarParkChargingRulesQuery.getMinStartTime());
         }
         if(cfCarParkChargingRulesQuery.getMaxStartTime()!=null && cfCarParkChargingRulesQuery.getMaxStartTime()>0){
-            criteria.andStartTimeLessThanOrEqualTo(cfCarParkChargingRulesQuery.getMaxStartTime());
+            criteria.le("start_time", cfCarParkChargingRulesQuery.getMaxStartTime());
         }
         if(cfCarParkChargingRulesQuery.getMinEndTime()!=null && cfCarParkChargingRulesQuery.getMinEndTime()>0){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfCarParkChargingRulesQuery.getMinEndTime());
+            criteria.ge("end_time", cfCarParkChargingRulesQuery.getMinEndTime());
         }
         if(cfCarParkChargingRulesQuery.getMaxEndTime()!=null && cfCarParkChargingRulesQuery.getMaxEndTime()>0){
-            criteria.andEndTimeLessThanOrEqualTo(cfCarParkChargingRulesQuery.getMaxEndTime());
+            criteria.le("end_time", cfCarParkChargingRulesQuery.getMaxEndTime());
         }
         if(cfCarParkChargingRulesQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCarParkChargingRulesQuery.getStatus());
+            criteria.eq("status", cfCarParkChargingRulesQuery.getStatus());
         }
         if(cfCarParkChargingRulesQuery.getCarParkId()!=null){
-            criteria.andCarParkIdEqualTo(cfCarParkChargingRulesQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkChargingRulesQuery.getCarParkId());
         }
         if(cfCarParkChargingRulesQuery.getCarType()!=null){
-            criteria.andCarTypeEqualTo(cfCarParkChargingRulesQuery.getCarType());
+            criteria.eq("car_type", cfCarParkChargingRulesQuery.getCarType());
         }
 
         if(StringUtils.isNotEmpty(cfCarParkChargingRulesQuery.getOrderBy())){
-            cfCarParkChargingRulesExample.setOrderByClause(cfCarParkChargingRulesQuery.getOrderBy());
+            cfCarParkChargingRulesExample.last("order by " + cfCarParkChargingRulesQuery.getOrderBy());
         }else{
-            cfCarParkChargingRulesExample.setOrderByClause("start_time ASC");
+            cfCarParkChargingRulesExample.orderByAsc("start_time");
         }
 
         if(cfCarParkChargingRulesQuery.getPage()!=null && cfCarParkChargingRulesQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkChargingRulesQuery.getPage(), cfCarParkChargingRulesQuery.getSize());
         }
-        return cfCarParkChargingRulesMapper.selectByExample(cfCarParkChargingRulesExample);
+        return cfCarParkChargingRulesMapper.selectList(cfCarParkChargingRulesExample);
     }
 
     @Override
@@ -866,14 +1181,14 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
 
     @Override
     public CfCarParkChargingRules update(CfCarParkChargingRules cfCarParkChargingRules) throws Exception {
-        CfCarParkChargingRules parkChargingRules = cfCarParkChargingRulesMapper.selectByPrimaryKey(cfCarParkChargingRules.getId());
+        CfCarParkChargingRules parkChargingRules = cfCarParkChargingRulesMapper.selectById(cfCarParkChargingRules.getId());
         if(parkChargingRules==null){
             ExceptionCast.cast(CommonCode.NO_MORE_DATAS);
         }
         cfCarParkChargingRules.setCreateTime(parkChargingRules.getCreateTime());
         cfCarParkChargingRules.setUpdateTime(System.currentTimeMillis());
         validAndHandleChargingRulesStartEndTime(cfCarParkChargingRules);
-        cfCarParkChargingRulesMapper.updateByPrimaryKey(cfCarParkChargingRules);
+        cfCarParkChargingRulesMapper.updateById(cfCarParkChargingRules);
         cfCarParkChargingRules.setStartTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(cfCarParkChargingRules.getStartTime()));
         cfCarParkChargingRules.setEndTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(cfCarParkChargingRules.getEndTime()));
         updateCarParkCurrentPrice(cfCarParkChargingRules.getCarParkId());
@@ -901,24 +1216,24 @@ public class CfCarParkChargingRulesServiceImpl implements CfCarParkChargingRules
 
     @Override
     public Integer delete(String cfCarParkChargingRulesId) {
-        return cfCarParkChargingRulesMapper.deleteByPrimaryKey(cfCarParkChargingRulesId);
+        return cfCarParkChargingRulesMapper.deleteById(cfCarParkChargingRulesId);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery) {
-        return cfCarParkChargingRulesMapper.deleteByExample(getExampleByQuery(cfCarParkChargingRulesQuery));
+        return cfCarParkChargingRulesMapper.delete(getExampleByQuery(cfCarParkChargingRulesQuery));
     }
 
     @Override
-    public CfCarParkChargingRulesExample getExampleByQuery(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery) {
-        CfCarParkChargingRulesExample cfCarParkChargingRulesExample = new CfCarParkChargingRulesExample();
-        CfCarParkChargingRulesExample.Criteria criteria = cfCarParkChargingRulesExample.createCriteria();
+    public QueryWrapper<CfCarParkChargingRules> getExampleByQuery(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery) {
+        QueryWrapper<CfCarParkChargingRules> cfCarParkChargingRulesExample = Wrappers.query();
+        QueryWrapper<CfCarParkChargingRules> criteria = cfCarParkChargingRulesExample;
         if(StringUtils.isNotEmpty(cfCarParkChargingRulesQuery.getCarParkId())){
-            criteria.andCarParkIdEqualTo(cfCarParkChargingRulesQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkChargingRulesQuery.getCarParkId());
         }
 
         if(StringUtils.isNotEmpty(cfCarParkChargingRulesQuery.getOrderBy())){
-            cfCarParkChargingRulesExample.setOrderByClause(cfCarParkChargingRulesQuery.getOrderBy());
+            cfCarParkChargingRulesExample.last("order by " + cfCarParkChargingRulesQuery.getOrderBy());
         }
         if(cfCarParkChargingRulesQuery.getPage()!=null && cfCarParkChargingRulesQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkChargingRulesQuery.getPage(), cfCarParkChargingRulesQuery.getSize());

@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsStorehouse;
-import com.cf.logistics.domain.CfLogisticsStorehouseExample;
 import com.cf.logistics.domain.request.CfLogisticsStorehouseQuery;
 
 import java.util.List;
@@ -24,7 +25,7 @@ public interface CfLogisticsStorehouseService {
 
     Integer countByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery);
 
-    CfLogisticsStorehouseExample getExampleByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery);
+    QueryWrapper<CfLogisticsStorehouse> getExampleByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery);
 
     /**
      * 获取附近的物流仓库

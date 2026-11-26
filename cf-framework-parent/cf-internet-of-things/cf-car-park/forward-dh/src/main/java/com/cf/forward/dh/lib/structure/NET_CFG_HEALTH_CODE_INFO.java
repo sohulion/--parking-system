@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.enumeration.NET_EM_CFG_OPERATE_TYPE;
  * @version 1.0
  * @description 健康码使能,
  * 对应枚举类型{@link NET_EM_CFG_OPERATE_TYPE#NET_EM_CFG_HEALTH_CODE}
- * @date 2020/9/10
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_HEALTH_CODE_INFO extends NetSDKLib.SdkStructure {
     /**

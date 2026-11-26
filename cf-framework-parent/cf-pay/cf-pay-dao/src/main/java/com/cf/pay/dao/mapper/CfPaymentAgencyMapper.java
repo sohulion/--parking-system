@@ -1,33 +1,16 @@
 package com.cf.pay.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Select;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.pay.domain.CfPaymentAgency;
-import com.cf.pay.domain.CfPaymentAgencyExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfPaymentAgencyMapper {
-    int countByExample(CfPaymentAgencyExample example);
-
-    int deleteByExample(CfPaymentAgencyExample example);
-
-    int deleteByPrimaryKey(String id);
-
-    int insert(CfPaymentAgency record);
-
-    int insertSelective(CfPaymentAgency record);
-
-    List<CfPaymentAgency> selectByExample(CfPaymentAgencyExample example);
-
-    CfPaymentAgency selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfPaymentAgency record, @Param("example") CfPaymentAgencyExample example);
-
-    int updateByExample(@Param("record") CfPaymentAgency record, @Param("example") CfPaymentAgencyExample example);
-
-    int updateByPrimaryKeySelective(CfPaymentAgency record);
-
-    int updateByPrimaryKey(CfPaymentAgency record);
+public interface CfPaymentAgencyMapper extends BaseMapper<CfPaymentAgency> {
 
     /**
      * 获取指定停车场的支付方式(机构)列表
@@ -35,6 +18,15 @@ public interface CfPaymentAgencyMapper {
      * @param useScenes
      * @return
      */
+    @Select(value = """
+    select upa.id,pa.name,pa.short_name,pa.image,pa.sort_index,pa.score_type from
+    (select id,payment_agency_short_name from cf_user_payment_agency where id in(
+     select user_payment_agency from cf_car_park_payment_agency where car_park_id = #{carParkId,jdbcType=VARCHAR}
+     and use_scenes = #{useScenes,jdbcType=VARCHAR}
+    )) upa left join cf_payment_agency pa on(upa.payment_agency_short_name=pa.short_name)
+  
+    """)
+    @ResultMap("com.cf.pay.dao.mapper.CfPaymentAgencyMapper.BaseResultMap")
     public List<CfPaymentAgency> getPaymentAgencyListByCarParkId(@Param("carParkId")String carParkId, @Param("useScenes") String useScenes);
 
     /**
@@ -42,6 +34,11 @@ public interface CfPaymentAgencyMapper {
      * @param conditions
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
+    @ResultMap("com.cf.pay.dao.mapper.CfPaymentAgencyMapper.BaseResultMap")
     List<CfPaymentAgency> selectListByCondition(String conditions);
 
     /**
@@ -49,5 +46,9 @@ public interface CfPaymentAgencyMapper {
      * @param conditions
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
     Integer selectListByConditionCounts(String conditions);
 }

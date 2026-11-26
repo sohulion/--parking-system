@@ -1,8 +1,15 @@
 package com.cf.ucenter.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_third_party_platform_application")
 public class CfThirdPartyPlatformApplication implements Serializable {
+    @TableId(value = "appid", type = IdType.INPUT)
     private String appid;
 
     private String applicationName;
@@ -19,6 +26,7 @@ public class CfThirdPartyPlatformApplication implements Serializable {
 
     private String originalId;
 
+    @TableField(exist = false)
     private String tokenValue;  //用于临时存储accessToken，并非数据库字段
 
     private static final long serialVersionUID = 1L;

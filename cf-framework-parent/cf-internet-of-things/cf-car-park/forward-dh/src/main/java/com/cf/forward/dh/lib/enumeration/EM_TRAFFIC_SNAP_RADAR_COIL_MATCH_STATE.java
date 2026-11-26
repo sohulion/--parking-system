@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 智能交通雷达检测线圈匹配状态
- * @date 2020/12/14
+ * @date 2026/11/23 17:34
  */
 public enum EM_TRAFFIC_SNAP_RADAR_COIL_MATCH_STATE {
 	// 未知

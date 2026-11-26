@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 时间拓展结构体
- * @date 2020/9/10
+ * @date 2026/11/23 17:34
  */
 public class NET_TIME_EX1 extends NetSDKLib.SdkStructure {
     /**

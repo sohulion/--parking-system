@@ -1,21 +1,24 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.domain.CfLogisticsStorehouseLinkUser;
-import com.cf.logistics.domain.CfLogisticsStorehouseLinkUserExample;
 import com.cf.logistics.domain.request.CfLogisticsStorehouseLinkUserQuery;
 import com.cf.logistics.service.CfLogisticsStorehouseLinkUserService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsStorehouseLinkUserServiceImpl implements CfLogisticsStorehouseLinkUserService {
 
@@ -30,30 +33,30 @@ public class CfLogisticsStorehouseLinkUserServiceImpl implements CfLogisticsStor
         if(cfLogisticsStorehouseLinkUser.getId()==null){
             cfLogisticsStorehouseLinkUser.setId(idWorker.nextLongId());
         }
-        CfLogisticsStorehouseLinkUserMapper.insertSelective(cfLogisticsStorehouseLinkUser);
+        CfLogisticsStorehouseLinkUserMapper.insert(cfLogisticsStorehouseLinkUser);
         return cfLogisticsStorehouseLinkUser;
     }
 
     @Override
     public CfLogisticsStorehouseLinkUser update(CfLogisticsStorehouseLinkUser cfLogisticsStorehouseLinkUser) {
         checkRepeat(cfLogisticsStorehouseLinkUser);
-        CfLogisticsStorehouseLinkUserMapper.updateByPrimaryKeySelective(cfLogisticsStorehouseLinkUser);
+        CfLogisticsStorehouseLinkUserMapper.updateById(cfLogisticsStorehouseLinkUser);
         return cfLogisticsStorehouseLinkUser;
     }
 
     @Override
     public int updateByQuery(CfLogisticsStorehouseLinkUser CfLogisticsStorehouseLinkUser, CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery) {
-        return CfLogisticsStorehouseLinkUserMapper.updateByExampleSelective(CfLogisticsStorehouseLinkUser,getExampleByQuery(cfLogisticsStorehouseLinkUserQuery));
+        return CfLogisticsStorehouseLinkUserMapper.update(CfLogisticsStorehouseLinkUser,getExampleByQuery(cfLogisticsStorehouseLinkUserQuery));
     }
 
     @Override
     public int delete(Long id) {
-        return CfLogisticsStorehouseLinkUserMapper.deleteByPrimaryKey(id);
+        return CfLogisticsStorehouseLinkUserMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsStorehouseLinkUser findById(Long id) {
-        return CfLogisticsStorehouseLinkUserMapper.selectByPrimaryKey(id);
+        return CfLogisticsStorehouseLinkUserMapper.selectById(id);
     }
 
     @Override
@@ -70,7 +73,7 @@ public class CfLogisticsStorehouseLinkUserServiceImpl implements CfLogisticsStor
 
     @Override
     public List<CfLogisticsStorehouseLinkUser> getListByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery) {
-        return CfLogisticsStorehouseLinkUserMapper.selectByExample(getExampleByQuery(cfLogisticsStorehouseLinkUserQuery));
+        return CfLogisticsStorehouseLinkUserMapper.selectList(getExampleByQuery(cfLogisticsStorehouseLinkUserQuery));
     }
 
     @Override
@@ -82,26 +85,26 @@ public class CfLogisticsStorehouseLinkUserServiceImpl implements CfLogisticsStor
     public Integer countByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery) {
         cfLogisticsStorehouseLinkUserQuery.setPage(null);
         cfLogisticsStorehouseLinkUserQuery.setOrderBy(null);
-        return CfLogisticsStorehouseLinkUserMapper.countByExample(getExampleByQuery(cfLogisticsStorehouseLinkUserQuery));
+        return CfLogisticsStorehouseLinkUserMapper.selectCount(getExampleByQuery(cfLogisticsStorehouseLinkUserQuery)).intValue();
     }
 
     @Override
-    public CfLogisticsStorehouseLinkUserExample getExampleByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery) {
-        CfLogisticsStorehouseLinkUserExample cfLogisticsStorehouseLinkUserExample = new CfLogisticsStorehouseLinkUserExample();
-        CfLogisticsStorehouseLinkUserExample.Criteria criteria = cfLogisticsStorehouseLinkUserExample.createCriteria();
+    public QueryWrapper<CfLogisticsStorehouseLinkUser> getExampleByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery) {
+        QueryWrapper<CfLogisticsStorehouseLinkUser> cfLogisticsStorehouseLinkUserExample = Wrappers.query();
+        QueryWrapper<CfLogisticsStorehouseLinkUser> criteria = cfLogisticsStorehouseLinkUserExample;
 
         if(cfLogisticsStorehouseLinkUserQuery.getNid()!=null){
-            criteria.andIdNotEqualTo(cfLogisticsStorehouseLinkUserQuery.getNid());
+            criteria.ne("id", cfLogisticsStorehouseLinkUserQuery.getNid());
         }
         if(cfLogisticsStorehouseLinkUserQuery.getLogisticsStorehouseId()!=null){
-            criteria.andLogisticsStorehouseIdEqualTo(cfLogisticsStorehouseLinkUserQuery.getLogisticsStorehouseId());
+            criteria.eq("logistics_storehouse_id", cfLogisticsStorehouseLinkUserQuery.getLogisticsStorehouseId());
         }
         if(cfLogisticsStorehouseLinkUserQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfLogisticsStorehouseLinkUserQuery.getUid());
+            criteria.eq("uid", cfLogisticsStorehouseLinkUserQuery.getUid());
         }
 
         if(StringUtils.isNotEmpty(cfLogisticsStorehouseLinkUserQuery.getOrderBy())){
-            cfLogisticsStorehouseLinkUserExample.setOrderByClause(cfLogisticsStorehouseLinkUserQuery.getOrderBy());
+            cfLogisticsStorehouseLinkUserExample.last("order by " + cfLogisticsStorehouseLinkUserQuery.getOrderBy());
         }
         if(cfLogisticsStorehouseLinkUserQuery.getPage()!=null && cfLogisticsStorehouseLinkUserQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsStorehouseLinkUserQuery.getPage(), cfLogisticsStorehouseLinkUserQuery.getSize());

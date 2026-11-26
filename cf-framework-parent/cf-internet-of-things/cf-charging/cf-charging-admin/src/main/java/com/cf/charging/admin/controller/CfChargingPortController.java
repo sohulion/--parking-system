@@ -8,14 +8,14 @@ import com.cf.charging.service.CfChargingPortService;
 import com.cf.charging.service.CfChargingStationLinkUserService;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
@@ -24,9 +24,9 @@ import java.util.List;
 @CrossOrigin
 public class CfChargingPortController implements CfChargingPortSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfChargingStationLinkUserService cfCarParkLinkUserQuery;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfChargingPortService cfChargingPortService;
     @Autowired
     protected HttpServletRequest request;

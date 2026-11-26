@@ -1,13 +1,13 @@
 package com.cf.framework.utils;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Created by admin on 2020/3/18.
+ * Created by admin on 2026/11/23.
  */
 public class CookieUtil {
 

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 上报的雷达报警点信息
  *
  * @author ： 119178
- * @since ： Created in 2021/2/03 13:56
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_RADAR_NOTIFY_ALARMPOINTINFO extends NetSDKLib.SdkStructure{
 	/**

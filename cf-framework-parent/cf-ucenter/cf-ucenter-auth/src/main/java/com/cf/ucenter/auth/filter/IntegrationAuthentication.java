@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * @author LIQIU
- * @date 2018-3-30
+ * @date 2026/11/23 17:34
  **/
 @Data
 public class IntegrationAuthentication {

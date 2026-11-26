@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 251823
  * @version 1.0
  * @description 相机对应的红绿灯通道状态
- * @date 2020/11/09
+ * @date 2026/11/23 17:34
  */
 public class NET_LIGHTINFO_CFG extends NetSDKLib.SdkStructure{
 			

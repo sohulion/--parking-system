@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 测温信息
- * @date 2021/2/23
+ * @date 2026/11/23 17:34
  */
 public class NET_CUSTOM_MEASURE_TEMPER extends NetSDKLib.SdkStructure {
   /** 车辆左侧温度值 */

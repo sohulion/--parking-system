@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @author 119178
  * @description 海康视图云存储服务器鉴权密钥
- * @date 2021/4/20
+ * @date 2026/11/23 17:34
  */
 public class NET_HKIMAGESERVER_INFO extends SdkStructure{
 	/**

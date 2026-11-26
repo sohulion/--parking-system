@@ -1,12 +1,19 @@
 package com.cf.logistics.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_logistics_storehouse")
 public class CfLogisticsStorehouse implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
 
     private String storehouseName;
@@ -42,6 +49,7 @@ public class CfLogisticsStorehouse implements Serializable {
 
     private String principal;
 
+    @TableField(exist = false)
     private CfLogisticsFactory cfLogisticsFactory;
 
     private static final long serialVersionUID = 1L;

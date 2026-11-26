@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：DEV_EVENT_NONMOTOR_ENTRYING_INFO
  * description： 事件类型 EVENT_IVS_NONMOTOR_ENTRYING (非机动车进入电梯事件)对应的数据块描述信息
  * author：251589
- * createTime：2020/12/21 13:47
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

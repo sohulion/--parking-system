@@ -1,35 +1,38 @@
 package com.cf.ucenter.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Update;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.ucenter.domain.CfUserAuth;
-import com.cf.ucenter.domain.CfUserAuthExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfUserAuthMapper {
-    int countByExample(CfUserAuthExample example);
+public interface CfUserAuthMapper extends BaseMapper<CfUserAuth> {
 
-    int deleteByExample(CfUserAuthExample example);
+    @Insert(value = """
+<script>
 
-    int deleteByPrimaryKey(String id);
+    insert into cf_user_auth
+    (id,uid,auth_id)
+    values
+    <foreach collection="list" item="item" index="index" separator=",">
+      (#{item.id},#{item.uid},#{item.authId})
+    </foreach>
+  
+</script>
 
-    int insert(CfUserAuth record);
-
-    int insertSelective(CfUserAuth record);
-
-    List<CfUserAuth> selectByExample(CfUserAuthExample example);
-
-    CfUserAuth selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfUserAuth record, @Param("example") CfUserAuthExample example);
-
-    int updateByExample(@Param("record") CfUserAuth record, @Param("example") CfUserAuthExample example);
-
-    int updateByPrimaryKeySelective(CfUserAuth record);
-
-    int updateByPrimaryKey(CfUserAuth record);
+    """)
 
     int batchInsert(List<CfUserAuth> cfUserAuths);
+
+    @Update(value = """
+    update cf_car_park_checkpoint set duty_uid = '' where duty_uid = #{uid,jdbcType=VARCHAR}
+  
+
+    """)
 
     void removeCheckPointDutyByUid(@Param("uid") String uid);
 }

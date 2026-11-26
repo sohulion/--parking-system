@@ -1,25 +1,25 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfCouponActivityCouponTypeForm implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
-    @ApiModelProperty(value = "优惠券活动id", required = false)
+    @Schema(description = "优惠券活动id")
     private String couponActivityId;
-    @ApiModelProperty(value = "有效时长(单位:毫秒)", required = false)
+    @Schema(description = "有效时长(单位:毫秒)")
     @Min(message = "有效时长>=600000", value = 600000)
     private Long fixedExtensionTime;
-    @ApiModelProperty(value = "优惠券面额", required = false)
+    @Schema(description = "优惠券面额")
     private BigDecimal denomination;
 
     private Byte couponType;
-    @ApiModelProperty(value = "是否要求在服务中领取(0-否/1-是)", required = false)
+    @Schema(description = "是否要求在服务中领取(0-否/1-是)")
     private Byte requireUsing;
 
     private static final long serialVersionUID = 1L;

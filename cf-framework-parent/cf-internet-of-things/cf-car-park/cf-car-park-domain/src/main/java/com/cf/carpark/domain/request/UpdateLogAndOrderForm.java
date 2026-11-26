@@ -1,6 +1,6 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
@@ -8,15 +8,15 @@ import java.io.Serializable;
  * 岗亭人员现金收费时需要提交的请求体
  */
 public class UpdateLogAndOrderForm implements Serializable {
-    @ApiModelProperty(value = "停车记录id", required = true)
+    @Schema(description = "停车记录id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String carParkUseLogId;
-    @ApiModelProperty(value = "订单金额", required = false)
+    @Schema(description = "订单金额")
     private String amountOfMoney;
-    @ApiModelProperty(value = "操作类型", required = false)
+    @Schema(description = "操作类型")
     private String actionType;
-    @ApiModelProperty(value = "车牌号", required = false)
+    @Schema(description = "车牌号")
     private String numberPlate;
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String couponId;
 
     public String getCarParkUseLogId() {

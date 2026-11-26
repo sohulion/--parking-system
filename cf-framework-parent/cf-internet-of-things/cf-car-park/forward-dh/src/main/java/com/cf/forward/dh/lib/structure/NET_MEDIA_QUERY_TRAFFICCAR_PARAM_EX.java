@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description MEDIA_QUERY_TRAFFICCAR对应的查询条件 参数扩展
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_MEDIA_QUERY_TRAFFICCAR_PARAM_EX extends NetSDKLib.SdkStructure {
   /** 违法代码 */

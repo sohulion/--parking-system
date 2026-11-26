@@ -15,7 +15,7 @@ import com.cf.ucenter.service.CfThirdPartyLoginService;
 import com.cf.ucenter.service.CfUserDriverLicenseService;
 import com.cf.ucenter.type.ThirdPartyPlatformType;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,16 +31,16 @@ import java.util.List;
  *
  * @ClassName CfUserDriverLicenseController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2022/12/21/021 15:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("CfUserDriverLicenseAdmin/")
 @Validated
 public class CfUserDriverLicenseController implements CfUserDriverLicenseSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfUserDriverLicenseService cfUserDriverLicenseService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfThirdPartyLoginService cfThirdPartyLoginService;
 
     @PreAuthorize("hasAuthority('ucenter-CfUserDriverLicenseController-getListByQuery')")

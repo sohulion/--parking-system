@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 事件类型EVENT_IVS_SMOKEDETECTION(烟雾报警事件)对应的数据块描述信息
- * @date 2020/12/21
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_SMOKE_INFO extends NetSDKLib.SdkStructure{
 	/**

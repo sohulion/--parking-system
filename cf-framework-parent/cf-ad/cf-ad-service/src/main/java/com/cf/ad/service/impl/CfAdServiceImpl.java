@@ -1,22 +1,25 @@
 package com.cf.ad.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ad.dao.mapper.CfAdLinksMapper;
 import com.cf.ad.dao.mapper.CfAdMapper;
 import com.cf.ad.domain.CfAd;
-import com.cf.ad.domain.CfAdExample;
 import com.cf.ad.domain.request.AdCounts;
 import com.cf.ad.domain.request.CfAdQuery;
 import com.cf.ad.service.CfAdService;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfAdServiceImpl implements CfAdService {
 
@@ -31,19 +34,19 @@ public class CfAdServiceImpl implements CfAdService {
     public CfAd add(CfAd cfAd) {
         cfAd.setId(idWorker.nextId());
         cfAd.setCreateTime(System.currentTimeMillis());
-        cfAdMapper.insertSelective(cfAd);
+        cfAdMapper.insert(cfAd);
         return cfAd;
     }
 
     @Override
     public CfAd update(CfAd cfAd) {
-        cfAdMapper.updateByPrimaryKeySelective(cfAd);
+        cfAdMapper.updateById(cfAd);
         return cfAd;
     }
 
     @Override
     public Integer updateByQuery(CfAd cfAd, CfAdQuery cfAdQuery) {
-        return cfAdMapper.updateByExampleSelective(cfAd, getExampleByQuery(cfAdQuery));
+        return cfAdMapper.update(cfAd, getExampleByQuery(cfAdQuery));
     }
 
     @Override
@@ -52,29 +55,29 @@ public class CfAdServiceImpl implements CfAdService {
     }
 
     @Override
-    public CfAdExample getExampleByQuery(CfAdQuery cfAdQuery) {
-        CfAdExample cfAdExample = new CfAdExample();
-        CfAdExample.Criteria criteria = cfAdExample.createCriteria();
+    public QueryWrapper<CfAd> getExampleByQuery(CfAdQuery cfAdQuery) {
+        QueryWrapper<CfAd> cfAdExample = Wrappers.query();
+        QueryWrapper<CfAd> criteria = cfAdExample;
         if(cfAdQuery.getId()!=null){
-            criteria.andIdEqualTo(cfAdQuery.getId());
+            criteria.eq("id", cfAdQuery.getId());
         }
         if(cfAdQuery.getMaterialType()!=null){
-            criteria.andMaterialTypeEqualTo(cfAdQuery.getMaterialType());
+            criteria.eq("material_type", cfAdQuery.getMaterialType());
         }
         if(cfAdQuery.getMinStartTime()!=null){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfAdQuery.getMinStartTime());
+            criteria.ge("start_time", cfAdQuery.getMinStartTime());
         }
         if(cfAdQuery.getMaxStartTime()!=null){
-            criteria.andStartTimeLessThanOrEqualTo(cfAdQuery.getMaxStartTime());
+            criteria.le("start_time", cfAdQuery.getMaxStartTime());
         }
         if(cfAdQuery.getMinEndTime()!=null){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfAdQuery.getMinEndTime());
+            criteria.ge("end_time", cfAdQuery.getMinEndTime());
         }
         if(cfAdQuery.getMaxEndTime()!=null){
-            criteria.andEndTimeLessThanOrEqualTo(cfAdQuery.getMaxEndTime());
+            criteria.le("end_time", cfAdQuery.getMaxEndTime());
         }
         if(StringUtils.isNotEmpty(cfAdQuery.getOrderBy())){
-            cfAdExample.setOrderByClause(cfAdQuery.getOrderBy());
+            cfAdExample.last("order by " + cfAdQuery.getOrderBy());
         }
         if(cfAdQuery.getPage()!=null && cfAdQuery.getSize()!=null){
             PageHelper.startPage(cfAdQuery.getPage(), cfAdQuery.getSize());
@@ -84,13 +87,13 @@ public class CfAdServiceImpl implements CfAdService {
 
     @Override
     public List<CfAd> getListByQuery(CfAdQuery cfAdQuery) {
-        return cfAdMapper.selectByExample(getExampleByQuery(cfAdQuery));
+        return cfAdMapper.selectList(getExampleByQuery(cfAdQuery));
     }
 
     @Override
     public Integer countByQuery(CfAdQuery cfAdQuery) {
         cfAdQuery.setPage(null);
-        return cfAdMapper.countByExample(getExampleByQuery(cfAdQuery));
+        return cfAdMapper.selectCount(getExampleByQuery(cfAdQuery)).intValue();
     }
 
     @Override

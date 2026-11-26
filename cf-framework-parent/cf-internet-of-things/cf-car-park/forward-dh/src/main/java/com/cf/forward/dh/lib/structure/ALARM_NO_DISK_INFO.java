@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 无硬盘报警
- * @date 2020/9/9
+ * @date 2026/11/23 17:34
  */
 public class ALARM_NO_DISK_INFO extends NetSDKLib.SdkStructure {
     public int dwSize;

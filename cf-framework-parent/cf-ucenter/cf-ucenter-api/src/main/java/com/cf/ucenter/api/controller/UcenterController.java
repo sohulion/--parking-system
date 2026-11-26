@@ -26,14 +26,14 @@ import com.cf.ucenter.domain.*;
 import com.cf.ucenter.request.*;
 import com.cf.ucenter.service.*;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.*;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.net.InetAddress;
@@ -48,36 +48,36 @@ import java.util.Map;
  *
  * @ClassName UcenterController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/21/021 15:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("ucenter/")
 @Validated
 public class UcenterController implements UcenterSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
     @Autowired
     private HttpServletRequest request;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfSystemConfigService cfSystemConfigService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfThirdPartyLoginService cfThirdPartyLoginService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAccountService cfAccountService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponService cfCouponService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponActivityService cfCouponActivityService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackageService cfCarParkPackageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserRoleService cfUserRoleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private AuthService authService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserPaymentAgencyService cfUserPaymentAgencyService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
 
     @Override

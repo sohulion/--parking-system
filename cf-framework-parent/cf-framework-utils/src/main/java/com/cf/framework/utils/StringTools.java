@@ -2,11 +2,8 @@ package com.cf.framework.utils;
 
 import com.alibaba.fastjson.JSONObject;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.validator.constraints.Length;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import sun.misc.BASE64Decoder;
-import sun.misc.BASE64Encoder;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -14,6 +11,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.URL;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -186,7 +184,7 @@ public class StringTools {
      * @Title:判断是否存在特殊字符串
      * @param
      * @author:yanbing
-     * @date:2017-12-05 10:14
+     * @date:2026/11/23 17:34
      */
     public static boolean hasEmoji(String content){
         Pattern pattern = Pattern.compile("[\ud83c\udc00-\ud83c\udfff]|[\ud83d\udc00-\ud83d\udfff]|[\u2600-\u27ff]");
@@ -201,7 +199,7 @@ public class StringTools {
      * @Title:替换字符串中的emoji字符
      * @param
      * @author:yanbing
-     * @date:2017-12-05 10:17
+     * @date:2026/11/23 17:34
      */
     public static String replaceEmoji(String str){
         if(!hasEmoji(str)){
@@ -399,7 +397,7 @@ public class StringTools {
             b = str.getBytes("utf-8");
 
         if( b != null){
-            s = new BASE64Encoder().encode(b);
+            s = Base64.getMimeEncoder().encodeToString(b);
         }
         return s;
 
@@ -410,9 +408,8 @@ public class StringTools {
         byte[] b = null;
         String result = null;
         if(str != null){
-            BASE64Decoder decoder = new BASE64Decoder();
             try {
-                b = decoder.decodeBuffer(str);
+                b = Base64.getMimeDecoder().decode(str);
                 result = new String(b, "utf-8");
             } catch (Exception e) {
                 e.printStackTrace();

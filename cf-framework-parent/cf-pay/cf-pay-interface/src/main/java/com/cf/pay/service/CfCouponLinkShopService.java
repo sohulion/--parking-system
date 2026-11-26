@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfCouponLinkShop;
-import com.cf.pay.domain.CfCouponLinkShopExample;
 import com.cf.pay.domain.response.CfCouponLinkShopQuery;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface CfCouponLinkShopService {
 
     Integer delete(String id);
 
-    CfCouponLinkShopExample getExampleByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery);
+    QueryWrapper<CfCouponLinkShop> getExampleByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery);
 
     List<CfCouponLinkShop> getListByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery);
 

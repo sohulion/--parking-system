@@ -1,10 +1,17 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.cf.ucenter.domain.CfUser;
 
 import java.io.Serializable;
 
+@TableName("cf_car_park_link_user")
 public class CfCarParkLinkUser implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String carParkId;
@@ -17,8 +24,10 @@ public class CfCarParkLinkUser implements Serializable {
 
     private Byte creater;
 
+    @TableField(exist = false)
     private CfUser cfUser;
 
+    @TableField(exist = false)
     private CfCarPark cfCarPark;
 
     private String checkPointIds;

@@ -1,20 +1,23 @@
 package com.cf.charging.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.dao.mapper.CfChargingStationDeviceLinkUserMapper;
 import com.cf.charging.domain.CfChargingStationDeviceLinkUser;
-import com.cf.charging.domain.CfChargingStationDeviceLinkUserExample;
 import com.cf.charging.domain.request.CfChargingStationDeviceLinkUserQuery;
 import com.cf.charging.service.CfChargingStationDeviceLinkUserService;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfChargingStationDeviceLinkUserServiceImpl implements CfChargingStationDeviceLinkUserService {
 
@@ -26,43 +29,43 @@ public class CfChargingStationDeviceLinkUserServiceImpl implements CfChargingSta
     @Override
     public CfChargingStationDeviceLinkUser add(CfChargingStationDeviceLinkUser cfChargingStationDeviceLinkUser) {
         cfChargingStationDeviceLinkUser.setId(idWorker.nextId());
-        cfChargingStationDeviceLinkUserMapper.insertSelective(cfChargingStationDeviceLinkUser);
+        cfChargingStationDeviceLinkUserMapper.insert(cfChargingStationDeviceLinkUser);
         return cfChargingStationDeviceLinkUser;
     }
 
     @Override
     public CfChargingStationDeviceLinkUser update(CfChargingStationDeviceLinkUser cfChargingStationDeviceLinkUser) {
-        cfChargingStationDeviceLinkUserMapper.updateByPrimaryKeySelective(cfChargingStationDeviceLinkUser);
+        cfChargingStationDeviceLinkUserMapper.updateById(cfChargingStationDeviceLinkUser);
         return cfChargingStationDeviceLinkUser;
     }
 
     @Override
     public Integer updateByQuery(CfChargingStationDeviceLinkUser cfChargingStationDeviceLinkUser, CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery) {
-        return cfChargingStationDeviceLinkUserMapper.updateByExampleSelective(cfChargingStationDeviceLinkUser, getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
+        return cfChargingStationDeviceLinkUserMapper.update(cfChargingStationDeviceLinkUser, getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
     }
 
     @Override
     public Integer delete(String id) {
-        return cfChargingStationDeviceLinkUserMapper.deleteByPrimaryKey(id);
+        return cfChargingStationDeviceLinkUserMapper.deleteById(id);
     }
 
     @Override
-    public CfChargingStationDeviceLinkUserExample getExampleByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery) {
-        CfChargingStationDeviceLinkUserExample cfChargingStationDeviceLinkUserExample = new CfChargingStationDeviceLinkUserExample();
-        CfChargingStationDeviceLinkUserExample.Criteria criteria = cfChargingStationDeviceLinkUserExample.createCriteria();
+    public QueryWrapper<CfChargingStationDeviceLinkUser> getExampleByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery) {
+        QueryWrapper<CfChargingStationDeviceLinkUser> cfChargingStationDeviceLinkUserExample = Wrappers.query();
+        QueryWrapper<CfChargingStationDeviceLinkUser> criteria = cfChargingStationDeviceLinkUserExample;
 
         if(cfChargingStationDeviceLinkUserQuery.getChargingStationId()!=null){
-            criteria.andChargingStationIdEqualTo(cfChargingStationDeviceLinkUserQuery.getChargingStationId());
+            criteria.eq("charging_station_id", cfChargingStationDeviceLinkUserQuery.getChargingStationId());
         }
         if(cfChargingStationDeviceLinkUserQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfChargingStationDeviceLinkUserQuery.getUid());
+            criteria.eq("uid", cfChargingStationDeviceLinkUserQuery.getUid());
         }
         if(cfChargingStationDeviceLinkUserQuery.getDeviceId()!=null){
-            criteria.andDeviceIdEqualTo(cfChargingStationDeviceLinkUserQuery.getDeviceId());
+            criteria.eq("device_id", cfChargingStationDeviceLinkUserQuery.getDeviceId());
         }
 
         if(StringUtils.isNotEmpty(cfChargingStationDeviceLinkUserQuery.getOrderBy())){
-            cfChargingStationDeviceLinkUserExample.setOrderByClause(cfChargingStationDeviceLinkUserQuery.getOrderBy());
+            cfChargingStationDeviceLinkUserExample.last("order by " + cfChargingStationDeviceLinkUserQuery.getOrderBy());
         }
         if(cfChargingStationDeviceLinkUserQuery.getPage()!=null && cfChargingStationDeviceLinkUserQuery.getSize()!=null){
             PageHelper.startPage(cfChargingStationDeviceLinkUserQuery.getPage(), cfChargingStationDeviceLinkUserQuery.getSize());
@@ -72,18 +75,18 @@ public class CfChargingStationDeviceLinkUserServiceImpl implements CfChargingSta
 
     @Override
     public List<CfChargingStationDeviceLinkUser> getListByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery) {
-        return cfChargingStationDeviceLinkUserMapper.selectByExample(getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
+        return cfChargingStationDeviceLinkUserMapper.selectList(getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
     }
 
     @Override
     public Integer countByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery) {
         cfChargingStationDeviceLinkUserQuery.setPage(null);
-        return cfChargingStationDeviceLinkUserMapper.countByExample(getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
+        return cfChargingStationDeviceLinkUserMapper.selectCount(getExampleByQuery(cfChargingStationDeviceLinkUserQuery)).intValue();
     }
 
     @Override
     public Integer deleteByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery) {
-        return cfChargingStationDeviceLinkUserMapper.deleteByExample(getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
+        return cfChargingStationDeviceLinkUserMapper.delete(getExampleByQuery(cfChargingStationDeviceLinkUserQuery));
     }
 
     @Override

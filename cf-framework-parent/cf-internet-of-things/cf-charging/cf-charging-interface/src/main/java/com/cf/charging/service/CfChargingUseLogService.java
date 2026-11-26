@@ -1,7 +1,8 @@
 package com.cf.charging.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.domain.CfChargingUseLog;
-import com.cf.charging.domain.CfChargingUseLogExample;
 import com.cf.charging.domain.request.CfChargingUseLogQuery;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface CfChargingUseLogService {
 
     Integer delete(String id);
 
-    CfChargingUseLogExample getExampleByQuery(CfChargingUseLogQuery cfChargingUseLogQuery);
+    QueryWrapper<CfChargingUseLog> getExampleByQuery(CfChargingUseLogQuery cfChargingUseLogQuery);
 
     List<CfChargingUseLog> getListByQuery(CfChargingUseLogQuery cfChargingUseLogQuery);
 

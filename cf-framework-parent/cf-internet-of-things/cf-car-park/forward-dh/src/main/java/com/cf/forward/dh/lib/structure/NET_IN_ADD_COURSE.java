@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 添加新的课程记录 入参指针 {@link NetSDKLib#CLIENT_AddCourse}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 15:36
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_ADD_COURSE extends NetSDKLib.SdkStructure {
     /**

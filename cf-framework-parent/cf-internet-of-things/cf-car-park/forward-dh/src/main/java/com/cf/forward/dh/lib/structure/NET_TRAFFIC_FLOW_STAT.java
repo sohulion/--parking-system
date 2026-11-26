@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_VIRTUAL_COIL_OCCUPANCY_STATUS;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/12/17 11:38
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_TRAFFIC_FLOW_STAT extends NetSDKLib.SdkStructure {
     /**

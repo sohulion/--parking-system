@@ -8,7 +8,7 @@ import com.cf.ad.service.CfAdLinksService;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
 import com.cf.framework.utils.Snowflake;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -25,14 +25,14 @@ import java.util.List;
  *
  * @ClassName CfCarParkUseLogController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/28/028 8:55
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("adlinksAdmin/")
 @Validated
 public class CfAdLinksController implements CfAdLinkersSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfAdLinksService cfAdLinksService;
 
     private static Logger logger = LoggerFactory.getLogger(Snowflake.class);

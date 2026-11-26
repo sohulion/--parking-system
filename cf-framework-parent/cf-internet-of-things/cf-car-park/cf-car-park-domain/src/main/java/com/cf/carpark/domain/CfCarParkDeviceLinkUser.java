@@ -1,8 +1,15 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_car_park_device_link_user")
 public class CfCarParkDeviceLinkUser implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String deviceId;
@@ -11,6 +18,7 @@ public class CfCarParkDeviceLinkUser implements Serializable {
 
     private String uid;
 
+    @TableField("car_park_id")
     private String carParkId;
 
     private static final long serialVersionUID = 1L;

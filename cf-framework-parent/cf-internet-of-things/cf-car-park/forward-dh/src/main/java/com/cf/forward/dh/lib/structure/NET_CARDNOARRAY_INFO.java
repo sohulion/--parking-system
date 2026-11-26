@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 卡号数组信息
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_CARDNOARRAY_INFO extends NetSDKLib.SdkStructure {
   /** 卡号个数 */

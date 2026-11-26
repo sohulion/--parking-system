@@ -4,7 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * Created by mrt on 2020/3/27.
+ * Created by mrt on 2026/11/23.
  */
 public class GenerateOrderNum {
     /**

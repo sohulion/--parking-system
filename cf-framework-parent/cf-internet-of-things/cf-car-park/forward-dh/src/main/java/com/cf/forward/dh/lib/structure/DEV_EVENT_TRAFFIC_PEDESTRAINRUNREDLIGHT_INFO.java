@@ -10,7 +10,7 @@ import java.text.NumberFormat;
  * @description 事件类型
  * {@link com.cf.forward.dh.lib.enumeration.EM_EVENT_IVS_TYPE#EVENT_IVS_TRAFFIC_PEDESTRAINRUNREDLIGHT}
  * (交通-行人闯红灯事件)对应的数据块描述信息
- * @date 2020/10/14
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_TRAFFIC_PEDESTRAINRUNREDLIGHT_INFO extends NetSDKLib.SdkStructure {
     /**

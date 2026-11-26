@@ -1,7 +1,7 @@
 package com.cf.forward.dh.lib.enumeration;/**
  * @author 47081
  * @descriptio
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  * @version 1.0
  */
 
@@ -9,7 +9,7 @@ package com.cf.forward.dh.lib.enumeration;/**
  * @author 47081
  * @version 1.0
  * @description 支持的焦距模式对应枚举
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public enum EM_SUPPORT_FOCUS_MODE {
     ENUM_SUPPORT_FOCUS_CAR(1, "看清车模式"),

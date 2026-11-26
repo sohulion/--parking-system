@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/9/28 18:55
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_RECORD_INFO_ARRAY extends NetSDKLib.SdkStructure {
 

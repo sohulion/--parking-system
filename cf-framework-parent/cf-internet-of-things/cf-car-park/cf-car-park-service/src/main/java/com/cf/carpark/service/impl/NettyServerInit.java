@@ -4,15 +4,16 @@ package com.cf.carpark.service.impl;
 import com.cf.carpark.service.core.cache.ClientCache;
 import com.cf.carpark.service.core.dto.InitParamDTO;
 import com.cf.carpark.service.core.server.IServer;
+import com.cf.carpark.service.mqtt.MqttServer;
 import com.cf.carpark.service.IMqttDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 /**
  * @author: gebilaowang
- * @date: 2020-11-04 14:28
+ * @date: 2026/11/23 17:34
  * @description: netty启动服务
  **/
 @Slf4j
@@ -25,9 +26,11 @@ public class NettyServerInit {
 
     @PostConstruct
     public IServer init(){
-        // 创建mqtt服务
-        //请自己创建mqtt服务，如果不会去，去gitee复制一个
-        return null;
+        // 创建服务
+        MqttServer mqttServer = new MqttServer(InitParamDTO.base(9004, 1, 4, mqttService,new ClientCache()));
+//        WebSocketServer wsServer = new WebSocketServer(InitParamDTO.base(9010, 1, 4, webSocketDataService, new ClientCache()));
+        // 启动服务
+        return mqttServer.run();
 
 //        IServer wsRun = wsServer.run();
 

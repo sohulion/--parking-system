@@ -1,9 +1,9 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -102,11 +102,11 @@ public class CfCarParkQuery implements Serializable {
     private Short showDistance;
 
     private String orderBy;
-    @ApiModelProperty(value = "页码数(1-100)", required = true)
+    @Schema(description = "页码数(1-100)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "最小页码数1")
     @Max(value = 100, message = "最大页码数100")
     private Integer page;
-    @ApiModelProperty(value = "每页请求数(3-30)", required = true)
+    @Schema(description = "每页请求数(3-30)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 3, message = "最小每页请求数3")
     @Max(value = 30, message = "最大每页请求数30")
     private Integer size;

@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.enumeration;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/8/19 10:21
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_TRIGGER_TYPE {
     /**

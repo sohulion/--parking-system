@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 47081
  * @version 1.0
  * @description 闸机进出语音方向
- * @date 2021/2/7
+ * @date 2026/11/23 17:34
  */
 public enum CFG_EM_ASG_VOICE_DIRECTION {
   CFG_EM_ASG_VOICE_DIRECTION_UNKNOWN(0, "未知"),

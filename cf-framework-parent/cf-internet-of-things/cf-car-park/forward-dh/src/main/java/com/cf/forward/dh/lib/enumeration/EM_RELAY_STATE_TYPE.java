@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 继电器状态
- * @date 2020/12/14
+ * @date 2026/11/23 17:34
  */
 public enum EM_RELAY_STATE_TYPE {
 	// 未知

@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfScoreType;
-import com.cf.pay.domain.CfScoreTypeExample;
 import com.cf.pay.domain.request.CfScoreTypeQuery;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public interface CfScoreTypeService {
 
     Integer delete(String id);
 
-    CfScoreTypeExample getExampleByQuery(CfScoreTypeQuery cfScoreTypeQuery);
+    QueryWrapper<CfScoreType> getExampleByQuery(CfScoreTypeQuery cfScoreTypeQuery);
 
     List<CfScoreType> getListByQuery(CfScoreTypeQuery cfScoreTypeQuery);
 

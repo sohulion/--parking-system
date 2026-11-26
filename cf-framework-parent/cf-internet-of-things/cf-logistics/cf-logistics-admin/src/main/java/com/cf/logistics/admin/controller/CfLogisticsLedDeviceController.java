@@ -11,14 +11,14 @@ import com.cf.logistics.domain.request.CfLogisticsLedDeviceForm;
 import com.cf.logistics.domain.request.CfLogisticsLedDeviceQuery;
 import com.cf.logistics.service.CfLogisticsLedDeviceService;
 import com.cf.logistics.service.CfLogisticsTaskLogService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,9 +28,9 @@ import java.util.List;
 @CrossOrigin
 public class CfLogisticsLedDeviceController implements CfLogisticsLedDeviceSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfLogisticsLedDeviceService cfLogisticsLedDeviceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfLogisticsTaskLogService cfLogisticsTaskLogService;
     @Autowired
     protected HttpServletRequest request;

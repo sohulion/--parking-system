@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 电视墙输出模式信息
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_MONITOR_WALL_OUT_MODE_INFO extends NetSDKLib.SdkStructure {
   /** 水平分辨率 */

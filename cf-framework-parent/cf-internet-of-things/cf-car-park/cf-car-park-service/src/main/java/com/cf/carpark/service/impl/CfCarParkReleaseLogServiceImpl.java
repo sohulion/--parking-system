@@ -1,5 +1,9 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.carpark.dao.mapper.CfCarParkReleaseLogMapper;
@@ -13,7 +17,6 @@ import com.cf.carpark.device.camera.hk.HkResponse;
 import com.cf.carpark.device.led.PlayRule;
 import com.cf.carpark.domain.CfCarParkDevice;
 import com.cf.carpark.domain.CfCarParkReleaseLog;
-import com.cf.carpark.domain.CfCarParkReleaseLogExample;
 import com.cf.carpark.domain.CfCarParkUseLog;
 import com.cf.carpark.domain.request.CfCarParkDeviceQuery;
 import com.cf.carpark.domain.request.CfCarParkReleaseLogQuery;
@@ -23,6 +26,7 @@ import com.cf.carpark.domain.type.ReleaseType;
 import com.cf.carpark.service.*;
 import com.cf.carpark.service.core.cache.ClientCache;
 import com.cf.carpark.service.core.dto.ClientDTO;
+import com.cf.carpark.service.mqtt.handler.MqttHandler;
 import com.cf.framework.domain.carpark.response.CarParkCode;
 import com.cf.framework.domain.report.CountByKeyAndValue;
 import com.cf.framework.domain.response.CommonCode;
@@ -33,7 +37,7 @@ import com.cf.framework.utils.StringTools;
 import com.cf.pay.domain.type.PayStatus;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +51,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogService, ApplicationContextAware {
 
@@ -89,7 +93,8 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
         cfCarParkReleaseLog.setApplicationTime(System.currentTimeMillis());
         cfCarParkReleaseLogMapper.insert(cfCarParkReleaseLog);
         if(cfCarParkReleaseLog.getCfCarParkDevice()!=null && cfCarParkReleaseLog.getCfCarParkDevice().getLinkMode().equals("mqtt") && cfCarParkReleaseLog.getCfCarParkDevice().getType().byteValue()==(byte)2){
-            Object o = executeRelease(cfCarParkReleaseLog, cfCarParkReleaseLog.getCfCarParkDevice().getBrand(), 0);
+            int channel = redisPreFix.equals(REDIS_PRE) ? 0 : 1;
+            Object o = executeRelease(cfCarParkReleaseLog, cfCarParkReleaseLog.getCfCarParkDevice().getBrand(), channel);
             //判断是否在本机，在本机直接mqtt与客户端交互，否则动态寻找
             boolean local = false;
             if(ClientCache.channels.size()>0){
@@ -102,7 +107,7 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
                     local = true;
                     switch (cfCarParkReleaseLog.getCfCarParkDevice().getBrand()){
                         case "zhen_shi":
-                            iMqttDataService.pushTopics(cfCarParkReleaseLog.getCfCarParkDevice().getBarCode(), JSON.toJSONString(o),"/device/" + cfCarParkReleaseLog.getCfCarParkDevice().getBarCode() + "/command");
+                            iMqttDataService.pushTopics(cfCarParkReleaseLog.getCfCarParkDevice().getBarCode(), JSON.toJSONString(o), "/device/"+cfCarParkReleaseLog.getCfCarParkDevice().getBarCode()+"/message/down/gpio_out");
                             break;
                         case "hua_xia":
                             iMqttDataService.pushTopics(cfCarParkReleaseLog.getDeviceSerialNumber(), JSON.toJSONString(o), "/device/"+cfCarParkReleaseLog.getDeviceSerialNumber()+"/get");
@@ -119,13 +124,15 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
                 String deviceLinkIp = getDeviceLinkLocalServerIp(cfCarParkReleaseLog.getCfCarParkDevice().getBarCode());
                 if(StringUtils.isNotEmpty(deviceLinkIp)){
                     String url = "dubbo://"+deviceLinkIp+":20890/com.cf.carpark.service.IMqttDataService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-                    ReferenceBean<IMqttDataService> referenceBean = new ReferenceBean<IMqttDataService>();
+                    java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+                    referenceParams.put("interface", IMqttDataService.class.getName());
+                    referenceParams.put("url", url);
+                    referenceParams.put("version", "1.0.0");
+                    ReferenceBean<IMqttDataService> referenceBean = new ReferenceBean<>(referenceParams);
                     referenceBean.setApplicationContext(applicationContext);
-                    referenceBean.setInterface(IMqttDataService.class);
-                    referenceBean.setUrl(url);
                     referenceBean.afterPropertiesSet();
-                    IMqttDataService iMqttDataService = referenceBean.get();
-                    iMqttDataService.pushTopics(cfCarParkReleaseLog.getCfCarParkDevice().getBarCode(), JSON.toJSONString(o),"/device/" + cfCarParkReleaseLog.getCfCarParkDevice().getBarCode() + "/command");
+                    IMqttDataService iMqttDataService = referenceBean.getObject();
+                    iMqttDataService.pushTopics(cfCarParkReleaseLog.getCfCarParkDevice().getBarCode(), JSON.toJSONString(o),"/device/"+cfCarParkReleaseLog.getCfCarParkDevice().getBarCode()+"/message/down/gpio_out");
                 }
             }
         }else if(cfCarParkReleaseLog.getCfCarParkDevice()!=null && cfCarParkReleaseLog.getCfCarParkDevice().getType().byteValue()==(byte)3){
@@ -140,7 +147,7 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
 
     @Override
     public String getDeviceLinkLocalServerIp(String sn) throws Exception{
-        String deviceLinkIp = redisTemplate.boundValueOps( sn).get();
+        String deviceLinkIp = redisTemplate.boundValueOps(MqttHandler.PARKING_DEVICE_LINK_IP + sn).get();
         if(StringUtils.isEmpty(deviceLinkIp)){
             //设备未注册到系统中
             ExceptionCast.cast(CarParkCode.DEVICE_IS_NOT_REGISTERED);
@@ -151,9 +158,11 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
             for (Map.Entry channelEntry: channels.entrySet()) {
                 ClientDTO clientDTO = (ClientDTO)channelEntry.getValue();
                 if(clientDTO.getFlagKey().equals(sn)){
+                    MqttHandler.removeClient(clientDTO.getChannel());
                     break;
                 }
             }
+            MqttHandler.offlineDevice.put(sn, System.currentTimeMillis());  //标记掉线设备
             throw new Exception("设备已经掉线："+sn+"，请检查网络或重启设备1分钟后再次观察和重试，若重启后依旧无法正常工作请联系技术人员");
         }
 
@@ -162,7 +171,7 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
 
     @Override
     public CfCarParkReleaseLog update(CfCarParkReleaseLog cfCarParkReleaseLog) {
-        cfCarParkReleaseLogMapper.update(cfCarParkReleaseLog);
+        cfCarParkReleaseLogMapper.updateByQuery(cfCarParkReleaseLog);
         updateRedisCache(cfCarParkReleaseLog, "");
         return cfCarParkReleaseLog;
     }
@@ -183,17 +192,17 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
     public Integer delete(String id) {
         CfCarParkReleaseLog cfCarParkReleaseLog = findById(id, false);
         redisTemplate.boundZSetOps(REDIS_PRE+cfCarParkReleaseLog.getDeviceSerialNumber()).remove(cfCarParkReleaseLog.getExecutionTime());
-        return cfCarParkReleaseLogMapper.deleteByPrimaryKey(id);
+        return cfCarParkReleaseLogMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery) {
-        return cfCarParkReleaseLogMapper.deleteByExample(getExampleByQuery(cfCarParkReleaseLogQuery));
+        return cfCarParkReleaseLogMapper.delete(getExampleByQuery(cfCarParkReleaseLogQuery));
     }
 
     @Override
     public CfCarParkReleaseLog findById(String id) {
-        return cfCarParkReleaseLogMapper.selectByPrimaryKey(id);
+        return cfCarParkReleaseLogMapper.selectById(id);
     }
 
     @Override
@@ -209,41 +218,41 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
     }
 
     @Override
-    public CfCarParkReleaseLogExample getExampleByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery) {
-        CfCarParkReleaseLogExample cfCarParkReleaseLogExample = new CfCarParkReleaseLogExample();
-        CfCarParkReleaseLogExample.Criteria criteria = cfCarParkReleaseLogExample.createCriteria();
+    public QueryWrapper<CfCarParkReleaseLog> getExampleByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery) {
+        QueryWrapper<CfCarParkReleaseLog> cfCarParkReleaseLogExample = Wrappers.query();
+        QueryWrapper<CfCarParkReleaseLog> criteria = cfCarParkReleaseLogExample;
         if(StringUtils.isNotEmpty(cfCarParkReleaseLogQuery.getCarparkId())){
-            criteria.andCarparkIdEqualTo(cfCarParkReleaseLogQuery.getCarparkId());
+            criteria.eq("carpark_id", cfCarParkReleaseLogQuery.getCarparkId());
         }
         if(StringUtils.isNotEmpty(cfCarParkReleaseLogQuery.getCarparkUseLogId())){
-            criteria.andCarparkUseLogIdEqualTo(cfCarParkReleaseLogQuery.getCarparkUseLogId());
+            criteria.eq("carpark_use_log_id", cfCarParkReleaseLogQuery.getCarparkUseLogId());
         }
         if(StringUtils.isNotEmpty(cfCarParkReleaseLogQuery.getUid())){
-            criteria.andUidEqualTo(cfCarParkReleaseLogQuery.getUid());
+            criteria.eq("uid", cfCarParkReleaseLogQuery.getUid());
         }
         if(StringUtils.isNotEmpty(cfCarParkReleaseLogQuery.getDeviceSerialNumber())){
-            criteria.andDeviceSerialNumberEqualTo(cfCarParkReleaseLogQuery.getDeviceSerialNumber());
+            criteria.eq("device_serial_number", cfCarParkReleaseLogQuery.getDeviceSerialNumber());
         }
         if(cfCarParkReleaseLogQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCarParkReleaseLogQuery.getStatus());
+            criteria.eq("status", cfCarParkReleaseLogQuery.getStatus());
         }
         if(cfCarParkReleaseLogQuery.getType()!=null){
-            criteria.andTypeEqualTo(cfCarParkReleaseLogQuery.getType());
+            criteria.eq("type", cfCarParkReleaseLogQuery.getType());
         }
         if(cfCarParkReleaseLogQuery.getMinApplicationTime()!=null){
-            criteria.andApplicationTimeGreaterThanOrEqualTo(cfCarParkReleaseLogQuery.getMinApplicationTime());
+            criteria.ge("application_time", cfCarParkReleaseLogQuery.getMinApplicationTime());
         }
         if(cfCarParkReleaseLogQuery.getMaxApplicationTime()!=null){
-            criteria.andApplicationTimeLessThanOrEqualTo(cfCarParkReleaseLogQuery.getMaxApplicationTime());
+            criteria.le("application_time", cfCarParkReleaseLogQuery.getMaxApplicationTime());
         }
         if(cfCarParkReleaseLogQuery.getMinExecutionTime()!=null){
-            criteria.andExecutionTimeGreaterThanOrEqualTo(cfCarParkReleaseLogQuery.getMinExecutionTime());
+            criteria.ge("execution_time", cfCarParkReleaseLogQuery.getMinExecutionTime());
         }
         if(cfCarParkReleaseLogQuery.getMaxExecutionTime()!=null){
-            criteria.andExecutionTimeLessThanOrEqualTo(cfCarParkReleaseLogQuery.getMaxExecutionTime());
+            criteria.le("execution_time", cfCarParkReleaseLogQuery.getMaxExecutionTime());
         }
         if(StringUtils.isNotEmpty(cfCarParkReleaseLogQuery.getOrderBy())){
-            cfCarParkReleaseLogExample.setOrderByClause(cfCarParkReleaseLogQuery.getOrderBy());
+            cfCarParkReleaseLogExample.last("order by " + cfCarParkReleaseLogQuery.getOrderBy());
         }
         if(cfCarParkReleaseLogQuery.getPage()!=null && cfCarParkReleaseLogQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkReleaseLogQuery.getPage(), cfCarParkReleaseLogQuery.getSize());
@@ -253,13 +262,13 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
 
     @Override
     public List<CfCarParkReleaseLog> getListByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery) {
-        return cfCarParkReleaseLogMapper.selectByExample(getExampleByQuery(cfCarParkReleaseLogQuery));
+        return cfCarParkReleaseLogMapper.selectList(getExampleByQuery(cfCarParkReleaseLogQuery));
     }
 
     @Override
     public Integer getCountByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery) {
         cfCarParkReleaseLogQuery.setPage(null);
-        return cfCarParkReleaseLogMapper.countByExample(getExampleByQuery(cfCarParkReleaseLogQuery));
+        return cfCarParkReleaseLogMapper.selectCount(getExampleByQuery(cfCarParkReleaseLogQuery)).intValue();
     }
 
     @Override
@@ -310,7 +319,7 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
                 CfCarParkReleaseLog cfCarParkReleaseLog = new CfCarParkReleaseLog();
                 cfCarParkReleaseLog.setId(carParkReleaseLog.getId());
                 cfCarParkReleaseLog.setStatus((byte) 1);
-                cfCarParkReleaseLogMapper.update(cfCarParkReleaseLog);
+                cfCarParkReleaseLogMapper.updateByQuery(cfCarParkReleaseLog);
                 if(StringUtils.isNotEmpty(cfCarParkReleaseLog.getCarparkUseLogId())){
                     CfCarParkUseLog cfCarParkUseLog = cfCarParkUseLogService.findById(cfCarParkReleaseLog.getCarparkUseLogId());
                     if(cfCarParkReleaseLog!=null){
@@ -372,7 +381,7 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
                 CfCarParkReleaseLog cfCarParkReleaseLog = new CfCarParkReleaseLog();
                 cfCarParkReleaseLog.setId(carParkReleaseLog.getId());
                 cfCarParkReleaseLog.setStatus((byte) 1);
-                cfCarParkReleaseLogMapper.update(cfCarParkReleaseLog);
+                cfCarParkReleaseLogMapper.updateByQuery(cfCarParkReleaseLog);
                 if(StringUtils.isNotEmpty(cfCarParkReleaseLog.getCarparkUseLogId())){
                     CfCarParkUseLog cfCarParkUseLog = cfCarParkUseLogService.findById(cfCarParkReleaseLog.getCarparkUseLogId());
                     if(cfCarParkReleaseLog!=null){
@@ -416,50 +425,52 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
         Object response = null;
         switch (deviceBrand){
             case DeviceBrand.ZHEN_SHI:
-                String model = null;
                 ZhenShiResponse911202002050 zhenShiResponse911202002050 = null;
-                if(cfCarParkReleaseLog.getCfCarParkDevice()!=null){
-                    model = cfCarParkReleaseLog.getCfCarParkDevice().getModel();
-                }
-                if( model!=null && cfCarParkReleaseLog.getCfCarParkDevice().getLinkMode().equals("mqtt") && StringUtils.isNumeric(model.substring((model.indexOf("-"))+1)) && new Integer(model.substring((model.indexOf("-"))+1)).intValue()>=202210285 ){
-                    //说明是较新的SDK版本，mqtt要单独做处理
-                    JSONObject jsonObject = new JSONObject();
-                    jsonObject.put("id", StringTools.getRandomString(null,16));
-                    jsonObject.put("sn", cfCarParkReleaseLog.getCfCarParkDevice().getBarCode());
-                    jsonObject.put("name", "gpio_out");
-                    jsonObject.put("version", "1.0");
-                    jsonObject.put("timestamp", System.currentTimeMillis()/1000);
-                    JSONObject body = new JSONObject();
-                    body.put("delay",500);
-                    body.put("io",channel);
-                    body.put("value",2);
-                    JSONObject payload = new JSONObject();
-                    payload.put("type","gpio_out");
-                    payload.put("body",body);
-                    jsonObject.put("payload", payload);
-                    return jsonObject;
-                }else{
-                    zhenShiResponse911202002050 = new ZhenShiResponse911202002050();
-                    zhenShiResponse911202002050.setResponse_AlarmInfoPlate(new Response_AlarmInfoPlate());
-                    //如果是支付账单开闸，制作led实时显示内容和语音播报
-                    if(cfCarParkReleaseLog.getCfCarParkUseLog()!=null && cfCarParkReleaseLog.getCfCarParkUseLog().getCfOrder()!=null && cfCarParkReleaseLog.getCfCarParkUseLog().getCfOrder().getStatus()==PayStatus.PAID && cfCarParkReleaseLog.getCfCarParkUseLog().getCfOrder().getAmountActuallyPaid().doubleValue()>0){
-                        try {
-                            PlayRule playRule = cfCarParkUseLogService.paySuccessfulPushDeviceMessage(cfCarParkReleaseLog.getCfCarParkUseLog());
-                            if(playRule!=null){
-                                playRule = cfCarParkUseLogService.showByDeviceRows(playRule, cfCarParkReleaseLog.getCfCarParkUseLog().getCfCarParkDevice(), SeriaDataUtils.FREEOUT);
-                                zhenShiResponse911202002050 = SeriaDataUtils.setSerialDataZhenshiByPlayRule(zhenShiResponse911202002050, playRule, SeriaDataUtils.FREEOUT,"");
-                            }
-                        } catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("id", StringTools.getRandomString(null,16));
+                jsonObject.put("sn", cfCarParkReleaseLog.getCfCarParkDevice().getBarCode());
+                jsonObject.put("name", "gpio_out");
+                jsonObject.put("version", "1.0");
+                jsonObject.put("timestamp", System.currentTimeMillis()/1000);
+                JSONObject body = new JSONObject();
+                body.put("delay",500);
+                body.put("io",channel);
+                body.put("value",2);
+                JSONObject payload = new JSONObject();
+                payload.put("type","gpio_out");
+                payload.put("body",body);
+                jsonObject.put("payload", payload);
 
-                    zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setInfo("ok");
-                    zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setPlateid(cfCarParkReleaseLog.getNumberPlate());
-                    zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setChannelNum(channel);
-                    response = zhenShiResponse911202002050;
+                //如果是支付账单开闸，制作led实时显示内容和语音播报
+                if(cfCarParkReleaseLog.getCfCarParkUseLog()!=null && cfCarParkReleaseLog.getCfCarParkUseLog().getCfOrder()!=null && cfCarParkReleaseLog.getCfCarParkUseLog().getCfOrder().getStatus()==PayStatus.PAID && cfCarParkReleaseLog.getCfCarParkUseLog().getCfOrder().getAmountActuallyPaid().doubleValue()>0){
+                    try {
+                        PlayRule playRule = cfCarParkUseLogService.paySuccessfulPushDeviceMessage(cfCarParkReleaseLog.getCfCarParkUseLog());
+                        if(playRule!=null){
+                            playRule = cfCarParkUseLogService.showByDeviceRows(playRule, cfCarParkReleaseLog.getCfCarParkUseLog().getCfCarParkDevice(), SeriaDataUtils.FREEOUT);
+                            ZhenShiResponse911202002050 zhenShiResponse911202002050_485 = null;
+                            zhenShiResponse911202002050_485 = SeriaDataUtils.setSerialDataZhenshiByPlayRule(zhenShiResponse911202002050_485, playRule, SeriaDataUtils.FREEOUT,"");
+                            //进行485数据下发
+                            JSONObject jsonObject485 = new JSONObject();
+                            jsonObject485.put("id", StringTools.getRandomString(null,16));
+                            jsonObject485.put("sn", cfCarParkReleaseLog.getCfCarParkDevice().getBarCode());
+                            jsonObject485.put("name", "serial_data");
+                            jsonObject485.put("version", "1.0");
+
+                            jsonObject485.put("timestamp", System.currentTimeMillis()/1000);
+                            JSONObject payload485 = new JSONObject();
+                            payload485.put("type","serial_data");
+                            JSONObject body485 = new JSONObject();
+                            body485.put("serialData",zhenShiResponse911202002050_485.getResponse_AlarmInfoPlate().getSerialData());
+                            payload485.put("body",body485);
+                            jsonObject485.put("payload", payload485);
+                            zhenShiResponse911202002050_485.getResponse_AlarmInfoPlate().setIs_pay(jsonObject485.toString());
+                            iMqttDataService.pushTopics(cfCarParkReleaseLog.getCfCarParkDevice().getBarCode(), JSON.toJSONString(zhenShiResponse911202002050_485),"/device/"+cfCarParkReleaseLog.getCfCarParkDevice().getBarCode()+"/message/down/serial_data");
+                        }
+                    } catch (Exception e){
+                        e.printStackTrace();
+                    }
                 }
-                break;
+                return jsonObject;
             case DeviceBrand.QIAN_YI:
                 zhenShiResponse911202002050 = new ZhenShiResponse911202002050();
                 zhenShiResponse911202002050.setResponse_AlarmInfoPlate(new Response_AlarmInfoPlate());
@@ -471,7 +482,7 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
             case DeviceBrand.HUA_XIA:
                 //{"error_num":0,"error_str":"noerror","gpio_data":[{"ionum":"io1","action":"on"}]}
                 if(cfCarParkReleaseLog.getCfCarParkDevice()!=null && cfCarParkReleaseLog.getCfCarParkDevice().getLinkMode().equals("mqtt")){
-                    JSONObject jsonObject = new JSONObject();
+                    jsonObject = new JSONObject();
                     jsonObject.put("cmd", "ioOutput");
                     jsonObject.put("msgId", System.currentTimeMillis()+StringTools.getRandomString(null,7));
                     jsonObject.put("utcTs", System.currentTimeMillis()/1000);
@@ -567,61 +578,58 @@ public class CfCarParkReleaseLogServiceImpl implements CfCarParkReleaseLogServic
                 String model = cfCarParkDevice.getModel();
                 switch (cfCarParkDevice.getBrand()){
                     case "zhen_shi":
-                        if( StringUtils.isNumeric(model.substring((model.indexOf("-"))+1)) && new Integer(model.substring((model.indexOf("-"))+1)).intValue()>=202210285 ){
-                            //说明是较新的SDK版本，mqtt要单独做处理
-                            boolean local = false;
-                            if(ClientCache.channels.size()>0){
-                                ConcurrentHashMap<String, ClientDTO> channels = ClientCache.channels;
-                                for (Map.Entry channelEntry: channels.entrySet()) {
-                                    ClientDTO clientDTO = (ClientDTO)channelEntry.getValue();
-                                    if(!clientDTO.getFlagKey().equals(sn)){
-                                        continue;
-                                    }
-                                    local = true;
-                                    JSONObject jsonObject = new JSONObject();
-                                    jsonObject.put("id", StringTools.getRandomString(null,16));
-                                    jsonObject.put("sn", sn);
-                                    jsonObject.put("name", "snapshot");
-                                    jsonObject.put("version", "1.0");
-                                    jsonObject.put("timestamp", System.currentTimeMillis()/1000);
-                                    JSONObject payload = new JSONObject();
-                                    payload.put("type","snapshot");
-                                    JSONObject body = new JSONObject();
-                                    payload.put("body",body);
-                                    jsonObject.put("payload", payload);
-                                    response = jsonObject;
-                                    iMqttDataService.pushTopics(sn, jsonObject.toString(), "/device/" + sn + "/command");
-                                    break;
+                        boolean local = false;
+                        if(ClientCache.channels.size()>0){
+                            ConcurrentHashMap<String, ClientDTO> channels = ClientCache.channels;
+                            for (Map.Entry channelEntry: channels.entrySet()) {
+                                ClientDTO clientDTO = (ClientDTO)channelEntry.getValue();
+                                if(!clientDTO.getFlagKey().equals(sn)){
+                                    continue;
                                 }
+                                local = true;
+                                JSONObject jsonObject = new JSONObject();
+                                jsonObject.put("id", StringTools.getRandomString(null,16));
+                                jsonObject.put("sn", sn);
+                                jsonObject.put("name", "snapshot");
+                                jsonObject.put("version", "1.0");
+                                jsonObject.put("timestamp", System.currentTimeMillis()/1000);
+                                JSONObject payload = new JSONObject();
+                                payload.put("type","snapshot");
+                                JSONObject body = new JSONObject();
+                                payload.put("body",body);
+                                jsonObject.put("payload", payload);
+                                response = jsonObject;
+                                iMqttDataService.pushTopics(sn, jsonObject.toString(), "/device/"+sn+"/message/down/snapshot");
+                                break;
                             }
-                            if(!local){
-                                //改用Dubbo内置RPC远程服务调用
-                                String deviceLinkIp = getDeviceLinkLocalServerIp(sn);
-                                if(StringUtils.isNotEmpty(deviceLinkIp)){
-                                    String url = "dubbo://"+deviceLinkIp+":20890/com.cf.carpark.service.IMqttDataService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-                                    ReferenceBean<IMqttDataService> referenceBean = new ReferenceBean<IMqttDataService>();
-                                    referenceBean.setApplicationContext(applicationContext);
-                                    referenceBean.setInterface(IMqttDataService.class);
-                                    referenceBean.setUrl(url);
-                                    referenceBean.afterPropertiesSet();
-                                    IMqttDataService iMqttDataService = referenceBean.get();
-                                    JSONObject jsonObject = new JSONObject();
-                                    jsonObject.put("id", StringTools.getRandomString(null,16));
-                                    jsonObject.put("sn", sn);
-                                    jsonObject.put("name", "snapshot");
-                                    jsonObject.put("version", "1.0");
-                                    jsonObject.put("timestamp", System.currentTimeMillis()/1000);
-                                    JSONObject payload = new JSONObject();
-                                    payload.put("type","snapshot");
-                                    JSONObject body = new JSONObject();
-                                    payload.put("body",body);
-                                    jsonObject.put("payload", payload);
-                                    response = jsonObject;
-                                    iMqttDataService.pushTopics(sn, JSON.toJSONString(jsonObject),"/device/" + sn + "/command");
-                                }
+                        }
+                        if(!local){
+                            //改用Dubbo内置RPC远程服务调用
+                            String deviceLinkIp = getDeviceLinkLocalServerIp(sn);
+                            if(StringUtils.isNotEmpty(deviceLinkIp)){
+                                String url = "dubbo://"+deviceLinkIp+":20890/com.cf.carpark.service.IMqttDataService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
+                                java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+                                referenceParams.put("interface", IMqttDataService.class.getName());
+                                referenceParams.put("url", url);
+                                referenceParams.put("version", "1.0.0");
+                                ReferenceBean<IMqttDataService> referenceBean = new ReferenceBean<>(referenceParams);
+                                referenceBean.setApplicationContext(applicationContext);
+                                referenceBean.afterPropertiesSet();
+                                IMqttDataService iMqttDataService = referenceBean.getObject();
+                                JSONObject jsonObject = new JSONObject();
+                                jsonObject.put("id", StringTools.getRandomString(null,16));
+                                jsonObject.put("sn", sn);
+                                jsonObject.put("name", "snapshot");
+                                jsonObject.put("version", "1.0");
+                                jsonObject.put("timestamp", System.currentTimeMillis()/1000);
+                                JSONObject payload = new JSONObject();
+                                payload.put("type","snapshot");
+                                JSONObject body = new JSONObject();
+                                payload.put("body",body);
+                                jsonObject.put("payload", payload);
+                                response = jsonObject;
+                                iMqttDataService.pushTopics(sn, JSON.toJSONString(jsonObject),"/device/"+sn+"/message/down/snapshot");
                             }
-                        }else{
-                            mqttClient.startMQTTClient(sn, JSONObject.toJSONString(response));
                         }
                         break;
                     case "hua_xia":

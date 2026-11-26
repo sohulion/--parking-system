@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_IS_RECORD;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/9/27 15:16
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_CFG_COURSE_RECORD_DEFAULT_CONFIG extends NetSDKLib.SdkStructure {
 

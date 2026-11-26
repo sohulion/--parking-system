@@ -1,5 +1,9 @@
 package com.cf.ucenter.auth.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSON;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.ucenter.ext.AuthToken;
@@ -20,33 +24,23 @@ import com.cf.ucenter.service.AuthService;
 import com.cf.ucenter.service.CfRoleAuthService;
 import com.cf.ucenter.service.CfUserService;
 import com.github.pagehelper.PageHelper;
+import com.nimbusds.jwt.JWTClaimsSet;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.security.jwt.Jwt;
-import org.springframework.security.jwt.JwtHelper;
-import org.springframework.security.jwt.crypto.sign.RsaSigner;
-import org.springframework.security.jwt.crypto.sign.RsaVerifier;
-import org.springframework.security.oauth2.common.OAuth2AccessToken;
-import org.springframework.security.oauth2.provider.token.TokenStore;
-import org.springframework.security.oauth2.provider.token.store.KeyStoreKeyFactory;
-import org.springframework.util.Base64Utils;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.DefaultResponseErrorHandler;
+import org.springframework.web.client.ResponseErrorHandler;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
-import java.security.KeyPair;
-import java.security.interfaces.RSAPrivateKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -56,19 +50,13 @@ import java.util.concurrent.TimeUnit;
  * @author Administrator
  * @version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 public class AuthServiceImpl implements AuthService {
 
     @Value("${auth.tokenValiditySeconds}")
     int tokenValiditySeconds;
-    @Value("${encrypt.key-store.location}")
-    String keyStoreLocation;
-    @Value("${encrypt.key-store.secret}")
-    String keyStoreSecret;
-    @Value("${encrypt.key-store.alias}")
-    String keyStoreAlias;
-    @Value("${encrypt.key-store.password}")
-    String keyStorePassword;
+    @Autowired
+    JwtTokenService jwtTokenService;
     @Autowired
     StringRedisTemplate stringRedisTemplate;
     @Autowired
@@ -79,12 +67,12 @@ public class AuthServiceImpl implements AuthService {
     IdWorker idWorker;
     @Autowired
     RestTemplate restTemplate;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfRoleAuthService cfRoleAuthService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private SmsService smsService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
 
     public final static Long loginTimeOut = 604800l;
@@ -152,9 +140,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     public void logout(String tokenString) {
-        TokenStore tokenStore = SpringUtil.getBean(TokenStore.class);
-        OAuth2AccessToken accessToken = tokenStore.readAccessToken(tokenString);
-        tokenStore.removeAccessToken(accessToken);
+        // JWT 为无状态令牌，服务端无需保存或注销
     }
 
     //从redis查询令牌
@@ -197,12 +183,14 @@ public class AuthServiceImpl implements AuthService {
         //String url, HttpMethod method, @Nullable HttpEntity<?> requestEntity, Class<T> responseType, Object... uriVariables
 
         //设置restTemplate远程调用时候，对400和401不让报错，正确返回数据
-        restTemplate.setErrorHandler(new DefaultResponseErrorHandler(){
+        restTemplate.setErrorHandler(new ResponseErrorHandler() {
+            @Override
+            public boolean hasError(ClientHttpResponse response) throws IOException {
+                return false;
+            }
+
             @Override
             public void handleError(ClientHttpResponse response) throws IOException {
-                if(response.getRawStatusCode()!=400 && response.getRawStatusCode()!=401){
-                    super.handleError(response);
-                }
             }
         });
 
@@ -237,34 +225,14 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthToken createJwtToken(UserBasicInfo userBasicInfo) {
-        //密钥库文件
-        String keystore = "xc.keystore";
-        //密钥库的密码
-        String keystore_password = "xuechengkeystore";
-
-        //密钥库文件路径
-        ClassPathResource classPathResource = new ClassPathResource(keystore);
-        //密钥别名
-        String alias  = "xckey";
-        //密钥的访问密码
-        String key_password = "xuecheng";
-        //密钥工厂
-        KeyStoreKeyFactory keyStoreKeyFactory = new KeyStoreKeyFactory(classPathResource,keystore_password.toCharArray());
-        //密钥对（公钥和私钥）
-        KeyPair keyPair = keyStoreKeyFactory.getKeyPair(alias, key_password.toCharArray());
-        //获取私钥
-        RSAPrivateKey aPrivate = (RSAPrivateKey) keyPair.getPrivate();
         //jwt令牌的内容
         userBasicInfo.setUserpic(StringTools.getRandomString("",10));
-        String bodyString = JSON.toJSONString(userBasicInfo);
         //生成jwt令牌
-        Jwt jwt = JwtHelper.encode(bodyString, new RsaSigner(aPrivate));
-        //生成jwt令牌编码
         AuthToken authToken = new AuthToken();
-        authToken.setJwt_token(jwt.getEncoded());
+        Long exp = userBasicInfo.getExp()!=null && userBasicInfo.getExp().longValue()>0 ? userBasicInfo.getExp() : AuthServiceImpl.loginTimeOut;
+        authToken.setJwt_token(jwtTokenService.createToken(userBasicInfo, exp));
         stringRedisTemplate.opsForSet().pop("user:"+userBasicInfo.getUsername());
         stringRedisTemplate.boundSetOps("user:"+userBasicInfo.getUsername()).add(authToken.getJwt_token());
-        Long exp = userBasicInfo.getExp()!=null && userBasicInfo.getExp().longValue()>0 ? userBasicInfo.getExp() : AuthServiceImpl.loginTimeOut;
         stringRedisTemplate.expire("user:"+userBasicInfo.getUsername(), exp, TimeUnit.SECONDS);
         return authToken;
     }
@@ -273,35 +241,36 @@ public class AuthServiceImpl implements AuthService {
     private String getHttpBasic(String clientId,String clientSecret){
         String string = clientId+":"+clientSecret;
         //将串进行base64编码
-        byte[] encode = Base64Utils.encode(string.getBytes());
-        return "Basic "+new String(encode);
+        return "Basic "+ java.util.Base64.getEncoder().encodeToString(string.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     @Override
     public String checkJwtToken(String jwtString) {
-        //公钥
-        String publickey = "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnASXh9oSvLRLxk901HANYM6KcYMzX8vFPnH/To2R+SrUVw1O9rEX6m1+rIaMzrEKPm12qPjVq3HMXDbRdUaJEXsB7NgGrAhepYAdJnYMizdltLdGsbfyjITUCOvzZ/QgM1M4INPMD+Ce859xse06jnOkCUzinZmasxrmgNV3Db1GtpyHIiGVUY0lSO1Frr9m5dpemylaT0BV3UwTQWVW9ljm6yR3dBncOdDENumT5tGbaDVyClV0FEB1XdSKd7VjiDCDbUAUbDTG1fm3K9sx7kO1uMGElbXLgMfboJ963HEJcU01km7BmFntqI5liyKheX+HBUCD4zbYNPw236U+7QIDAQAB-----END PUBLIC KEY-----";
-        //校验jwt令牌
-        String claims = JwtHelper.decodeAndVerify(jwtString, new RsaVerifier(publickey)).getClaims();
-        UserBasicInfo userBasicInfo = JSON.parseObject(claims, UserBasicInfo.class);
-        if(userBasicInfo.getExp()*1000<=System.currentTimeMillis()){
+        try {
+            JWTClaimsSet claimsSet = jwtTokenService.verify(jwtString);
+            UserBasicInfo userBasicInfo = JSON.parseObject(claimsSet.toJSONObject().toString(), UserBasicInfo.class);
+            if(userBasicInfo.getExp()!=null && userBasicInfo.getExp()*1000<=System.currentTimeMillis()){
+                ExceptionCast.cast(AuthCode.AUTH_LOGIN_TOKEN_EXPIRED);
+            }
+            return claimsSet.toJSONObject().toString();
+        } catch (Exception e) {
             ExceptionCast.cast(AuthCode.AUTH_LOGIN_TOKEN_EXPIRED);
+            return null;
         }
-        return claims;
     }
 
     @Override
     public List<CfAuth> recursiveQuery(Byte authLevel, String whereVal) {
-        CfAuthExample cfAuthExample = new CfAuthExample();
-        CfAuthExample.Criteria criteria = cfAuthExample.createCriteria();
-        criteria.andLevelEqualTo(authLevel);
+        QueryWrapper<CfAuth> cfAuthExample = Wrappers.query();
+        QueryWrapper<CfAuth> criteria = cfAuthExample;
+        criteria.eq("level", authLevel);
         if(authLevel==1){
-            criteria.andModuleEqualTo(whereVal);
+            criteria.eq("module", whereVal);
         }else if(authLevel==2){
-            criteria.andControllerEqualTo(whereVal);
+            criteria.eq("controller", whereVal);
         }
-        cfAuthExample.setOrderByClause("sort_index asc");
-        List<CfAuth> cfAuths = cfAuthMapper.selectByExample(cfAuthExample);
+        cfAuthExample.orderByAsc("sort_index");
+        List<CfAuth> cfAuths = cfAuthMapper.selectList(cfAuthExample);
         if(cfAuths!=null && authLevel<2){
             if(authLevel==0){
                 Integer index = 0;
@@ -424,19 +393,19 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public CfAuth updateAuth(CfAuth cfAuth) {
-        CfAuth cfAuthOld = cfAuthMapper.selectByPrimaryKey(cfAuth.getId());
+        CfAuth cfAuthOld = cfAuthMapper.selectById(cfAuth.getId());
         Boolean checkIsExistSubordinate = checkIsExistSubordinate(cfAuthOld);
         makeAuthLevel(cfAuth);
         if(checkIsExistSubordinate && !cfAuthOld.getLevel().equals(cfAuth.getLevel())){
             ExceptionCast.cast(AuthCode.AUTH_EXIST_SUBORDINATE_FORBID_MOVE);
         }
-        cfAuthMapper.updateByPrimaryKey(cfAuth);
+        cfAuthMapper.updateById(cfAuth);
         return cfAuth;
     }
 
     @Override
     public Integer deleteAuth(String id) {
-        CfAuth cfAuth = cfAuthMapper.selectByPrimaryKey(id);
+        CfAuth cfAuth = cfAuthMapper.selectById(id);
         if(cfAuth==null){
             ExceptionCast.cast(CommonCode.NO_MORE_DATAS);
         }
@@ -444,7 +413,7 @@ public class AuthServiceImpl implements AuthService {
         if(checkIsExistSubordinate){
             ExceptionCast.cast(AuthCode.AUTH_EXIST_SUBORDINATE);
         }
-        return cfAuthMapper.deleteByPrimaryKey(id);
+        return cfAuthMapper.deleteById(id);
     }
 
     @Override
@@ -470,14 +439,14 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public Boolean checkIsExistSubordinate(CfAuth cfAuth) {
         if(cfAuth.getLevel()<2){
-            CfAuthExample cfAuthExample = new CfAuthExample();
-            CfAuthExample.Criteria criteria = cfAuthExample.createCriteria();
+            QueryWrapper<CfAuth> cfAuthExample = Wrappers.query();
+            QueryWrapper<CfAuth> criteria = cfAuthExample;
             if(cfAuth.getLevel()==0){
-                criteria.andLevelEqualTo((byte)1).andModuleEqualTo(cfAuth.getModule());
+                criteria.eq("level", (byte)1).eq("module", cfAuth.getModule());
             }else {
-                criteria.andLevelEqualTo((byte)2).andModuleEqualTo(cfAuth.getController());
+                criteria.eq("level", (byte)2).eq("module", cfAuth.getController());
             }
-            List<CfAuth> cfAuths = cfAuthMapper.selectByExample(cfAuthExample);
+            List<CfAuth> cfAuths = cfAuthMapper.selectList(cfAuthExample);
             if(cfAuths!=null){
                 return true;
             }
@@ -492,10 +461,10 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Integer deleteUserAuths(String uid) {
-        CfUserAuthExample cfUserAuthExample = new CfUserAuthExample();
-        CfUserAuthExample.Criteria criteria = cfUserAuthExample.createCriteria();
-        criteria.andUidEqualTo(uid);
-        return cfUserAuthMapper.deleteByExample(cfUserAuthExample);
+        QueryWrapper<CfUserAuth> cfUserAuthExample = Wrappers.query();
+        QueryWrapper<CfUserAuth> criteria = cfUserAuthExample;
+        criteria.eq("uid", uid);
+        return cfUserAuthMapper.delete(cfUserAuthExample);
     }
 
     @Override
@@ -518,34 +487,34 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public CfAuthExample getExampleByQuery(CfAuthQuery cfAuthQuery) {
-        CfAuthExample cfAuthExample = new CfAuthExample();
+    public QueryWrapper<CfAuth> getExampleByQuery(CfAuthQuery cfAuthQuery) {
+        QueryWrapper<CfAuth> cfAuthExample = Wrappers.query();
 
-        CfAuthExample.Criteria criteria = cfAuthExample.createCriteria();
+        QueryWrapper<CfAuth> criteria = cfAuthExample;
         if(cfAuthQuery.getIds()!=null && cfAuthQuery.getIds().size()>0){
-            criteria.andIdIn(cfAuthQuery.getIds());
+            criteria.in("id", cfAuthQuery.getIds());
         }
         if(cfAuthQuery.getLevel()!=null){
-            criteria.andLevelEqualTo(cfAuthQuery.getLevel());
+            criteria.eq("level", cfAuthQuery.getLevel());
         }
         if(StringUtils.isNotEmpty(cfAuthQuery.getPath())){
-            criteria.andPathEqualTo(cfAuthQuery.getPath());
+            criteria.eq("path", cfAuthQuery.getPath());
         }
         if(StringUtils.isNotEmpty(cfAuthQuery.getModule())){
-            criteria.andModuleEqualTo(cfAuthQuery.getModule());
+            criteria.eq("module", cfAuthQuery.getModule());
         }
         if(StringUtils.isNotEmpty(cfAuthQuery.getController())){
-            criteria.andControllerEqualTo(cfAuthQuery.getController());
+            criteria.eq("controller", cfAuthQuery.getController());
         }
         if(cfAuthQuery.getBreadcrumbHidden()!=null){
-            criteria.andBreadcrumbHiddenEqualTo(cfAuthQuery.getBreadcrumbHidden());
+            criteria.eq("breadcrumb_hidden", cfAuthQuery.getBreadcrumbHidden());
         }
         if(cfAuthQuery.getShowMenu()!=null){
-            criteria.andShowMenuEqualTo(cfAuthQuery.getShowMenu());
+            criteria.eq("show_menu", cfAuthQuery.getShowMenu());
         }
 
         if(StringUtils.isNotEmpty(cfAuthQuery.getOrderBy())){
-            cfAuthExample.setOrderByClause(cfAuthQuery.getOrderBy());
+            cfAuthExample.last("order by " + cfAuthQuery.getOrderBy());
         }
         if(cfAuthQuery.getPage()!=null && cfAuthQuery.getSize()!=null){
             PageHelper.startPage(cfAuthQuery.getPage(), cfAuthQuery.getSize());
@@ -555,7 +524,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public List<CfAuth> getListByQuery(CfAuthQuery cfAuthQuery) {
-        return cfAuthMapper.selectByExample(getExampleByQuery(cfAuthQuery));
+        return cfAuthMapper.selectList(getExampleByQuery(cfAuthQuery));
     }
 
     @Override

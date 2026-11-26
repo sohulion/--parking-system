@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  *
  * @author 47040
  * @version 1.0.0
- * @since Created in 2021/3/8 21:52
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_VEDIO_WIDGET_COVER extends NetSDKLib.SdkStructure {
 

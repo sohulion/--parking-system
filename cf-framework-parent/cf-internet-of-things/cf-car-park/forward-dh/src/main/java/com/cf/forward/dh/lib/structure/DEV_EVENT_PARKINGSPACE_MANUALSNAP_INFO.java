@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 枚举 {@link NetSDKLib#EVENT_IVS_TRAFFIC_PARKINGSPACE_MANUALSNAP}
  *
  * @author 47040
- * @since Created in 2020/11/18 14:25
+ * @since Created in 2026/11/23 17:35
  */
 public class DEV_EVENT_PARKINGSPACE_MANUALSNAP_INFO extends NetSDKLib.SdkStructure {
     /**

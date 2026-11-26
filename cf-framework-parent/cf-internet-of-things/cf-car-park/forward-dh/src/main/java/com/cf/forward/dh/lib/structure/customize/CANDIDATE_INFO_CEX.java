@@ -10,7 +10,7 @@ import java.nio.charset.Charset;
  * @author 47081
  * @version 1.0
  * @description 候选人信息拓展结构体(定制)
- * @date 2021/3/17
+ * @date 2026/11/23 17:34
  */
 public class CANDIDATE_INFO_CEX extends NetSDKLib.SdkStructure {
   /** 姓名 */

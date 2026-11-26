@@ -1,18 +1,21 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkDeviceLinkUserMapper;
 import com.cf.carpark.domain.CfCarParkDeviceLinkUser;
-import com.cf.carpark.domain.CfCarParkDeviceLinkUserExample;
 import com.cf.carpark.domain.request.CfCarParkDeviceLinkUserQuery;
 import com.cf.carpark.service.CfCarParkDeviceLinkUserService;
 import com.cf.framework.utils.IdWorker;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkDeviceLinkUserServiceImpl implements CfCarParkDeviceLinkUserService {
 
@@ -40,32 +43,32 @@ public class CfCarParkDeviceLinkUserServiceImpl implements CfCarParkDeviceLinkUs
 
     @Override
     public Integer deleteByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery) {
-        return cfCarParkDeviceLinkUserMapper.deleteByExample(getExampleByQuery(cfCarParkDeviceLinkUserQuery));
+        return cfCarParkDeviceLinkUserMapper.delete(getExampleByQuery(cfCarParkDeviceLinkUserQuery));
     }
 
     @Override
     public List<CfCarParkDeviceLinkUser> getListByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery) {
-        return cfCarParkDeviceLinkUserMapper.selectByExample(getExampleByQuery(cfCarParkDeviceLinkUserQuery));
+        return cfCarParkDeviceLinkUserMapper.selectList(getExampleByQuery(cfCarParkDeviceLinkUserQuery));
     }
 
     @Override
-    public CfCarParkDeviceLinkUserExample getExampleByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery) {
-        CfCarParkDeviceLinkUserExample cfCarParkDeviceLinkUserExample = new CfCarParkDeviceLinkUserExample();
-        CfCarParkDeviceLinkUserExample.Criteria criteria = cfCarParkDeviceLinkUserExample.createCriteria();
+    public QueryWrapper<CfCarParkDeviceLinkUser> getExampleByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery) {
+        QueryWrapper<CfCarParkDeviceLinkUser> cfCarParkDeviceLinkUserExample = Wrappers.query();
+        QueryWrapper<CfCarParkDeviceLinkUser> criteria = cfCarParkDeviceLinkUserExample;
         if(cfCarParkDeviceLinkUserQuery.getDeviceId()!=null){
-            criteria.andDeviceIdEqualTo(cfCarParkDeviceLinkUserQuery.getDeviceId());
+            criteria.eq("device_id", cfCarParkDeviceLinkUserQuery.getDeviceId());
         }
         if(cfCarParkDeviceLinkUserQuery.getCheckPointId()!=null){
-            criteria.andCheckPointIdEqualTo(cfCarParkDeviceLinkUserQuery.getCheckPointId());
+            criteria.eq("check_point_id", cfCarParkDeviceLinkUserQuery.getCheckPointId());
         }
         if(cfCarParkDeviceLinkUserQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfCarParkDeviceLinkUserQuery.getUid());
+            criteria.eq("uid", cfCarParkDeviceLinkUserQuery.getUid());
         }
         if(cfCarParkDeviceLinkUserQuery.getCarParkId()!=null){
-            criteria.andCarParkIdEqualTo(cfCarParkDeviceLinkUserQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkDeviceLinkUserQuery.getCarParkId());
         }
         if(cfCarParkDeviceLinkUserQuery.getDeviceIds()!=null && cfCarParkDeviceLinkUserQuery.getDeviceIds().size()>0){
-            criteria.andDeviceIdIn(cfCarParkDeviceLinkUserQuery.getDeviceIds());
+            criteria.in("device_id", cfCarParkDeviceLinkUserQuery.getDeviceIds());
         }
         return cfCarParkDeviceLinkUserExample;
     }

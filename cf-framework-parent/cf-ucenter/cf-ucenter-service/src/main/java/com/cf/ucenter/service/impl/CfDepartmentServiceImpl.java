@@ -1,11 +1,12 @@
 package com.cf.ucenter.service.impl;
 
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfDepartmentMapper;
 import com.cf.ucenter.domain.CfDepartment;
-import com.cf.ucenter.domain.CfDepartmentExample;
 import com.cf.ucenter.service.CfDepartmentService;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,10 +17,10 @@ import java.util.List;
  *
  * @ClassName CfDepartmentServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/7/007 16:49
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfDepartmentServiceImpl implements CfDepartmentService {
 
@@ -30,7 +31,7 @@ public class CfDepartmentServiceImpl implements CfDepartmentService {
 
     @Override
     public List<CfDepartment> list() {
-        return cfDepartmentMapper.selectByExample(new CfDepartmentExample());
+        return cfDepartmentMapper.selectList(Wrappers.query());
     }
 
     @Override
@@ -45,7 +46,7 @@ public class CfDepartmentServiceImpl implements CfDepartmentService {
 
     @Override
     public CfDepartment update(CfDepartment cfDepartment) {
-        Integer effectRows = cfDepartmentMapper.updateByPrimaryKey(cfDepartment);
+        Integer effectRows = cfDepartmentMapper.updateById(cfDepartment);
         if(effectRows>0){
             return cfDepartment;
         }
@@ -54,6 +55,6 @@ public class CfDepartmentServiceImpl implements CfDepartmentService {
 
     @Override
     public Integer delete(String id) {
-        return cfDepartmentMapper.deleteByPrimaryKey(id);
+        return cfDepartmentMapper.deleteById(id);
     }
 }

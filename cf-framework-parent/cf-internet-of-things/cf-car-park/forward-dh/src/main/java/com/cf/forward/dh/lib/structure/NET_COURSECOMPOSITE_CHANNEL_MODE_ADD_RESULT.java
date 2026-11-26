@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 录播主机添加模式返回信息
  *
  * @author ： 47040
- * @since ： Created in 2020/9/27 16:55
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_COURSECOMPOSITE_CHANNEL_MODE_ADD_RESULT extends NetSDKLib.SdkStructure {
     /**

@@ -1,5 +1,9 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.framework.domain.pay.PayCode;
 import com.cf.framework.domain.response.CommonCode;
@@ -10,19 +14,18 @@ import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfTaxAccountMapper;
 import com.cf.pay.domain.CfOrder;
 import com.cf.pay.domain.CfTaxAccount;
-import com.cf.pay.domain.CfTaxAccountExample;
 import com.cf.pay.domain.request.CfTaxAccountQuery;
 import com.cf.pay.domain.response.TaxNuoNuoResultMap;
 import com.cf.pay.service.CfTaxAccountService;
 import nuonuo.open.sdk.NNOpenSDK;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfTaxAccountServiceImpl implements CfTaxAccountService {
 
@@ -43,19 +46,19 @@ public class CfTaxAccountServiceImpl implements CfTaxAccountService {
 
     @Override
     public Integer delete(String id) {
-        return cfTaxAccountMapper.deleteByPrimaryKey(id);
+        return cfTaxAccountMapper.deleteById(id);
     }
 
     @Override
     public CfTaxAccount update(CfTaxAccount cfTaxAccount) {
         cfTaxAccount.setUpdateTime(System.currentTimeMillis());
-        cfTaxAccountMapper.updateByPrimaryKey(cfTaxAccount);
+        cfTaxAccountMapper.updateById(cfTaxAccount);
         return cfTaxAccount;
     }
 
     @Override
     public CfTaxAccount findById(String id) {
-        return cfTaxAccountMapper.selectByPrimaryKey(id);
+        return cfTaxAccountMapper.selectById(id);
     }
 
     @Override
@@ -70,38 +73,38 @@ public class CfTaxAccountServiceImpl implements CfTaxAccountService {
     }
 
     @Override
-    public CfTaxAccountExample getExampleByQuery(CfTaxAccountQuery cfTaxAccountQuery) {
-        CfTaxAccountExample cfTaxAccountExample = new CfTaxAccountExample();
-        CfTaxAccountExample.Criteria criteria = cfTaxAccountExample.createCriteria();
+    public QueryWrapper<CfTaxAccount> getExampleByQuery(CfTaxAccountQuery cfTaxAccountQuery) {
+        QueryWrapper<CfTaxAccount> cfTaxAccountExample = Wrappers.query();
+        QueryWrapper<CfTaxAccount> criteria = cfTaxAccountExample;
         if(StringUtils.isNotEmpty(cfTaxAccountQuery.getTaxAgency())){
-            criteria.andTaxAgencyEqualTo(cfTaxAccountQuery.getTaxAgency());
+            criteria.eq("tax_agency", cfTaxAccountQuery.getTaxAgency());
         }
         if(StringUtils.isNotEmpty(cfTaxAccountQuery.getUid())){
-            criteria.andUidEqualTo(cfTaxAccountQuery.getUid());
+            criteria.eq("uid", cfTaxAccountQuery.getUid());
         }
         if(cfTaxAccountQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfTaxAccountQuery.getCreateTime());
+            criteria.ge("create_time", cfTaxAccountQuery.getCreateTime());
         }
         if(cfTaxAccountQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfTaxAccountQuery.getMaxCreateTime());
+            criteria.le("create_time", cfTaxAccountQuery.getMaxCreateTime());
         }
         if(cfTaxAccountQuery.getMinUpdateTime()!=null){
-            criteria.andUpdateTimeGreaterThanOrEqualTo(cfTaxAccountQuery.getUpdateTime());
+            criteria.ge("update_time", cfTaxAccountQuery.getUpdateTime());
         }
         if(cfTaxAccountQuery.getMaxUpdateTime()!=null){
-            criteria.andUpdateTimeLessThanOrEqualTo(cfTaxAccountQuery.getMaxUpdateTime());
+            criteria.le("update_time", cfTaxAccountQuery.getMaxUpdateTime());
         }
         return cfTaxAccountExample;
     }
 
     @Override
     public List<CfTaxAccount> getListByQuery(CfTaxAccountQuery cfTaxAccountQuery) {
-        return cfTaxAccountMapper.selectByExample(getExampleByQuery(cfTaxAccountQuery));
+        return cfTaxAccountMapper.selectList(getExampleByQuery(cfTaxAccountQuery));
     }
 
     @Override
     public Integer countByQuery(CfTaxAccountQuery cfTaxAccountQuery) {
-        return cfTaxAccountMapper.countByExample(getExampleByQuery(cfTaxAccountQuery));
+        return cfTaxAccountMapper.selectCount(getExampleByQuery(cfTaxAccountQuery)).intValue();
     }
 
     @Override

@@ -8,7 +8,7 @@ import com.cf.ucenter.api.config.AuthenticationInterceptor;
 import com.cf.ucenter.api.swagger.CfUserFriendSwagger;
 import com.cf.ucenter.service.CfUserFriendAddLogService;
 import com.cf.ucenter.service.CfUserFriendService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,26 +16,26 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotEmpty;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
 
 /**
  * 请在此填写描述
  *
  * @ClassName CfUserFriendAddLogController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/25/025 7:33
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("friends/")
 @Validated
 public class CfUserFriendController implements CfUserFriendSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserFriendAddLogService cfUserFriendAddLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserFriendService cfUserFriendService;
     @Autowired
     protected HttpServletRequest request;

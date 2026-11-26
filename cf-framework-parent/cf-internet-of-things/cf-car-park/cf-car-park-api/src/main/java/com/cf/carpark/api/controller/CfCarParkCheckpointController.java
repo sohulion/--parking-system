@@ -6,7 +6,7 @@ import com.cf.carpark.domain.request.CfCarParkCheckpointQuery;
 import com.cf.carpark.service.CfCarParkCheckpointService;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -19,7 +19,7 @@ import java.util.List;
 @Validated
 public class CfCarParkCheckpointController implements CfCarParkCheckpointSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkCheckpointService cfCarParkCheckpointService;
 
     @Override

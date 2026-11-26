@@ -1,8 +1,15 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_car_park_package_log")
 public class CfCarParkPackageLog implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String packageId;
@@ -79,14 +86,19 @@ public class CfCarParkPackageLog implements Serializable {
 
     private String afterGroupFlag;
 
+    @TableField(exist = false)
     private String handleUserName;
 
+    @TableField(exist = false)
     private String beforeCarParkName;
 
+    @TableField(exist = false)
     private String afterCarParkName;
 
+    @TableField(exist = false)
     private String beforeTypeKeyName;
 
+    @TableField(exist = false)
     private String afterTypeKeyName;
 
     private static final long serialVersionUID = 1L;

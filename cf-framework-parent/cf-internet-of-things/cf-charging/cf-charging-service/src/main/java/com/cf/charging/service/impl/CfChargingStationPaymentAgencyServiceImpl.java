@@ -1,20 +1,23 @@
 package com.cf.charging.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.dao.mapper.CfChargingStationPaymentAgencyMapper;
 import com.cf.charging.domain.CfChargingStationPaymentAgency;
-import com.cf.charging.domain.CfChargingStationPaymentAgencyExample;
 import com.cf.charging.domain.request.CfChargingStationPaymentAgencyQuery;
 import com.cf.charging.service.CfChargingStationPaymentAgencyService;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfChargingStationPaymentAgencyServiceImpl implements CfChargingStationPaymentAgencyService {
 
@@ -26,37 +29,37 @@ public class CfChargingStationPaymentAgencyServiceImpl implements CfChargingStat
     @Override
     public CfChargingStationPaymentAgency add(CfChargingStationPaymentAgency cfChargingStationPaymentAgency) {
         cfChargingStationPaymentAgency.setId(idWorker.nextId());
-        cfChargingStationPaymentAgencyMapper.insertSelective(cfChargingStationPaymentAgency);
+        cfChargingStationPaymentAgencyMapper.insert(cfChargingStationPaymentAgency);
         return cfChargingStationPaymentAgency;
     }
 
     @Override
     public CfChargingStationPaymentAgency update(CfChargingStationPaymentAgency cfChargingStationPaymentAgency) {
-        cfChargingStationPaymentAgencyMapper.updateByPrimaryKeySelective(cfChargingStationPaymentAgency);
+        cfChargingStationPaymentAgencyMapper.updateById(cfChargingStationPaymentAgency);
         return cfChargingStationPaymentAgency;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfChargingStationPaymentAgencyMapper.deleteByPrimaryKey(id);
+        return cfChargingStationPaymentAgencyMapper.deleteById(id);
     }
 
     @Override
-    public CfChargingStationPaymentAgencyExample getExampleByQuery(CfChargingStationPaymentAgencyQuery cfChargingStationPaymentAgencyQuery) {
-        CfChargingStationPaymentAgencyExample cfChargingStationPaymentAgencyExample = new CfChargingStationPaymentAgencyExample();
-        CfChargingStationPaymentAgencyExample.Criteria criteria = cfChargingStationPaymentAgencyExample.createCriteria();
+    public QueryWrapper<CfChargingStationPaymentAgency> getExampleByQuery(CfChargingStationPaymentAgencyQuery cfChargingStationPaymentAgencyQuery) {
+        QueryWrapper<CfChargingStationPaymentAgency> cfChargingStationPaymentAgencyExample = Wrappers.query();
+        QueryWrapper<CfChargingStationPaymentAgency> criteria = cfChargingStationPaymentAgencyExample;
 
         if(StringUtils.isNotEmpty(cfChargingStationPaymentAgencyQuery.getChargingStationId())){
-            criteria.andChargingStationIdEqualTo(cfChargingStationPaymentAgencyQuery.getChargingStationId());
+            criteria.eq("charging_station_id", cfChargingStationPaymentAgencyQuery.getChargingStationId());
         }
         if(cfChargingStationPaymentAgencyQuery.getChargingStationIds()!=null && cfChargingStationPaymentAgencyQuery.getChargingStationIds().size()>0){
-            criteria.andChargingStationIdIn(cfChargingStationPaymentAgencyQuery.getChargingStationIds());
+            criteria.in("charging_station_id", cfChargingStationPaymentAgencyQuery.getChargingStationIds());
         }
         if(StringUtils.isNotEmpty(cfChargingStationPaymentAgencyQuery.getUserPaymentAgency())){
-            criteria.andUserPaymentAgencyEqualTo(cfChargingStationPaymentAgencyQuery.getUserPaymentAgency());
+            criteria.eq("user_payment_agency", cfChargingStationPaymentAgencyQuery.getUserPaymentAgency());
         }
         if(StringUtils.isNotEmpty(cfChargingStationPaymentAgencyQuery.getOrderBy())){
-            cfChargingStationPaymentAgencyExample.setOrderByClause(cfChargingStationPaymentAgencyQuery.getOrderBy());
+            cfChargingStationPaymentAgencyExample.last("order by " + cfChargingStationPaymentAgencyQuery.getOrderBy());
         }
         if(cfChargingStationPaymentAgencyQuery.getPage()!=null && cfChargingStationPaymentAgencyQuery.getSize()!=null){
             PageHelper.startPage(cfChargingStationPaymentAgencyQuery.getPage(), cfChargingStationPaymentAgencyQuery.getSize());
@@ -66,12 +69,12 @@ public class CfChargingStationPaymentAgencyServiceImpl implements CfChargingStat
 
     @Override
     public List<CfChargingStationPaymentAgency> getListByQuery(CfChargingStationPaymentAgencyQuery cfChargingStationPaymentAgencyQuery) {
-        return cfChargingStationPaymentAgencyMapper.selectByExample(getExampleByQuery(cfChargingStationPaymentAgencyQuery));
+        return cfChargingStationPaymentAgencyMapper.selectList(getExampleByQuery(cfChargingStationPaymentAgencyQuery));
     }
 
     @Override
     public Integer countByQuery(CfChargingStationPaymentAgencyQuery cfChargingStationPaymentAgencyQuery) {
         cfChargingStationPaymentAgencyQuery.setPage(null);
-        return cfChargingStationPaymentAgencyMapper.countByExample(getExampleByQuery(cfChargingStationPaymentAgencyQuery));
+        return cfChargingStationPaymentAgencyMapper.selectCount(getExampleByQuery(cfChargingStationPaymentAgencyQuery)).intValue();
     }
 }

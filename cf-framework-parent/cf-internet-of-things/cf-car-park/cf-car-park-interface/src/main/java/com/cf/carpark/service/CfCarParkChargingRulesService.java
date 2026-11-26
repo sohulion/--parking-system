@@ -1,8 +1,9 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarPark;
 import com.cf.carpark.domain.CfCarParkChargingRules;
-import com.cf.carpark.domain.CfCarParkChargingRulesExample;
 import com.cf.carpark.domain.CfCarParkUseLog;
 import com.cf.carpark.domain.ext.CfCarParkOrder;
 import com.cf.carpark.domain.request.CfCarParkChargingRulesQuery;
@@ -18,7 +19,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkChargingRulesService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/5/005 16:20
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkChargingRulesService {
@@ -41,10 +42,11 @@ public interface CfCarParkChargingRulesService {
      * @param couponId
      * @param payTypeId
      * @param ipAddress
+     * @param recoveryOrderIds  第三方追缴订单号
      * @return
      * @throws Exception
      */
-    public ResultMap calculateTheAmounPayableAndHandlePay(String cfCarParkUseLogId, String uid, String couponId, String payTypeId, String ipAddress) throws Exception;
+    public ResultMap calculateTheAmounPayableAndHandlePay(String cfCarParkUseLogId, String uid, String couponId, String payTypeId, String ipAddress, List<String> recoveryOrderIds) throws Exception;
 
     /**
      * 计算应付金额
@@ -178,7 +180,7 @@ public interface CfCarParkChargingRulesService {
 
     public Integer deleteByQuery(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery);
 
-    CfCarParkChargingRulesExample getExampleByQuery(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery);
+    QueryWrapper<CfCarParkChargingRules> getExampleByQuery(CfCarParkChargingRulesQuery cfCarParkChargingRulesQuery);
 
     /**
      * 校验和处理车场计费规则的起止时间

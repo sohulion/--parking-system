@@ -9,7 +9,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.*;
  * @author 47081
  * @version 1.0
  * @description 事件类型 {@link NetSDKLib#EVENT_IVS_HIGH_TOSS_DETECT} (高空抛物检测)对应的规则配置
- * @date 2020/8/24
+ * @date 2026/11/23 17:34
  */
 public class CFG_HIGH_TOSS_DETECT_INFO extends NetSDKLib.SdkStructure {
   /** 规则名称,不同规则不能重名 */

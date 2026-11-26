@@ -1,22 +1,25 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.dao.mapper.CfLogisticsStorehousePlatformCargoTypeMapper;
 import com.cf.logistics.domain.CfLogisticsStorehouse;
 import com.cf.logistics.domain.CfLogisticsStorehousePlatformCargoType;
-import com.cf.logistics.domain.CfLogisticsStorehousePlatformCargoTypeExample;
 import com.cf.logistics.domain.request.CfLogisticsStorehousePlatformCargoTypeQuery;
 import com.cf.logistics.service.CfLogisticsStorehousePlatformCargoTypeService;
 import com.cf.logistics.service.CfLogisticsStorehouseService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsStorehousePlatformCargoTypeServiceImpl implements CfLogisticsStorehousePlatformCargoTypeService {
 
@@ -31,14 +34,14 @@ public class CfLogisticsStorehousePlatformCargoTypeServiceImpl implements CfLogi
     public CfLogisticsStorehousePlatformCargoType add(CfLogisticsStorehousePlatformCargoType cfLogisticsStorehousePlatformCargoType) {
         cfLogisticsStorehousePlatformCargoType.setId(idWorker.nextLongId());
         bindFactoryId(cfLogisticsStorehousePlatformCargoType);
-        cfLogisticsStorehousePlatformCargoTypeMapper.insertSelective(cfLogisticsStorehousePlatformCargoType);
+        cfLogisticsStorehousePlatformCargoTypeMapper.insert(cfLogisticsStorehousePlatformCargoType);
         return cfLogisticsStorehousePlatformCargoType;
     }
 
     @Override
     public CfLogisticsStorehousePlatformCargoType update(CfLogisticsStorehousePlatformCargoType cfLogisticsStorehousePlatformCargoType) {
         bindFactoryId(cfLogisticsStorehousePlatformCargoType);
-        cfLogisticsStorehousePlatformCargoTypeMapper.updateByPrimaryKeySelective(cfLogisticsStorehousePlatformCargoType);
+        cfLogisticsStorehousePlatformCargoTypeMapper.updateById(cfLogisticsStorehousePlatformCargoType);
         return cfLogisticsStorehousePlatformCargoType;
     }
 
@@ -52,47 +55,47 @@ public class CfLogisticsStorehousePlatformCargoTypeServiceImpl implements CfLogi
 
     @Override
     public Integer delete(Long id) {
-        return cfLogisticsStorehousePlatformCargoTypeMapper.deleteByPrimaryKey(id);
+        return cfLogisticsStorehousePlatformCargoTypeMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery) {
-        return cfLogisticsStorehousePlatformCargoTypeMapper.deleteByExample(getExampleByQuery(cfLogisticsStorehousePlatformCargoTypeQuery));
+        return cfLogisticsStorehousePlatformCargoTypeMapper.delete(getExampleByQuery(cfLogisticsStorehousePlatformCargoTypeQuery));
     }
 
     @Override
     public List<CfLogisticsStorehousePlatformCargoType> getListByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery) {
-        return cfLogisticsStorehousePlatformCargoTypeMapper.selectByExample(getExampleByQuery(cfLogisticsStorehousePlatformCargoTypeQuery));
+        return cfLogisticsStorehousePlatformCargoTypeMapper.selectList(getExampleByQuery(cfLogisticsStorehousePlatformCargoTypeQuery));
     }
 
     @Override
     public Integer countByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery) {
         cfLogisticsStorehousePlatformCargoTypeQuery.setPage(null);
         cfLogisticsStorehousePlatformCargoTypeQuery.setOrderBy(null);
-        return cfLogisticsStorehousePlatformCargoTypeMapper.countByExample(getExampleByQuery(cfLogisticsStorehousePlatformCargoTypeQuery));
+        return cfLogisticsStorehousePlatformCargoTypeMapper.selectCount(getExampleByQuery(cfLogisticsStorehousePlatformCargoTypeQuery)).intValue();
     }
 
     @Override
-    public CfLogisticsStorehousePlatformCargoTypeExample getExampleByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery) {
-        CfLogisticsStorehousePlatformCargoTypeExample cfLogisticsStorehousePlatformCargoTypeExample = new CfLogisticsStorehousePlatformCargoTypeExample();
-        CfLogisticsStorehousePlatformCargoTypeExample.Criteria criteria = cfLogisticsStorehousePlatformCargoTypeExample.createCriteria();
+    public QueryWrapper<CfLogisticsStorehousePlatformCargoType> getExampleByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery) {
+        QueryWrapper<CfLogisticsStorehousePlatformCargoType> cfLogisticsStorehousePlatformCargoTypeExample = Wrappers.query();
+        QueryWrapper<CfLogisticsStorehousePlatformCargoType> criteria = cfLogisticsStorehousePlatformCargoTypeExample;
         if(cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehouseId()!=null){
-            criteria.andLogisticsStorehouseIdEqualTo(cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehouseId());
+            criteria.eq("logistics_storehouse_id", cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehouseId());
         }
         if(cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformId()!=null){
-            criteria.andLogisticsStorehousePlatformIdEqualTo(cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformId());
+            criteria.eq("logistics_storehouse_platform_id", cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformId());
         }
         if(cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformIds()!=null && cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformIds().size()>0){
-            criteria.andLogisticsStorehousePlatformIdIn(cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformIds());
+            criteria.in("logistics_storehouse_platform_id", cfLogisticsStorehousePlatformCargoTypeQuery.getLogisticsStorehousePlatformIds());
         }
         if(cfLogisticsStorehousePlatformCargoTypeQuery.getFactoryId()!=null){
-            criteria.andFactoryIdEqualTo(cfLogisticsStorehousePlatformCargoTypeQuery.getFactoryId());
+            criteria.eq("factory_id", cfLogisticsStorehousePlatformCargoTypeQuery.getFactoryId());
         }
         if(cfLogisticsStorehousePlatformCargoTypeQuery.getCargoType()!=null){
-            criteria.andCargoTypeEqualTo(cfLogisticsStorehousePlatformCargoTypeQuery.getCargoType());
+            criteria.eq("cargo_type", cfLogisticsStorehousePlatformCargoTypeQuery.getCargoType());
         }
         if(StringUtils.isNotEmpty(cfLogisticsStorehousePlatformCargoTypeQuery.getOrderBy())){
-            cfLogisticsStorehousePlatformCargoTypeExample.setOrderByClause(cfLogisticsStorehousePlatformCargoTypeQuery.getOrderBy());
+            cfLogisticsStorehousePlatformCargoTypeExample.last("order by " + cfLogisticsStorehousePlatformCargoTypeQuery.getOrderBy());
         }
         if(cfLogisticsStorehousePlatformCargoTypeQuery.getPage()!=null && cfLogisticsStorehousePlatformCargoTypeQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsStorehousePlatformCargoTypeQuery.getPage(), cfLogisticsStorehousePlatformCargoTypeQuery.getSize());

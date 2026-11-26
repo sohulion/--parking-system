@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * {@link NetSDKLib#EVENT_IVS_TRAFFIC_ROAD_ALERT}
  *
  * @author ： 47040
- * @since ： Created in 2020/12/12 15:03
+ * @since ： Created in 2026/11/23 17:35
  */
 public class DEV_EVENT_TRAFFIC_ROAD_ALERT_INFO extends NetSDKLib.SdkStructure {
     /**

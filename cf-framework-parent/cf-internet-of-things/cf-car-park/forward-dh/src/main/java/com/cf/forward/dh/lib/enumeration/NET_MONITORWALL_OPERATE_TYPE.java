@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.structure.*;
  * 对应接口 {@link NetSDKLib#CLIENT_OperateMonitorWall}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 9:11
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum NET_MONITORWALL_OPERATE_TYPE {
 

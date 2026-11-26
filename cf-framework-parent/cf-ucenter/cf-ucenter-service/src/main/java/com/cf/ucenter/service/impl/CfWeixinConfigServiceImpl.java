@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.ucenter.response.AuthCode;
@@ -9,7 +13,6 @@ import com.cf.framework.utils.HttpClient;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfWeixinConfigMapper;
 import com.cf.ucenter.domain.CfWeixinConfig;
-import com.cf.ucenter.domain.CfWeixinConfigExample;
 import com.cf.ucenter.request.CfWeixinConfigQuery;
 import com.cf.ucenter.request.UnlimitedForm;
 import com.cf.ucenter.service.CfAccessTokenManageService;
@@ -18,7 +21,7 @@ import com.cf.ucenter.type.ThirdPartyPlatformType;
 import com.cf.ucenter.wxtools.WeiXinConfigUtils;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfWeixinConfigServiceImpl implements CfWeixinConfigService {
 
@@ -52,19 +55,19 @@ public class CfWeixinConfigServiceImpl implements CfWeixinConfigService {
 
     @Override
     public Integer delete(String id) {
-        return cfWeixinConfigMapper.deleteByPrimaryKey(id);
+        return cfWeixinConfigMapper.deleteById(id);
     }
 
     @Override
     public CfWeixinConfig update(CfWeixinConfig cfWeixinConfig) {
         cfWeixinConfig.setUpdateTime(System.currentTimeMillis());
-        cfWeixinConfigMapper.updateByPrimaryKeySelective(cfWeixinConfig);
+        cfWeixinConfigMapper.updateById(cfWeixinConfig);
         return cfWeixinConfig;
     }
 
     @Override
     public CfWeixinConfig findById(String id) {
-        return cfWeixinConfigMapper.selectByPrimaryKey(id);
+        return cfWeixinConfigMapper.selectById(id);
     }
 
     @Override
@@ -80,17 +83,17 @@ public class CfWeixinConfigServiceImpl implements CfWeixinConfigService {
     }
 
     @Override
-    public CfWeixinConfigExample getExampleByQuery(CfWeixinConfigQuery cfWeixinConfigQuery) {
-        CfWeixinConfigExample cfWeixinConfigExample = new CfWeixinConfigExample();
-        CfWeixinConfigExample.Criteria criteria = cfWeixinConfigExample.createCriteria();
+    public QueryWrapper<CfWeixinConfig> getExampleByQuery(CfWeixinConfigQuery cfWeixinConfigQuery) {
+        QueryWrapper<CfWeixinConfig> cfWeixinConfigExample = Wrappers.query();
+        QueryWrapper<CfWeixinConfig> criteria = cfWeixinConfigExample;
         if(StringUtils.isNotEmpty(cfWeixinConfigQuery.getEnName())){
-            criteria.andEnNameEqualTo(cfWeixinConfigQuery.getEnName());
+            criteria.eq("en_name", cfWeixinConfigQuery.getEnName());
         }
         if(StringUtils.isNotEmpty(cfWeixinConfigQuery.getUseScenes())){
-            criteria.andUseScenesEqualTo(cfWeixinConfigQuery.getUseScenes());
+            criteria.eq("use_scenes", cfWeixinConfigQuery.getUseScenes());
         }
         if(StringUtils.isNotEmpty(cfWeixinConfigQuery.getOrderBy())){
-            cfWeixinConfigExample.setOrderByClause(cfWeixinConfigQuery.getOrderBy());
+            cfWeixinConfigExample.last("order by " + cfWeixinConfigQuery.getOrderBy());
         }
         if(cfWeixinConfigQuery.getPage()!=null && cfWeixinConfigQuery.getSize()!=null){
             PageHelper.startPage(cfWeixinConfigQuery.getPage(), cfWeixinConfigQuery.getSize());
@@ -100,13 +103,13 @@ public class CfWeixinConfigServiceImpl implements CfWeixinConfigService {
 
     @Override
     public List<CfWeixinConfig> getListByQuery(CfWeixinConfigQuery cfWeixinConfigQuery) {
-        return cfWeixinConfigMapper.selectByExample(getExampleByQuery(cfWeixinConfigQuery));
+        return cfWeixinConfigMapper.selectList(getExampleByQuery(cfWeixinConfigQuery));
     }
 
     @Override
     public Integer countByQuery(CfWeixinConfigQuery cfWeixinConfigQuery) {
         cfWeixinConfigQuery.setPage(null);
-        return cfWeixinConfigMapper.countByExample(getExampleByQuery(cfWeixinConfigQuery));
+        return cfWeixinConfigMapper.selectCount(getExampleByQuery(cfWeixinConfigQuery)).intValue();
     }
 
     @Override

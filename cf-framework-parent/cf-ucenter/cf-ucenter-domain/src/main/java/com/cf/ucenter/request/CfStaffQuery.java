@@ -1,31 +1,31 @@
 package com.cf.ucenter.request;
 
 import com.cf.framework.utils.DateUtil;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfStaffQuery implements Serializable {
 
-    @ApiModelProperty(value = "员工记录id", required = false)
+    @Schema(description = "员工记录id")
     private String id;
-    @ApiModelProperty(value = "雇主id", required = false)
+    @Schema(description = "雇主id")
     private String employerId;
-    @ApiModelProperty(value = "员工id", required = false)
+    @Schema(description = "员工id")
     private String staffId;
-    @ApiModelProperty(value = "创建时间>=", required = false)
+    @Schema(description = "创建时间>=")
     private Long minCreateTime;
-    @ApiModelProperty(value = "创建时间<=", required = false)
+    @Schema(description = "创建时间<=")
     private Long maxCreateTime;
-    @ApiModelProperty(value = "页码", required = true)
+    @Schema(description = "页码", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer page;
-    @ApiModelProperty(value = "每页请求数", required = true)
+    @Schema(description = "每页请求数", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer size;
-    @ApiModelProperty(value = "排序字段", required = false)
+    @Schema(description = "排序字段")
     private String orderBy;
-    @ApiModelProperty(value = "统计发券量开始时间(默认当天凌晨开始)", required = false)
+    @Schema(description = "统计发券量开始时间(默认当天凌晨开始)")
     private Long countStartTime;
-    @ApiModelProperty(value = "统计发券量结束时间(默认当天晚上24点)", required = false)
+    @Schema(description = "统计发券量结束时间(默认当天晚上24点)")
     private Long countEndTime;
 
     private static final long serialVersionUID = 1L;

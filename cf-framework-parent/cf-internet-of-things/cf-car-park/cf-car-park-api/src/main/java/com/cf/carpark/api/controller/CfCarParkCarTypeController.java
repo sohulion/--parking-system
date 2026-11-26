@@ -5,7 +5,7 @@ import com.cf.carpark.domain.CfCarParkCarType;
 import com.cf.carpark.service.CfCarParkCarTypeService;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -18,7 +18,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkCarTypeController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/23/023 22:00
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -26,7 +26,7 @@ import java.util.List;
 @Validated
 public class CfCarParkCarTypeController implements CfCarParkCarTypeSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkCarTypeService cfCarParkCarTypeService;
 
     @Override

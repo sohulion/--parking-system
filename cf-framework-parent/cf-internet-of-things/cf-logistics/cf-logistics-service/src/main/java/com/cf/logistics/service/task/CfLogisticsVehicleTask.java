@@ -2,7 +2,7 @@ package com.cf.logistics.service.task;
 
 import com.cf.logistics.service.CfLogisticsVehicleService;
 import com.cf.ucenter.service.CfUserDriverLicenseService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class CfLogisticsVehicleTask {
     @Autowired
     private CfLogisticsVehicleService cfLogisticsVehicleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserDriverLicenseService cfUserDriverLicenseService;
 
     /**

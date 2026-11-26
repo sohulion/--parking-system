@@ -1,22 +1,26 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 为指定停车记录缴纳停车费
  */
 public class PayForCarUseLog implements Serializable {
 
-    @ApiModelProperty(value = "停车记录id", required = true)
+    @Schema(description = "停车记录id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String id;
 
-    @ApiModelProperty(value = "支付账号id", required = true)
+    @Schema(description = "支付账号id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String payTypeId;
 
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String couponId;
+
+    @Schema(description = "第三方追缴订单号")
+    private List<String> recoveryOrderIds;
 
     public String getId() {
         return id;
@@ -40,5 +44,13 @@ public class PayForCarUseLog implements Serializable {
 
     public void setCouponId(String couponId) {
         this.couponId = couponId;
+    }
+
+    public List<String> getRecoveryOrderIds() {
+        return recoveryOrderIds;
+    }
+
+    public void setRecoveryOrderIds(List<String> recoveryOrderIds) {
+        this.recoveryOrderIds = recoveryOrderIds;
     }
 }

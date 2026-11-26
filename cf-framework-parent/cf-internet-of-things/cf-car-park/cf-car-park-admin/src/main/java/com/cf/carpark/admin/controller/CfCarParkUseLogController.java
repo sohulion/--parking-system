@@ -30,7 +30,7 @@ import com.cf.pay.service.CfCouponService;
 import com.cf.pay.service.CfOrderService;
 import com.cf.ucenter.service.CfSystemConfigService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -44,8 +44,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.math.BigDecimal;
@@ -59,7 +59,7 @@ import java.util.Map;
  *
  * @ClassName CfCarParkUseLogController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/26/026 7:34
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -67,27 +67,27 @@ import java.util.Map;
 @Validated
 public class CfCarParkUseLogController implements CfCarParkUseLogSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkUseLogService cfCarParkUseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfOrderService cfOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkReleaseLogService cfCarParkReleaseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkDeviceService cfCarParkDeviceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkChargingRulesService cfCarParkChargingRulesService;
     @Autowired
     protected HttpServletRequest request;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkLinkUserService cfCarParkLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfSystemConfigService cfSystemConfigService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkCarTypeService cfCarParkCarTypeService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCouponService cfCouponService;
 
     @PreAuthorize("hasAuthority('carpark-CfCarParkUseLogController-add')")

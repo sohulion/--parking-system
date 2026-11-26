@@ -9,14 +9,14 @@ import com.cf.pay.domain.ccbpay.CCBPayUtil;
 import com.cf.pay.domain.request.CCBScannedChargebackForm;
 import com.cf.pay.domain.response.CCBScannedChargeback;
 import com.cf.pay.service.CCBpayService;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CCBpayServiceImpl implements CCBpayService {
 

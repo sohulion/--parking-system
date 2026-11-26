@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.constant.SDKStructureFieldLenth;
  * @author 47081
  * @version 1.0
  * @description
- * @date 2020/11/12
+ * @date 2026/11/23 17:34
  */
 public class NET_COMPOSE_CHANNEL_INFO extends NetSDKLib.SdkStructure {
     public int dwSize;

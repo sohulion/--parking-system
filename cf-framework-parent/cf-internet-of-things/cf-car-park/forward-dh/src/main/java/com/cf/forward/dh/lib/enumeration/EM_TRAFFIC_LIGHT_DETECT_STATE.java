@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 251823
  * @version 1.0
  * @description 红绿灯状态
- * @date 2020/11/07
+ * @date 2026/11/23 17:34
  */
 public enum EM_TRAFFIC_LIGHT_DETECT_STATE {
 	// 未知

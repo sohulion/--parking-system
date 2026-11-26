@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 设备存储信息
- * @date 2021/01/20
+ * @date 2026/11/23 17:34
  */
 public class NET_DEVICE_STORAGE_INFO extends NetSDKLib.SdkStructure{
 	

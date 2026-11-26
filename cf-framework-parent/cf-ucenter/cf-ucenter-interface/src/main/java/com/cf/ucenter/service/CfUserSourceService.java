@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfUserSource;
-import com.cf.ucenter.domain.CfUserSourceExample;
 import com.cf.ucenter.request.CfUserSourceQuery;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public interface CfUserSourceService {
      */
     CfUserSource update(CfUserSource cfUserSource);
 
-    CfUserSourceExample getExampleByQuery(CfUserSourceQuery cfUserSourceQuery);
+    QueryWrapper<CfUserSource> getExampleByQuery(CfUserSourceQuery cfUserSourceQuery);
 
     /**
      * 根据query条件查询数据列表

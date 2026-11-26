@@ -9,7 +9,7 @@ import com.cf.forward.dh.lib.enumeration.NET_EM_CFG_OPERATE_TYPE;
  *
  * @author 47040
  * @version 1.0.0
- * @since Created in 2021/3/8 20:21
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_OSD_USER_DEF_TITLE extends NetSDKLib.SdkStructure {
     /**

@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 人体测温过滤条件
- * @date 2021/02/22
+ * @date 2026/11/23 17:34
  */
 public class NET_ANATOMY_TEMP_DETECT_FILTER extends NetSDKLib.SdkStructure{
 	 /**

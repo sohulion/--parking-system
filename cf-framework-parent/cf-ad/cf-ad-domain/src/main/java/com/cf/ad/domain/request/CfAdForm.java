@@ -1,38 +1,38 @@
 package com.cf.ad.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfAdForm implements Serializable {
 
-    @ApiModelProperty(value = "广告id", required = false)
+    @Schema(description = "广告id")
     private String id;
-    @ApiModelProperty(value = "标题", required = true)
+    @Schema(description = "标题", requiredMode = Schema.RequiredMode.REQUIRED)
     private String title;
-    @ApiModelProperty(value = "广告副标题", required = false)
+    @Schema(description = "广告副标题")
     private String subtitle;
-    @ApiModelProperty(value = "封面", required = true)
+    @Schema(description = "封面", requiredMode = Schema.RequiredMode.REQUIRED)
     private String cover;
-    @ApiModelProperty(value = "平台(web-网页/wxmp-微信小程序/app-手机应用)", required = true)
+    @Schema(description = "平台(web-网页/wxmp-微信小程序/app-手机应用)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String platform;
-    @ApiModelProperty(value = "素材类型(image-图片/video-视频)", required = true)
+    @Schema(description = "素材类型(image-图片/video-视频)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String materialType;
-    @ApiModelProperty(value = "排序序号", required = true)
+    @Schema(description = "排序序号", requiredMode = Schema.RequiredMode.REQUIRED)
     private Short sortIndex;
-    @ApiModelProperty(value = "资源地址", required = true)
+    @Schema(description = "资源地址", requiredMode = Schema.RequiredMode.REQUIRED)
     private String sourceAddress;
-    @ApiModelProperty(value = "应用id(例如跳转到某个小程序给其appid)", required = false)
+    @Schema(description = "应用id(例如跳转到某个小程序给其appid)")
     private String appid;
-    @ApiModelProperty(value = "展现次数", required = false)
+    @Schema(description = "展现次数")
     private Integer showCounts;
-    @ApiModelProperty(value = "点击次数", required = false)
+    @Schema(description = "点击次数")
     private Integer clickCounts;
-    @ApiModelProperty(value = "开始投放时间", required = false)
+    @Schema(description = "开始投放时间")
     private Long startTime;
-    @ApiModelProperty(value = "结束投放日期", required = false)
+    @Schema(description = "结束投放日期")
     private Long endTime;
-    @ApiModelProperty(value = "创建时间", required = false)
+    @Schema(description = "创建时间")
     private Long createTime;
 
     private static final long serialVersionUID = 1L;

@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkReleaseLog;
-import com.cf.carpark.domain.CfCarParkReleaseLogExample;
 import com.cf.carpark.domain.CfCarParkUseLog;
 import com.cf.carpark.domain.request.CfCarParkReleaseLogQuery;
 import com.cf.framework.domain.report.CountByKeyAndValue;
@@ -35,7 +36,7 @@ public interface CfCarParkReleaseLogService {
 
     CfCarParkReleaseLog findById(String id, boolean exceptEmpty);
 
-    CfCarParkReleaseLogExample getExampleByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery);
+    QueryWrapper<CfCarParkReleaseLog> getExampleByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery);
 
     List<CfCarParkReleaseLog> getListByQuery(CfCarParkReleaseLogQuery cfCarParkReleaseLogQuery);
 

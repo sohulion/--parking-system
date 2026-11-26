@@ -1,16 +1,16 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfCarParkDeviceLogin implements Serializable {
 
-    @ApiModelProperty(value = "用户名", required = true)
+    @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED)
     private String username;
-    @ApiModelProperty(value = "密码", required = true)
+    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED)
     private String password;
-    @ApiModelProperty(value = "设备序列号", required = true)
+    @Schema(description = "设备序列号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String sn;
 
     public String getUsername() {

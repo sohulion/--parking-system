@@ -1,64 +1,64 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
 public class CfCouponActivityQuery implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
 
-    @ApiModelProperty(value = "数据id列表", required = false)
+    @Schema(description = "数据id列表")
     private List<String> ids;
 
     private String title;
 
     private String subtitle;
-    @ApiModelProperty(value = "活动类型:0-通用/1-停车场/2-传统商城", required = false)
+    @Schema(description = "活动类型:0-通用/1-停车场/2-传统商城")
     private Byte type;
 
     private Long startTime;
-    @ApiModelProperty(value = "开始时间>=", required = false)
+    @Schema(description = "开始时间>=")
     private Long minStartTime;
-    @ApiModelProperty(value = "开始时间<=", required = false)
+    @Schema(description = "开始时间<=")
     private Long maxStartTime;
 
     private Long endTime;
-    @ApiModelProperty(value = "结束时间>=", required = false)
+    @Schema(description = "结束时间>=")
     private Long minEndTime;
-    @ApiModelProperty(value = "结束时间<=", required = false)
+    @Schema(description = "结束时间<=")
     private Long maxEndTime;
-    @ApiModelProperty(value = "店主id(主办方/发起者id)", required = false)
+    @Schema(description = "店主id(主办方/发起者id)")
     private String mainBodyId;
-    @ApiModelProperty(value = "店主id串(主办方/发起者id)", required = false)
+    @Schema(description = "店主id串(主办方/发起者id)")
     private List<String> mainBodyIds;
-    @ApiModelProperty(value = "创建者id", required = false)
+    @Schema(description = "创建者id")
     private String createrId;
-    @ApiModelProperty(value = "活动优惠券面额", required = false)
+    @Schema(description = "活动优惠券面额")
     private BigDecimal denomination;
-    @ApiModelProperty(value = "活动优惠券面额>=", required = false)
+    @Schema(description = "活动优惠券面额>=")
     private BigDecimal minDenomination;
-    @ApiModelProperty(value = "活动优惠券面额<=", required = false)
+    @Schema(description = "活动优惠券面额<=")
     private BigDecimal maxDenomination;
-    @ApiModelProperty(value = "门槛价格", required = false)
+    @Schema(description = "门槛价格")
     private BigDecimal thresholdPrice;
-    @ApiModelProperty(value = "门槛价格>=", required = false)
+    @Schema(description = "门槛价格>=")
     private BigDecimal minThresholdPrice;
-    @ApiModelProperty(value = "门槛价格<=", required = false)
+    @Schema(description = "门槛价格<=")
     private BigDecimal maxThresholdPrice;
-    @ApiModelProperty(value = "商品id", required = false)
+    @Schema(description = "商品id")
     private String goodsId;
-    @ApiModelProperty(value = "总发行量", required = false)
+    @Schema(description = "总发行量")
     private Integer totalIssueQuantity;
-    @ApiModelProperty(value = "总发行量>=", required = false)
+    @Schema(description = "总发行量>=")
     private Integer minTotalIssueQuantity;
-    @ApiModelProperty(value = "总发行量<=", required = false)
+    @Schema(description = "总发行量<=")
     private Integer maxTotalIssueQuantity;
-    @ApiModelProperty(value = "已发行量", required = false)
+    @Schema(description = "已发行量")
     private Integer issuedQuantity;
 
     private Long unitOfTime;
@@ -72,7 +72,7 @@ public class CfCouponActivityQuery implements Serializable {
     private Long lastIssueTime;
 
     private Byte repeatTimes;
-    @ApiModelProperty(value = "状态状态(0-暂停/1-正常)", required = false)
+    @Schema(description = "状态状态(0-暂停/1-正常)")
     private Byte status;
 
     private Long createTime;
@@ -85,11 +85,11 @@ public class CfCouponActivityQuery implements Serializable {
 
     private String orderBy;
 
-    @ApiModelProperty(value = "页码", required = true)
+    @Schema(description = "页码", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "页码最小值1")
     @Max(value = 200, message = "页码最大值200")
     private Integer page;
-    @ApiModelProperty(value = "每页条数", required = true)
+    @Schema(description = "每页条数", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "每页条数最小值1")
     @Max(value = 30, message = "每页条数最大值30")
     private Integer size;

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 获取录像状态 入参 {@link NetSDKLib#CLIENT_GetRecordState}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/13 20:26
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_GET_RECORD_STATE extends NetSDKLib.SdkStructure {
     /**

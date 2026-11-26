@@ -1,10 +1,17 @@
 package com.cf.pay.domain;
 
-import io.swagger.annotations.ApiModelProperty;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
+@TableName("cf_qr_code")
 public class CfQrCode implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String codeType;
@@ -23,13 +30,15 @@ public class CfQrCode implements Serializable {
 
     private Long effectiveTime;
 
+    @TableField(exist = false)
     private String couponActivityTypeId;
 
     private Byte sourceType;
 
-    @ApiModelProperty(value = "创建优惠券二维码时请传入，优惠券类型(1-次数券/2-金额券/3-时长券)", required = false)
+    @Schema(description = "创建优惠券二维码时请传入，优惠券类型(1-次数券/2-金额券/3-时长券)")
+    @TableField(exist = false)
     private Byte couponType;
-    @ApiModelProperty(value = "创建优惠券二维码时请传入，数量，发送时长表示小时数，次数券表示次数", required = false)
+    @Schema(description = "创建优惠券二维码时请传入，数量，发送时长表示小时数，次数券表示次数")
     private Long quantity;
 
     private static final long serialVersionUID = 1L;

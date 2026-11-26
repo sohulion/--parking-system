@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.*;
  * @author 47081
  * @version 1.0
  * @description 门通道控制闸机参数
- * @date 2021/2/7
+ * @date 2026/11/23 17:34
  */
 public class CFG_ACCESS_CONTROL_ASG extends NetSDKLib.SdkStructure {
   /** 通行模式,{@link com.cf.forward.dh.lib.enumeration.EM_PASS_MODE} */

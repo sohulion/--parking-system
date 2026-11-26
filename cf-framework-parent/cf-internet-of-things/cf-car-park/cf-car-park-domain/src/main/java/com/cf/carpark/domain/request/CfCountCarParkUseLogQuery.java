@@ -1,36 +1,36 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.util.List;
 
 public class CfCountCarParkUseLogQuery implements Serializable {
-    @ApiModelProperty(value = "字符串日期", required = false)
+    @Schema(description = "字符串日期")
     private String date;
-    @ApiModelProperty(value = "字符串结束日期", required = false)
+    @Schema(description = "字符串结束日期")
     private String endDate;
-    @ApiModelProperty(value = "年份", required = false)
+    @Schema(description = "年份")
     private Integer year;
-    @ApiModelProperty(value = "月份", required = false)
+    @Schema(description = "月份")
     private Integer month;
-    @ApiModelProperty(value = "前N天", required = false)
+    @Schema(description = "前N天")
     private Integer day;
-    @ApiModelProperty(value = "停车场id", required = false)
+    @Schema(description = "停车场id")
     private String carparkId;
-    @ApiModelProperty(value = "车牌号", required = false)
+    @Schema(description = "车牌号")
     private String numberPlate;
-    @ApiModelProperty(value = "国家id", required = false)
+    @Schema(description = "国家id")
     private String countryId;
-    @ApiModelProperty(value = "省份id", required = false)
+    @Schema(description = "省份id")
     private String provinceId;
-    @ApiModelProperty(value = "州或市id", required = false)
+    @Schema(description = "州或市id")
     private String stateOrCityId;
-    @ApiModelProperty(value = "区县id", required = false)
+    @Schema(description = "区县id")
     private String zoneOrCountyId;
-    @ApiModelProperty(value = "乡镇id", required = false)
+    @Schema(description = "乡镇id")
     private String townshipId;
-    @ApiModelProperty(value = "统计方式(before_day_count_by_day-前N天每天停车数,month_count_by_day-某年月每天停车数,year_count_by_month-某年每月的停车数)", required = true)
+    @Schema(description = "统计方式(before_day_count_by_day-前N天每天停车数,month_count_by_day-某年月每天停车数,year_count_by_month-某年每月的停车数)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String countType;
 
     public String getDate() {

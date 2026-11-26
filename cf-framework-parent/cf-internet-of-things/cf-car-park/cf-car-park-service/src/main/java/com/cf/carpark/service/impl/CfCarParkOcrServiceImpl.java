@@ -17,17 +17,17 @@ import com.cf.framework.exception.ExceptionCast;
 import com.cf.ucenter.domain.CfWeixinConfig;
 import com.cf.ucenter.service.CfWeixinConfigService;
 import com.cf.ucenter.wxtools.WeiXinConfigUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkOcrServiceImpl implements CfCarParkOcrService {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
 
     static IAcsClient client = null;

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 假日信息
- * @date 2020/10/19
+ * @date 2026/11/23 17:34
  */
 public class NET_ACCESSCTL_SPECIALDAY_INFO extends NetSDKLib.SdkStructure {
     /**

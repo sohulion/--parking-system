@@ -1,8 +1,11 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkVisitMapper;
 import com.cf.carpark.domain.CfCarParkVisit;
-import com.cf.carpark.domain.CfCarParkVisitExample;
 import com.cf.carpark.domain.request.CfCarParkVisitQuery;
 import com.cf.carpark.service.CfCarParkVisitService;
 import com.cf.framework.domain.carpark.response.CarParkCode;
@@ -11,14 +14,14 @@ import com.cf.framework.utils.DbUtils;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkVisitServiceImpl implements CfCarParkVisitService {
 
@@ -31,34 +34,34 @@ public class CfCarParkVisitServiceImpl implements CfCarParkVisitService {
     public CfCarParkVisit add(CfCarParkVisit cfCarParkVisit) {
         cfCarParkVisit.setId(idWorker.nextLongId());
         cfCarParkVisit.setCreateTime(System.currentTimeMillis());
-        cfCarParkVisitMapper.insertSelective(cfCarParkVisit);
+        cfCarParkVisitMapper.insert(cfCarParkVisit);
         return cfCarParkVisit;
     }
 
     @Override
     public CfCarParkVisit update(CfCarParkVisit cfCarParkVisit) {
-        cfCarParkVisitMapper.updateByPrimaryKeySelective(cfCarParkVisit);
+        cfCarParkVisitMapper.updateById(cfCarParkVisit);
         return cfCarParkVisit;
     }
 
     @Override
     public Integer updateByQuery(CfCarParkVisit cfCarParkVisit, CfCarParkVisitQuery cfCarParkVisitQuery) {
-        return cfCarParkVisitMapper.updateByExampleSelective(cfCarParkVisit, getExampleByQuery(cfCarParkVisitQuery));
+        return cfCarParkVisitMapper.update(cfCarParkVisit, getExampleByQuery(cfCarParkVisitQuery));
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfCarParkVisitMapper.deleteByPrimaryKey(id);
+        return cfCarParkVisitMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkVisitQuery cfCarParkVisitQuery) {
-        return cfCarParkVisitMapper.deleteByExample(getExampleByQuery(cfCarParkVisitQuery));
+        return cfCarParkVisitMapper.delete(getExampleByQuery(cfCarParkVisitQuery));
     }
 
     @Override
     public CfCarParkVisit findById(Long id) {
-        return cfCarParkVisitMapper.selectByPrimaryKey(id);
+        return cfCarParkVisitMapper.selectById(id);
     }
 
     @Override
@@ -74,55 +77,55 @@ public class CfCarParkVisitServiceImpl implements CfCarParkVisitService {
     }
 
     @Override
-    public CfCarParkVisitExample getExampleByQuery(CfCarParkVisitQuery cfCarParkVisitQuery) {
-        CfCarParkVisitExample cfCarParkVisitExample = new CfCarParkVisitExample();
-        CfCarParkVisitExample.Criteria criteria = cfCarParkVisitExample.createCriteria();
+    public QueryWrapper<CfCarParkVisit> getExampleByQuery(CfCarParkVisitQuery cfCarParkVisitQuery) {
+        QueryWrapper<CfCarParkVisit> cfCarParkVisitExample = Wrappers.query();
+        QueryWrapper<CfCarParkVisit> criteria = cfCarParkVisitExample;
         if(cfCarParkVisitQuery.getCarParkId()!=null){
-            criteria.andCarParkIdEqualTo(cfCarParkVisitQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkVisitQuery.getCarParkId());
         }
         if(cfCarParkVisitQuery.getCarParkIds()!=null && cfCarParkVisitQuery.getCarParkIds().size()>0){
-            criteria.andCarParkIdIn(cfCarParkVisitQuery.getCarParkIds());
+            criteria.in("car_park_id", cfCarParkVisitQuery.getCarParkIds());
         }
         if(cfCarParkVisitQuery.getFromUid()!=null){
-            criteria.andFromUidEqualTo(cfCarParkVisitQuery.getFromUid());
+            criteria.eq("from_uid", cfCarParkVisitQuery.getFromUid());
         }
         if(cfCarParkVisitQuery.getToUid()!=null){
-            criteria.andToUidEqualTo(cfCarParkVisitQuery.getToUid());
+            criteria.eq("to_uid", cfCarParkVisitQuery.getToUid());
         }
         if(cfCarParkVisitQuery.getPlateNumber()!=null){
-            criteria.andPlateNumberEqualTo(cfCarParkVisitQuery.getPlateNumber());
+            criteria.eq("plate_number", cfCarParkVisitQuery.getPlateNumber());
         }
         if(cfCarParkVisitQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfCarParkVisitQuery.getMinCreateTime());
+            criteria.ge("create_time", cfCarParkVisitQuery.getMinCreateTime());
         }
         if(cfCarParkVisitQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfCarParkVisitQuery.getMaxCreateTime());
+            criteria.le("create_time", cfCarParkVisitQuery.getMaxCreateTime());
         }
 
         if(cfCarParkVisitQuery.getProcessTime()!=null){
-            criteria.andProcessTimeEqualTo(cfCarParkVisitQuery.getProcessTime());
+            criteria.eq("process_time", cfCarParkVisitQuery.getProcessTime());
         }
         if(cfCarParkVisitQuery.getMinProcessTime()!=null){
-            criteria.andProcessTimeGreaterThanOrEqualTo(cfCarParkVisitQuery.getMinProcessTime());
+            criteria.ge("process_time", cfCarParkVisitQuery.getMinProcessTime());
         }
         if(cfCarParkVisitQuery.getMaxProcessTime()!=null){
-            criteria.andProcessTimeLessThanOrEqualTo(cfCarParkVisitQuery.getMaxProcessTime());
+            criteria.le("process_time", cfCarParkVisitQuery.getMaxProcessTime());
         }
 
         if(cfCarParkVisitQuery.getVisitTime()!=null){
-            criteria.andVisitTimeEqualTo(cfCarParkVisitQuery.getVisitTime());
+            criteria.eq("visit_time", cfCarParkVisitQuery.getVisitTime());
         }
         if(cfCarParkVisitQuery.getMinVisitTime()!=null){
-            criteria.andVisitTimeGreaterThanOrEqualTo(cfCarParkVisitQuery.getMinVisitTime());
+            criteria.ge("visit_time", cfCarParkVisitQuery.getMinVisitTime());
         }
         if(cfCarParkVisitQuery.getMaxVisitTime()!=null){
-            criteria.andVisitTimeLessThanOrEqualTo(cfCarParkVisitQuery.getMaxVisitTime());
+            criteria.le("visit_time", cfCarParkVisitQuery.getMaxVisitTime());
         }
 
 
 
         if(StringUtils.isNotEmpty(cfCarParkVisitQuery.getOrderBy())){
-            cfCarParkVisitExample.setOrderByClause(cfCarParkVisitQuery.getOrderBy());
+            cfCarParkVisitExample.last("order by " + cfCarParkVisitQuery.getOrderBy());
         }
         if(cfCarParkVisitQuery.getPage()!=null && cfCarParkVisitQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkVisitQuery.getPage(), cfCarParkVisitQuery.getSize());
@@ -132,14 +135,14 @@ public class CfCarParkVisitServiceImpl implements CfCarParkVisitService {
 
     @Override
     public List<CfCarParkVisit> getListByQuery(CfCarParkVisitQuery cfCarParkVisitQuery) {
-        return cfCarParkVisitMapper.selectByExample(getExampleByQuery(cfCarParkVisitQuery));
+        return cfCarParkVisitMapper.selectList(getExampleByQuery(cfCarParkVisitQuery));
     }
 
     @Override
     public Integer countByQuery(CfCarParkVisitQuery cfCarParkVisitQuery) {
         cfCarParkVisitQuery.setPage(null);
         cfCarParkVisitQuery.setSize(null);
-        return cfCarParkVisitMapper.countByExample(getExampleByQuery(cfCarParkVisitQuery));
+        return cfCarParkVisitMapper.selectCount(getExampleByQuery(cfCarParkVisitQuery)).intValue();
     }
 
     @Override

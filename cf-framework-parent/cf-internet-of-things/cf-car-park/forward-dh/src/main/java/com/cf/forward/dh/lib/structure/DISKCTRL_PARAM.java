@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 硬盘操作
- * @date 2021/1/27
+ * @date 2026/11/23 17:34
  */
 public class DISKCTRL_PARAM extends NetSDKLib.SdkStructure {
   /** 结构体大小,版本控制用 */

@@ -1,33 +1,21 @@
 package com.cf.carpark.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.Select;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.carpark.domain.CfCarParkDeviceLinkUser;
-import com.cf.carpark.domain.CfCarParkDeviceLinkUserExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfCarParkDeviceLinkUserMapper {
-    int countByExample(CfCarParkDeviceLinkUserExample example);
+public interface CfCarParkDeviceLinkUserMapper extends BaseMapper<CfCarParkDeviceLinkUser> {
 
-    int deleteByExample(CfCarParkDeviceLinkUserExample example);
+    @Select(value = """
+    ${value}
+  
 
-    int deleteByPrimaryKey(String id);
-
-    int insert(CfCarParkDeviceLinkUser record);
-
-    int insertSelective(CfCarParkDeviceLinkUser record);
-
-    List<CfCarParkDeviceLinkUser> selectByExample(CfCarParkDeviceLinkUserExample example);
-
-    CfCarParkDeviceLinkUser selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfCarParkDeviceLinkUser record, @Param("example") CfCarParkDeviceLinkUserExample example);
-
-    int updateByExample(@Param("record") CfCarParkDeviceLinkUser record, @Param("example") CfCarParkDeviceLinkUserExample example);
-
-    int updateByPrimaryKeySelective(CfCarParkDeviceLinkUser record);
-
-    int updateByPrimaryKey(CfCarParkDeviceLinkUser record);
+    """)
 
     Integer batchAdd(String batchSQL);
 }

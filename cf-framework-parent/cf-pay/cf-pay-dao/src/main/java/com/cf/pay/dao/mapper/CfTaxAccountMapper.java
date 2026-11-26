@@ -1,45 +1,30 @@
 package com.cf.pay.dao.mapper;
 
+
+
+
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.pay.domain.CfTaxAccount;
-import com.cf.pay.domain.CfTaxAccountExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfTaxAccountMapper {
-    int countByExample(CfTaxAccountExample example);
-
-    int deleteByExample(CfTaxAccountExample example);
-
-    int deleteByPrimaryKey(String id);
-
-    int insert(CfTaxAccount record);
-
-    int insertSelective(CfTaxAccount record);
-
-    List<CfTaxAccount> selectByExampleWithBLOBs(CfTaxAccountExample example);
-
-    List<CfTaxAccount> selectByExample(CfTaxAccountExample example);
-
-    CfTaxAccount selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfTaxAccount record, @Param("example") CfTaxAccountExample example);
-
-    int updateByExampleWithBLOBs(@Param("record") CfTaxAccount record, @Param("example") CfTaxAccountExample example);
-
-    int updateByExample(@Param("record") CfTaxAccount record, @Param("example") CfTaxAccountExample example);
-
-    int updateByPrimaryKeySelective(CfTaxAccount record);
-
-    int updateByPrimaryKeyWithBLOBs(CfTaxAccount record);
-
-    int updateByPrimaryKey(CfTaxAccount record);
+public interface CfTaxAccountMapper extends BaseMapper<CfTaxAccount> {
 
     /**
      * 根据条件查询支付机构数据列表
      * @param conditions
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
+    @ResultMap("com.cf.pay.dao.mapper.CfTaxAccountMapper.BaseResultMap")
     List<CfTaxAccount> selectListByCondition(String conditions);
 
     /**
@@ -47,5 +32,9 @@ public interface CfTaxAccountMapper {
      * @param conditions
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
     Integer selectListByConditionCounts(String conditions);
 }

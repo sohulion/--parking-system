@@ -1,7 +1,13 @@
 package com.cf.sms.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_sms")
 public class CfSms implements Serializable {
 
     final public static Integer SMS_TYPE_REGISTER = 1;
@@ -10,6 +16,7 @@ public class CfSms implements Serializable {
     final public static Long SMS_SEND_FREQUENTLY_LIMIT_TIME = 60000L;  //短信发送间隔时间(限制频繁发送)
     final public static Long SMS_CODE_VALID_TIME = 300000L;  //短信验证码有效时间
 
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String phone;

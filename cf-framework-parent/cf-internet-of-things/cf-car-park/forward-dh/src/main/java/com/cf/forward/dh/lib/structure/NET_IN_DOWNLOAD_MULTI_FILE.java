@@ -11,7 +11,7 @@ import com.sun.jna.Pointer;
  * 出参 {@link NET_OUT_DOWNLOAD_MULTI_FILE}
  *
  * @author ： 47040
- * @since ： Created in 2020/12/28 15:19
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_DOWNLOAD_MULTI_FILE extends NetSDKLib.SdkStructure {
 

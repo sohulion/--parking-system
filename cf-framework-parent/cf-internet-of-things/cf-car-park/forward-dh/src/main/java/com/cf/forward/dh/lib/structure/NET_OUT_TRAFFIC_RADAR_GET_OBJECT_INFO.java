@@ -7,7 +7,7 @@ import com.sun.jna.Pointer;
  * @author 251589
  * @version V1.0
  * @Description:
- * @date 2020/12/14 20:48
+ * @date 2026/11/23 17:34
  */
 public class NET_OUT_TRAFFIC_RADAR_GET_OBJECT_INFO extends NetSDKLib.SdkStructure {
     public int dwSize;

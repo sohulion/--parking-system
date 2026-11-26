@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkWhitelistIssuedLog;
-import com.cf.carpark.domain.CfCarParkWhitelistIssuedLogExample;
 import com.cf.carpark.domain.request.CfCarParkWhitelistIssuedLogQuery;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface CfCarParkWhitelistIssuedLogService {
 
     List<CfCarParkWhitelistIssuedLog> getListByQuery(CfCarParkWhitelistIssuedLogQuery cfCarParkWhitelistIssuedLogQuery);
 
-    CfCarParkWhitelistIssuedLogExample getExampleByQuery(CfCarParkWhitelistIssuedLogQuery cfCarParkWhitelistIssuedLogQuery);
+    QueryWrapper<CfCarParkWhitelistIssuedLog> getExampleByQuery(CfCarParkWhitelistIssuedLogQuery cfCarParkWhitelistIssuedLogQuery);
 
     /**
      * 根据条件删除

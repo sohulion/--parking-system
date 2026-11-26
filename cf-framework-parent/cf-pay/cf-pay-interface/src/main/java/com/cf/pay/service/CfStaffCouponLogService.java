@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfStaffCouponLog;
-import com.cf.pay.domain.CfStaffCouponLogExample;
 import com.cf.pay.domain.request.CfStaffCouponLogQuery;
 
 import java.math.BigDecimal;
@@ -15,7 +16,7 @@ public interface CfStaffCouponLogService {
 
     Integer delete(String id);
 
-    CfStaffCouponLogExample getExampleByQuery(CfStaffCouponLogQuery cfStaffCouponLogQuery);
+    QueryWrapper<CfStaffCouponLog> getExampleByQuery(CfStaffCouponLogQuery cfStaffCouponLogQuery);
 
     List<CfStaffCouponLog> getListByQuery(CfStaffCouponLogQuery cfStaffCouponLogQuery);
 

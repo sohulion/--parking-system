@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.NET_MAX_COLL
  * 设置预案时间表 入参 {@link NetSDKLib#CLIENT_OperateMonitorWall}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 10:34
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_MONITORWALL_SET_COLL_SCHD extends NetSDKLib.SdkStructure {
     /**

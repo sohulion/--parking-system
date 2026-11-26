@@ -1,23 +1,26 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.pay.CouponCode;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfCouponActivityCouponTypeMapper;
 import com.cf.pay.domain.CfCouponActivityCouponType;
-import com.cf.pay.domain.CfCouponActivityCouponTypeExample;
 import com.cf.pay.domain.request.CfCouponActivityCouponTypeQuery;
 import com.cf.pay.service.CfCouponActivityCouponTypeService;
 import com.cf.pay.service.CfCouponActivityService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCouponActivityCouponTypeServiceImpl implements CfCouponActivityCouponTypeService {
 
@@ -46,13 +49,13 @@ public class CfCouponActivityCouponTypeServiceImpl implements CfCouponActivityCo
 
     @Override
     public CfCouponActivityCouponType update(CfCouponActivityCouponType cfCouponActivityCouponType) {
-        cfCouponActivityCouponTypeMapper.updateByPrimaryKey(cfCouponActivityCouponType);
+        cfCouponActivityCouponTypeMapper.updateById(cfCouponActivityCouponType);
         return cfCouponActivityCouponType;
     }
 
     @Override
     public CfCouponActivityCouponType findById(String id) {
-        return cfCouponActivityCouponTypeMapper.selectByPrimaryKey(id);
+        return cfCouponActivityCouponTypeMapper.selectById(id);
     }
 
     @Override
@@ -78,12 +81,12 @@ public class CfCouponActivityCouponTypeServiceImpl implements CfCouponActivityCo
 
     @Override
     public Integer delete(String id) {
-        return cfCouponActivityCouponTypeMapper.deleteByPrimaryKey(id);
+        return cfCouponActivityCouponTypeMapper.deleteById(id);
     }
 
     @Override
     public Integer shopkeeperDelete(String shopkeeperId, String id) {
-        CfCouponActivityCouponType cfCouponActivityCouponType = cfCouponActivityCouponTypeMapper.selectByPrimaryKey(id);
+        CfCouponActivityCouponType cfCouponActivityCouponType = cfCouponActivityCouponTypeMapper.selectById(id);
         if(cfCouponActivityCouponType==null || cfCouponActivityCouponType.getId()==null){
             ExceptionCast.cast(CommonCode.NO_MORE_DATAS);
         }
@@ -92,28 +95,28 @@ public class CfCouponActivityCouponTypeServiceImpl implements CfCouponActivityCo
     }
 
     @Override
-    public CfCouponActivityCouponTypeExample getExampleByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery) {
-        CfCouponActivityCouponTypeExample cfCouponActivityCouponTypeExample = new CfCouponActivityCouponTypeExample();
-        CfCouponActivityCouponTypeExample.Criteria criteria = cfCouponActivityCouponTypeExample.createCriteria();
+    public QueryWrapper<CfCouponActivityCouponType> getExampleByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery) {
+        QueryWrapper<CfCouponActivityCouponType> cfCouponActivityCouponTypeExample = Wrappers.query();
+        QueryWrapper<CfCouponActivityCouponType> criteria = cfCouponActivityCouponTypeExample;
         if(StringUtils.isNotEmpty(cfCouponActivityCouponTypeQuery.getCouponActivityId())){
-            criteria.andCouponActivityIdEqualTo(cfCouponActivityCouponTypeQuery.getCouponActivityId());
+            criteria.eq("coupon_activity_id", cfCouponActivityCouponTypeQuery.getCouponActivityId());
         }
         if(cfCouponActivityCouponTypeQuery.getCouponType()!=null){
-            criteria.andCouponTypeEqualTo(cfCouponActivityCouponTypeQuery.getCouponType());
+            criteria.eq("coupon_type", cfCouponActivityCouponTypeQuery.getCouponType());
         }
         if(StringUtils.isNotEmpty(cfCouponActivityCouponTypeQuery.getOrderBy())){
-            cfCouponActivityCouponTypeExample.setOrderByClause(cfCouponActivityCouponTypeQuery.getOrderBy());
+            cfCouponActivityCouponTypeExample.last("order by " + cfCouponActivityCouponTypeQuery.getOrderBy());
         }
         return cfCouponActivityCouponTypeExample;
     }
 
     @Override
     public List<CfCouponActivityCouponType> getListByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery) {
-        return cfCouponActivityCouponTypeMapper.selectByExample(getExampleByQuery(cfCouponActivityCouponTypeQuery));
+        return cfCouponActivityCouponTypeMapper.selectList(getExampleByQuery(cfCouponActivityCouponTypeQuery));
     }
 
     @Override
     public Integer countByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery) {
-        return cfCouponActivityCouponTypeMapper.countByExample(getExampleByQuery(cfCouponActivityCouponTypeQuery));
+        return cfCouponActivityCouponTypeMapper.selectCount(getExampleByQuery(cfCouponActivityCouponTypeQuery)).intValue();
     }
 }

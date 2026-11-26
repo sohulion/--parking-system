@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkCarLimit;
-import com.cf.carpark.domain.CfCarParkCarLimitExample;
 import com.cf.carpark.domain.request.CfCarParkCarLimitQuery;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public interface CfCarParkCarLimitService {
 
     CfCarParkCarLimit update(CfCarParkCarLimit cfCarParkCarLimit);
 
-    CfCarParkCarLimitExample getExampleByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery);
+    QueryWrapper<CfCarParkCarLimit> getExampleByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery);
 
     List<CfCarParkCarLimit> getListByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery)
             ;

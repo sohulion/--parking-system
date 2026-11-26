@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfThirdPartyPlatformApplication;
-import com.cf.ucenter.domain.CfThirdPartyPlatformApplicationExample;
 import com.cf.ucenter.request.CfThirdPartyPlatformApplicationQuery;
 
 import java.util.List;
@@ -22,5 +23,5 @@ public interface CfThirdPartyPlatformApplicationService {
 
     Integer countByQuery(CfThirdPartyPlatformApplicationQuery cfThirdPartyPlatformApplicationQuery);
 
-    CfThirdPartyPlatformApplicationExample getExampleByQuery(CfThirdPartyPlatformApplicationQuery cfThirdPartyPlatformApplicationQuery);
+    QueryWrapper<CfThirdPartyPlatformApplication> getExampleByQuery(CfThirdPartyPlatformApplicationQuery cfThirdPartyPlatformApplicationQuery);
 }

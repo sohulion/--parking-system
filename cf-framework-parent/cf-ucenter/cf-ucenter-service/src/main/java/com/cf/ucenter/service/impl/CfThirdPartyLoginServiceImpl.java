@@ -1,22 +1,25 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfThirdPartyLoginMapper;
 import com.cf.ucenter.domain.CfThirdPartyLogin;
-import com.cf.ucenter.domain.CfThirdPartyLoginExample;
 import com.cf.ucenter.request.CfThirdPartyLoginQuery;
 import com.cf.ucenter.service.CfThirdPartyLoginService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfThirdPartyLoginServiceImpl implements CfThirdPartyLoginService {
 
@@ -35,23 +38,23 @@ public class CfThirdPartyLoginServiceImpl implements CfThirdPartyLoginService {
 
     @Override
     public CfThirdPartyLogin update(CfThirdPartyLogin cfThirdPartyLogin) {
-        cfThirdPartyLoginMapper.updateByPrimaryKey(cfThirdPartyLogin);
+        cfThirdPartyLoginMapper.updateById(cfThirdPartyLogin);
         return cfThirdPartyLogin;
     }
 
     @Override
     public Integer updateByQuery(CfThirdPartyLogin cfThirdPartyLogin, CfThirdPartyLoginQuery cfThirdPartyLoginQuery) {
-        return cfThirdPartyLoginMapper.updateByExampleSelective(cfThirdPartyLogin, getExampleByQuery(cfThirdPartyLoginQuery));
+        return cfThirdPartyLoginMapper.update(cfThirdPartyLogin, getExampleByQuery(cfThirdPartyLoginQuery));
     }
 
     @Override
     public Integer delete(String id) {
-        return cfThirdPartyLoginMapper.deleteByPrimaryKey(id);
+        return cfThirdPartyLoginMapper.deleteById(id);
     }
 
     @Override
     public CfThirdPartyLogin findById(String id) {
-        return cfThirdPartyLoginMapper.selectByPrimaryKey(id);
+        return cfThirdPartyLoginMapper.selectById(id);
     }
 
     @Override
@@ -67,35 +70,35 @@ public class CfThirdPartyLoginServiceImpl implements CfThirdPartyLoginService {
     }
 
     @Override
-    public CfThirdPartyLoginExample getExampleByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery) {
-        CfThirdPartyLoginExample cfThirdPartyLoginExample = new CfThirdPartyLoginExample();
-        CfThirdPartyLoginExample.Criteria criteria = cfThirdPartyLoginExample.createCriteria();
+    public QueryWrapper<CfThirdPartyLogin> getExampleByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery) {
+        QueryWrapper<CfThirdPartyLogin> cfThirdPartyLoginExample = Wrappers.query();
+        QueryWrapper<CfThirdPartyLogin> criteria = cfThirdPartyLoginExample;
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getUid())){
-            criteria.andUidEqualTo(cfThirdPartyLoginQuery.getUid());
+            criteria.eq("uid", cfThirdPartyLoginQuery.getUid());
         }
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getAppid())){
-            criteria.andAppidEqualTo(cfThirdPartyLoginQuery.getAppid());
+            criteria.eq("appid", cfThirdPartyLoginQuery.getAppid());
         }
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getOpenid())){
-            criteria.andOpenidEqualTo(cfThirdPartyLoginQuery.getOpenid());
+            criteria.eq("openid", cfThirdPartyLoginQuery.getOpenid());
         }
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getUnionid())){
-            criteria.andUnionidEqualTo(cfThirdPartyLoginQuery.getUnionid());
+            criteria.eq("unionid", cfThirdPartyLoginQuery.getUnionid());
         }
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getPlatform())){
-            criteria.andPlatformEqualTo(cfThirdPartyLoginQuery.getPlatform());
+            criteria.eq("platform", cfThirdPartyLoginQuery.getPlatform());
         }
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getMainBodyId())){
-            criteria.andMainBodyIdEqualTo(cfThirdPartyLoginQuery.getMainBodyId());
+            criteria.eq("main_body_id", cfThirdPartyLoginQuery.getMainBodyId());
         }
         if(cfThirdPartyLoginQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfThirdPartyLoginQuery.getMinCreateTime());
+            criteria.ge("create_time", cfThirdPartyLoginQuery.getMinCreateTime());
         }
         if(cfThirdPartyLoginQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfThirdPartyLoginQuery.getMaxCreateTime());
+            criteria.le("create_time", cfThirdPartyLoginQuery.getMaxCreateTime());
         }
         if(StringUtils.isNotEmpty(cfThirdPartyLoginQuery.getOrderBy())){
-            cfThirdPartyLoginExample.setOrderByClause(cfThirdPartyLoginQuery.getOrderBy());
+            cfThirdPartyLoginExample.last("order by " + cfThirdPartyLoginQuery.getOrderBy());
         }
         if(cfThirdPartyLoginQuery.getPage()!=null && cfThirdPartyLoginQuery.getSize()!=null){
             PageHelper.startPage(cfThirdPartyLoginQuery.getPage(), cfThirdPartyLoginQuery.getSize());
@@ -105,12 +108,12 @@ public class CfThirdPartyLoginServiceImpl implements CfThirdPartyLoginService {
 
     @Override
     public List<CfThirdPartyLogin> getListByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery) {
-        return cfThirdPartyLoginMapper.selectByExample(getExampleByQuery(cfThirdPartyLoginQuery));
+        return cfThirdPartyLoginMapper.selectList(getExampleByQuery(cfThirdPartyLoginQuery));
     }
 
     @Override
     public Integer countByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery) {
         cfThirdPartyLoginQuery.setPage(null);
-        return cfThirdPartyLoginMapper.countByExample(getExampleByQuery(cfThirdPartyLoginQuery));
+        return cfThirdPartyLoginMapper.selectCount(getExampleByQuery(cfThirdPartyLoginQuery)).intValue();
     }
 }

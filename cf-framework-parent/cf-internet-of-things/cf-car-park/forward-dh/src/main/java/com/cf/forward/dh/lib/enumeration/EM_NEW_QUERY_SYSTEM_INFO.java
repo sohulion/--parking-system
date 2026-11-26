@@ -1,7 +1,7 @@
 package com.cf.forward.dh.lib.enumeration;/**
  * @author 47081
  * @descriptio
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  * @version 1.0
  */
 
@@ -13,7 +13,7 @@ import com.sun.jna.ptr.IntByReference;
  * @version 1.0
  * @description 能力集命令枚举, 对应接口
  * {@link com.cf.forward.dh.lib.NetSDKLib#CLIENT_QueryNewSystemInfo(NetSDKLib.LLong, String, int, byte[], int, IntByReference, int)}
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public enum EM_NEW_QUERY_SYSTEM_INFO {
     /**

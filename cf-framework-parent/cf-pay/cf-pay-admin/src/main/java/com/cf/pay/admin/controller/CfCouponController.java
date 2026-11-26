@@ -19,7 +19,7 @@ import com.cf.pay.domain.request.CfCouponForm;
 import com.cf.pay.domain.type.PayScenes;
 import com.cf.pay.service.CfCouponService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +40,7 @@ import java.util.Map;
  *
  * @ClassName CfCouponController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/7/007 17:15
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -49,11 +49,11 @@ import java.util.Map;
 public class CfCouponController implements CfCouponSwagger {
 
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfCouponService cfCouponService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfCarParkLinkUserService cfCarParkLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfChargingStationLinkUserService cfChargingStationLinkUserService;
     @Autowired
     protected HttpServletRequest request;

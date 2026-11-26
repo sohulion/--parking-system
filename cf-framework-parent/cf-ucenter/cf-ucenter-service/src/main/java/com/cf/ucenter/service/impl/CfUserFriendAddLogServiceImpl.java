@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.chat.domain.CfUserMessage;
 import com.cf.chat.service.CfUserMessageService;
 import com.cf.framework.domain.response.CommonCode;
@@ -15,8 +19,8 @@ import com.cf.ucenter.service.CfUserFriendService;
 import com.cf.ucenter.service.CfUserGroupService;
 import com.cf.ucenter.service.CfUserService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +31,10 @@ import java.util.List;
  *
  * @ClassName CfUserFriendAddLogServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/25/025 7:25
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserFriendAddLogServiceImpl implements CfUserFriendAddLogService {
     @Autowired
@@ -45,7 +49,7 @@ public class CfUserFriendAddLogServiceImpl implements CfUserFriendAddLogService 
     private CfUserGroupService cfUserGroupService;
     @Autowired
     private CfUserGroupMemberMapper cfUserGroupMemberMapper;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserMessageService cfUserMessageService;
 
     @Override
@@ -92,7 +96,7 @@ public class CfUserFriendAddLogServiceImpl implements CfUserFriendAddLogService 
 
     @Override
     public ResponseResult handleFriendsRequests(String addLogId, String uid, Integer status) throws Exception {
-        CfUserFriendAddLog cfUserFriendAddLog = cfUserFriendAddLogMapper.selectByPrimaryKey(addLogId);
+        CfUserFriendAddLog cfUserFriendAddLog = cfUserFriendAddLogMapper.selectById(addLogId);
         if(cfUserFriendAddLog==null){
             ExceptionCast.cast(FriendsCode.FRIENDS_ADD_LOG_NOT_EXIST);
         }
@@ -131,9 +135,9 @@ public class CfUserFriendAddLogServiceImpl implements CfUserFriendAddLogService 
         cfUserFriendAddLog.setGroupId(cfUserGroup.getId());
         cfUserFriendAddLog.setToUid(cfUserGroup.getCreaterId());
         cfUserFriendAddLogMapper.insert(cfUserFriendAddLog);
-        CfUserGroupMemberExample cfUserGroupMemberExample = new CfUserGroupMemberExample();
-        cfUserGroupMemberExample.createCriteria().andGroupIdEqualTo(cfUserGroup.getId()).andLevelEqualTo(1).andStatusEqualTo(1);
-        List<CfUserGroupMember> cfUserGroupMembers = cfUserGroupMemberMapper.selectByExample(cfUserGroupMemberExample);
+        QueryWrapper<CfUserGroupMember> cfUserGroupMemberExample = Wrappers.query();
+        cfUserGroupMemberExample.eq("group_id", cfUserGroup.getId()).eq("level", 1).eq("status", 1);
+        List<CfUserGroupMember> cfUserGroupMembers = cfUserGroupMemberMapper.selectList(cfUserGroupMemberExample);
         if(cfUserGroupMembers!=null){
             for(CfUserGroupMember cfUserGroupMember: cfUserGroupMembers){
                 cfUserFriendAddLog.setId(idWorker.nextId());

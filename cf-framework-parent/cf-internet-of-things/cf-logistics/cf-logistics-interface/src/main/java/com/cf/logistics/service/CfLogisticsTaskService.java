@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsTask;
-import com.cf.logistics.domain.CfLogisticsTaskExample;
 import com.cf.logistics.domain.request.CfLogisticsTaskQuery;
 
 import java.util.List;
@@ -46,7 +47,7 @@ public interface CfLogisticsTaskService {
 
     Integer countByQuery(CfLogisticsTaskQuery cfLogisticsTaskQuery);
 
-    CfLogisticsTaskExample getExampleByQuery(CfLogisticsTaskQuery cfLogisticsTaskQuery);
+    QueryWrapper<CfLogisticsTask> getExampleByQuery(CfLogisticsTaskQuery cfLogisticsTaskQuery);
 
     /**
      * 更新已经预约车辆数

@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.structure;
 /**
  * @description 事件类型EVENT_IVS_RETROGRADEDETECTION(逆行检测事件) 对应的规则配置
  * @author 119178
- * @date 2021/3/11
+ * @date 2026/11/23 17:34
  */
 
 import com.cf.forward.dh.lib.NetSDKLib.DH_POINT;

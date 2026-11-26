@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.framework.domain.report.CountByDay;
 import com.cf.framework.domain.response.CommonCode;
@@ -20,8 +24,8 @@ import com.cf.ucenter.request.*;
 import com.cf.ucenter.service.*;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -39,10 +43,10 @@ import java.util.regex.Pattern;
  *
  * @ClassName CfUserServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/18/018 23:06
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserServiceImpl implements CfUserService {
 
@@ -54,7 +58,7 @@ public class CfUserServiceImpl implements CfUserService {
     private CfAuthMapper cfAuthMapper;
     @Autowired
     private IdWorker idWorker;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private SmsService smsService;
     @Autowired
     private CfRoleService cfRoleService;
@@ -66,15 +70,15 @@ public class CfUserServiceImpl implements CfUserService {
     private CfUserDriverLicenseService cfUserDriverLicenseService;
     @Autowired
     private CfUserIdCardService cfUserIdCardService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAccountService cfAccountService;
 
     @Override
     public CfUser findByUserName(String userName) {
-        CfUserExample cfUserExample = new CfUserExample();
-        CfUserExample.Criteria criteria = cfUserExample.createCriteria();
-        criteria.andUserNameEqualTo(userName);
-        List<CfUser> cfUsers = cfUserMapper.selectByExample(cfUserExample);
+        QueryWrapper<CfUser> cfUserExample = Wrappers.query();
+        QueryWrapper<CfUser> criteria = cfUserExample;
+        criteria.eq("user_name", userName);
+        List<CfUser> cfUsers = cfUserMapper.selectList(cfUserExample);
         if(cfUsers==null || cfUsers.size()==0){
             return null;
         }
@@ -83,11 +87,11 @@ public class CfUserServiceImpl implements CfUserService {
 
     @Override
     public CfUser findByPhone(String phone) {
-        CfUserExample cfUserExample = new CfUserExample();
-        CfUserExample.Criteria criteria = cfUserExample.createCriteria();
+        QueryWrapper<CfUser> cfUserExample = Wrappers.query();
+        QueryWrapper<CfUser> criteria = cfUserExample;
 
-        criteria.andPhoneEqualTo(phone);
-        List<CfUser> cfUsers = cfUserMapper.selectByExample(cfUserExample);
+        criteria.eq("phone", phone);
+        List<CfUser> cfUsers = cfUserMapper.selectList(cfUserExample);
         if(cfUsers==null || cfUsers.size()==0){
             return null;
         }
@@ -125,7 +129,7 @@ public class CfUserServiceImpl implements CfUserService {
 
     @Override
     public CfUser getUserByUid(String uid, Boolean fillingRole) {
-        CfUser cfUser = cfUserMapper.selectByPrimaryKey(uid);
+        CfUser cfUser = cfUserMapper.selectById(uid);
         if(fillingRole && cfUser!=null){
             cfUser.setCfRoles(cfRoleService.getRolesByUid(cfUser.getId()));
         }
@@ -215,12 +219,12 @@ public class CfUserServiceImpl implements CfUserService {
 
     @Override
     public int updateByPrimaryKeySelective(CfUser cfUser) {
-        return cfUserMapper.updateByPrimaryKeySelective(cfUser);
+        return cfUserMapper.updateById(cfUser);
     }
 
     @Override
     public int updateByQuery(CfUser cfUser, CfUserQuery cfUserQuery) {
-        return cfUserMapper.updateByExampleSelective(cfUser, getExampleByQuery(cfUserQuery));
+        return cfUserMapper.update(cfUser, getExampleByQuery(cfUserQuery));
     }
 
     @Override
@@ -228,7 +232,7 @@ public class CfUserServiceImpl implements CfUserService {
         if(cfUser.getLastLoginTime()==null){
             cfUser.setLastLoginTime(System.currentTimeMillis());
         }
-        cfUserMapper.updateByPrimaryKeySelective(cfUser);
+        cfUserMapper.updateById(cfUser);
         return cfUser;
     }
 
@@ -252,7 +256,7 @@ public class CfUserServiceImpl implements CfUserService {
         cfUser.setId(idWorker.nextId());
         cfUser.setPassword(new BCryptPasswordEncoder().encode(cfUser.getPassword()));
         cfUser.setCreateTime(System.currentTimeMillis());
-        int insert = cfUserMapper.insertSelective(cfUser);
+        int insert = cfUserMapper.insert(cfUser);
         if(insert==0){
             ExceptionCast.cast(CommonCode.FAIL);
         }
@@ -317,7 +321,7 @@ public class CfUserServiceImpl implements CfUserService {
         if(userByPhone!=null){
             ExceptionCast.cast(UcenterCode.UCENTER_PHONE_REGISTERED);
         }
-        CfUser cfUser = cfUserMapper.selectByPrimaryKey(uid);
+        CfUser cfUser = cfUserMapper.selectById(uid);
         if(cfUser==null){
             ExceptionCast.cast(UcenterCode.UCENTER_NOT_EXIST);
         }
@@ -473,23 +477,23 @@ public class CfUserServiceImpl implements CfUserService {
     }
 
     @Override
-    public CfUserExample getExampleByQuery(CfUserQuery cfUserQuery) {
-        CfUserExample cfUserExample = new CfUserExample();
-        CfUserExample.Criteria criteria = cfUserExample.createCriteria();
+    public QueryWrapper<CfUser> getExampleByQuery(CfUserQuery cfUserQuery) {
+        QueryWrapper<CfUser> cfUserExample = Wrappers.query();
+        QueryWrapper<CfUser> criteria = cfUserExample;
         if(StringUtils.isNotEmpty(cfUserQuery.getUserName())){
-            criteria.andUserNameEqualTo(cfUserQuery.getUserName());
+            criteria.eq("user_name", cfUserQuery.getUserName());
         }
         if(cfUserQuery.getIdCardStatus()!=null){
-            criteria.andIdCardStatusEqualTo(cfUserQuery.getIdCardStatus());
+            criteria.eq("id_card_status", cfUserQuery.getIdCardStatus());
         }
         if(cfUserQuery.getDriverLicenseStatus()!=null){
-            criteria.andDriverLicenseStatusEqualTo(cfUserQuery.getDriverLicenseStatus());
+            criteria.eq("driver_license_status", cfUserQuery.getDriverLicenseStatus());
         }
         if(cfUserQuery.getType()!=null){
-            criteria.andTypeEqualTo(cfUserQuery.getType());
+            criteria.eq("type", cfUserQuery.getType());
         }
         if(StringUtils.isNotEmpty(cfUserQuery.getOrderBy())){
-            cfUserExample.setOrderByClause(cfUserQuery.getOrderBy());
+            cfUserExample.last("order by " + cfUserQuery.getOrderBy());
         }
         if(cfUserQuery.getPage()!=null && cfUserQuery.getSize()!=null){
             PageHelper.startPage(cfUserQuery.getPage(), cfUserQuery.getSize());
@@ -499,13 +503,13 @@ public class CfUserServiceImpl implements CfUserService {
 
     @Override
     public List<CfUser> getListByQuery(CfUserQuery cfUserQuery) {
-        return cfUserMapper.selectByExample(getExampleByQuery(cfUserQuery));
+        return cfUserMapper.selectList(getExampleByQuery(cfUserQuery));
     }
 
     @Override
     public Integer getCountByQuery(CfUserQuery cfUserQuery) {
         cfUserQuery.setPage(null);
-        return cfUserMapper.countByExample(getExampleByQuery(cfUserQuery));
+        return cfUserMapper.selectCount(getExampleByQuery(cfUserQuery)).intValue();
     }
 
     @Override

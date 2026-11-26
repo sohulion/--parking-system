@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.structure;
 /**
  * @author 251823
  * @description 火警事件 (DH_ALARM_FIRE_DETECTION)
- * @date 2020/12/21
+ * @date 2026/11/23 17:34
  */
 
 import com.cf.forward.dh.lib.NetSDKLib;

@@ -1,22 +1,25 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.dao.mapper.CfLogisticsStorehouseMapper;
 import com.cf.logistics.domain.CfLogisticsStorehouse;
-import com.cf.logistics.domain.CfLogisticsStorehouseExample;
 import com.cf.logistics.domain.request.CfLogisticsStorehouseQuery;
 import com.cf.logistics.service.CfLogisticsStorehouseService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsStorehouseServiceImpl implements CfLogisticsStorehouseService {
 
@@ -30,29 +33,29 @@ public class CfLogisticsStorehouseServiceImpl implements CfLogisticsStorehouseSe
         if(cfLogisticsStorehouse.getId()==null){
             cfLogisticsStorehouse.setId(idWorker.nextLongId());
         }
-        cfLogisticsStorehouseMapper.insertSelective(cfLogisticsStorehouse);
+        cfLogisticsStorehouseMapper.insert(cfLogisticsStorehouse);
         return cfLogisticsStorehouse;
     }
 
     @Override
     public CfLogisticsStorehouse update(CfLogisticsStorehouse cfLogisticsStorehouse) {
-        cfLogisticsStorehouseMapper.updateByPrimaryKeySelective(cfLogisticsStorehouse);
+        cfLogisticsStorehouseMapper.updateById(cfLogisticsStorehouse);
         return cfLogisticsStorehouse;
     }
 
     @Override
     public int updateByQuery(CfLogisticsStorehouse cfLogisticsStorehouse, CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery) {
-        return cfLogisticsStorehouseMapper.updateByExampleSelective(cfLogisticsStorehouse,getExampleByQuery(cfLogisticsStorehouseQuery));
+        return cfLogisticsStorehouseMapper.update(cfLogisticsStorehouse,getExampleByQuery(cfLogisticsStorehouseQuery));
     }
 
     @Override
     public int delete(Long id) {
-        return cfLogisticsStorehouseMapper.deleteByPrimaryKey(id);
+        return cfLogisticsStorehouseMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsStorehouse findById(Long id) {
-        return cfLogisticsStorehouseMapper.selectByPrimaryKey(id);
+        return cfLogisticsStorehouseMapper.selectById(id);
     }
 
     @Override
@@ -69,45 +72,45 @@ public class CfLogisticsStorehouseServiceImpl implements CfLogisticsStorehouseSe
 
     @Override
     public List<CfLogisticsStorehouse> getListByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery) {
-        return cfLogisticsStorehouseMapper.selectByExample(getExampleByQuery(cfLogisticsStorehouseQuery));
+        return cfLogisticsStorehouseMapper.selectList(getExampleByQuery(cfLogisticsStorehouseQuery));
     }
 
     @Override
     public Integer countByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery) {
         cfLogisticsStorehouseQuery.setPage(null);
         cfLogisticsStorehouseQuery.setOrderBy(null);
-        return cfLogisticsStorehouseMapper.countByExample(getExampleByQuery(cfLogisticsStorehouseQuery));
+        return cfLogisticsStorehouseMapper.selectCount(getExampleByQuery(cfLogisticsStorehouseQuery)).intValue();
     }
 
     @Override
-    public CfLogisticsStorehouseExample getExampleByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery) {
-        CfLogisticsStorehouseExample cfLogisticsStorehouseExample = new CfLogisticsStorehouseExample();
-        CfLogisticsStorehouseExample.Criteria criteria = cfLogisticsStorehouseExample.createCriteria();
+    public QueryWrapper<CfLogisticsStorehouse> getExampleByQuery(CfLogisticsStorehouseQuery cfLogisticsStorehouseQuery) {
+        QueryWrapper<CfLogisticsStorehouse> cfLogisticsStorehouseExample = Wrappers.query();
+        QueryWrapper<CfLogisticsStorehouse> criteria = cfLogisticsStorehouseExample;
 
         if(cfLogisticsStorehouseQuery.getIds()!=null && cfLogisticsStorehouseQuery.getIds().size()>0){
-            criteria.andIdIn(cfLogisticsStorehouseQuery.getIds());
+            criteria.in("id", cfLogisticsStorehouseQuery.getIds());
         }
         if(StringUtils.isNotEmpty(cfLogisticsStorehouseQuery.getStorehouseName())){
-            criteria.andStorehouseNameLike("%"+cfLogisticsStorehouseQuery.getStorehouseName()+"%");
+            criteria.like("storehouse_name", "%"+cfLogisticsStorehouseQuery.getStorehouseName()+"%");
         }
         if(cfLogisticsStorehouseQuery.getCountryId()!=null){
-            criteria.andCountryIdEqualTo(cfLogisticsStorehouseQuery.getCountryId());
+            criteria.eq("country_id", cfLogisticsStorehouseQuery.getCountryId());
         }
         if(cfLogisticsStorehouseQuery.getProvinceId()!=null){
-            criteria.andProvinceIdEqualTo(cfLogisticsStorehouseQuery.getProvinceId());
+            criteria.eq("province_id", cfLogisticsStorehouseQuery.getProvinceId());
         }
         if(cfLogisticsStorehouseQuery.getStateOrCityId()!=null){
-            criteria.andStateOrCityIdEqualTo(cfLogisticsStorehouseQuery.getStateOrCityId());
+            criteria.eq("state_or_city_id", cfLogisticsStorehouseQuery.getStateOrCityId());
         }
         if(cfLogisticsStorehouseQuery.getZoneOrCountyId()!=null){
-            criteria.andZoneOrCountyIdEqualTo(cfLogisticsStorehouseQuery.getZoneOrCountyId());
+            criteria.eq("zone_or_county_id", cfLogisticsStorehouseQuery.getZoneOrCountyId());
         }
         if(cfLogisticsStorehouseQuery.getFactoryId()!=null){
-            criteria.andFactoryIdEqualTo(cfLogisticsStorehouseQuery.getFactoryId());
+            criteria.eq("factory_id", cfLogisticsStorehouseQuery.getFactoryId());
         }
 
         if(StringUtils.isNotEmpty(cfLogisticsStorehouseQuery.getOrderBy())){
-            cfLogisticsStorehouseExample.setOrderByClause(cfLogisticsStorehouseQuery.getOrderBy());
+            cfLogisticsStorehouseExample.last("order by " + cfLogisticsStorehouseQuery.getOrderBy());
         }
         if(cfLogisticsStorehouseQuery.getPage()!=null && cfLogisticsStorehouseQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsStorehouseQuery.getPage(), cfLogisticsStorehouseQuery.getSize());

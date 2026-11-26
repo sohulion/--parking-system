@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 获取录像模式入参，对应接口{@link NetSDKLib#CLIENT_GetCourseRecordMode}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 15:48
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_GET_COURSE_RECORD_MODE extends NetSDKLib.SdkStructure {
     /**

@@ -10,7 +10,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_COMMON_STRING_128;
  * 开始查询课程视频信息入参 {@link NetSDKLib#CLIENT_OpenQueryCourseMediaFile}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 16:24
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_QUERY_COURSEMEDIA_FILEOPEN extends NetSDKLib.SdkStructure {
 

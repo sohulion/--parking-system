@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 获取能力的请求数据扩展
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public class CFG_CAP_ANALYSE_REQ_EXTEND_INFO extends NetSDKLib.SdkStructure{
 	

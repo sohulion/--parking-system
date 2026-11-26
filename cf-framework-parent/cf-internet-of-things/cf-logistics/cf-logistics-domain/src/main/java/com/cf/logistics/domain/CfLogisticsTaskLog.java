@@ -1,13 +1,20 @@
 package com.cf.logistics.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.cf.ucenter.domain.CfUser;
 import com.cf.ucenter.domain.CfUserDriverLicense;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 
+@TableName("cf_logistics_task_log")
 public class CfLogisticsTaskLog implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long pid;
@@ -68,22 +75,31 @@ public class CfLogisticsTaskLog implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long createTime;
 
+    @TableField(exist = false)
     private CfLogisticsStorehouse cfLogisticsStorehouse;
 
+    @TableField(exist = false)
     private CfLogisticsTask cfLogisticsTask;
 
+    @TableField(exist = false)
     private CfLogisticsStorehousePlatform cfLogisticsStorehousePlatform;
 
+    @TableField(exist = false)
     private CfLogisticsQueuingArea cfLogisticsQueuingArea;
 
+    @TableField(exist = false)
     private CfUser cfUser;
 
+    @TableField(exist = false)
     private CfUserDriverLicense cfUserDriverLicense;
 
+    @TableField(exist = false)
     private Integer numberOfPeopleInLine;   //当前排队人数
 
+    @TableField(exist = false)
     private CfLogisticsFactory cfLogisticsFactory;
 
+    @TableField(exist = false)
     private byte reserved;  //是否已经预约(0-否/1-是，主要用户返回当前用户是否已经预约)
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long checkTime;

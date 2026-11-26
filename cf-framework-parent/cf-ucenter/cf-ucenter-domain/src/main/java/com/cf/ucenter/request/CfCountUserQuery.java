@@ -1,21 +1,21 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfCountUserQuery implements Serializable {
-    @ApiModelProperty(value = "字符串日期", required = false)
+    @Schema(description = "字符串日期")
     private String date;
-    @ApiModelProperty(value = "字符串结束日期", required = false)
+    @Schema(description = "字符串结束日期")
     private String endDate;
-    @ApiModelProperty(value = "年份", required = false)
+    @Schema(description = "年份")
     private Integer year;
-    @ApiModelProperty(value = "月份", required = false)
+    @Schema(description = "月份")
     private Integer month;
-    @ApiModelProperty(value = "前N天", required = false)
+    @Schema(description = "前N天")
     private Integer day;
-    @ApiModelProperty(value = "统计方式(before_day_count_by_day-前N天每天停车数,month_count_by_day-某年月每天停车数,year_count_by_month-某年每月的停车数)", required = true)
+    @Schema(description = "统计方式(before_day_count_by_day-前N天每天停车数,month_count_by_day-某年月每天停车数,year_count_by_month-某年每月的停车数)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String countType;
 
     public String getDate() {

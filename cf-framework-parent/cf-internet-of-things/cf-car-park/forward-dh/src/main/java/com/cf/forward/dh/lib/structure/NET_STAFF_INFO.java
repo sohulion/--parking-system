@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.enumeration.NET_EM_STAFF_TYPE;
 /**
  * @description  标尺信息
  * @author 119178
- * @date 2021/3/16
+ * @date 2026/11/23 17:34
  */
 public class NET_STAFF_INFO extends SdkStructure{
 	/**

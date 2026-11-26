@@ -16,10 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Base64Utils;
-import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class FileUtils {
@@ -103,32 +101,6 @@ public class FileUtils {
 			}
 		}
 		return file;
-	}
-
-	public static MultipartFile createImg(String url) {
-		try {
-			// File转换成MutipartFile
-			File file = FileUtils.createFileByUrl(url, "jpg");
-			FileInputStream inputStream = new FileInputStream(file);
-			MultipartFile multipartFile = new MockMultipartFile(file.getName(), inputStream);
-			return multipartFile;
-		} catch (IOException e) {
-			e.printStackTrace();
-			return null;
-		}
-	}
-
-	public static MultipartFile fileToMultipart(String filePath) {
-		try {
-			// File转换成MutipartFile
-			File file = new File(filePath);
-			FileInputStream inputStream = new FileInputStream(file);
-			MultipartFile multipartFile = new MockMultipartFile(file.getName(), "png", "image/png", inputStream);
-			return multipartFile;
-		} catch (IOException e) {
-			e.printStackTrace();
-			return null;
-		}
 	}
 
 	public static void main(String[] args) {

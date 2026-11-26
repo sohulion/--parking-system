@@ -15,7 +15,7 @@ import com.cf.framework.domain.response.ResponseResult;
 import com.cf.framework.domain.ucenter.ext.UserBasicInfo;
 import com.cf.framework.utils.HttpHearderUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -23,7 +23,7 @@ import org.springframework.context.ApplicationContextAware;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
@@ -32,11 +32,11 @@ import java.util.List;
 @CrossOrigin
 public class CfChargingStationDeviceController implements CfChargingStationDeviceSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfChargingStationDeviceService cfChargingStationDeviceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfChargingStationLinkUserService cfCarParkLinkUserQuery;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfChargingStationBusinessService cfChargingStationBusinessService;
     @Autowired
     protected HttpServletRequest request;

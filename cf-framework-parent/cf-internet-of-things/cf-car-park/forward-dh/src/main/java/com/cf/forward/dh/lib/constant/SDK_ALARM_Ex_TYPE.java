@@ -13,7 +13,7 @@ import com.sun.jna.Pointer;
  * \else
  * 扩展报警类型,对应{@link NetSDKLib#CLIENT_StartListenEx(NetSDKLib.LLong)}
  * \endif
- * @date 2020/8/11
+ * @date 2026/11/23 17:34
  */
 public class SDK_ALARM_Ex_TYPE {
     /**

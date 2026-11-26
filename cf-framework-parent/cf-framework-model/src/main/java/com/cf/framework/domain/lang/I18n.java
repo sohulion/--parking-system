@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,7 +14,7 @@ import java.util.Map;
  *
  * @ClassName Lang
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/4/004 14:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public class I18n {

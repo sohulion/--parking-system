@@ -1,15 +1,23 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_car_park_checkpoint")
 public class CfCarParkCheckpoint implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String name;
 
     private String carParkId;
 
+    @TableField(exist = false)
     private String carParkName;
 
     private BigDecimal positionX;
@@ -24,12 +32,14 @@ public class CfCarParkCheckpoint implements Serializable {
 
     private Byte status;
 
+    @TableField(exist = false)
     private BigDecimal distance;
 
     private String dutyUid;
 
     private String direction;
 
+    @TableField(exist = false)
     private String userName;
 
     private Byte allowTemporaryCar;

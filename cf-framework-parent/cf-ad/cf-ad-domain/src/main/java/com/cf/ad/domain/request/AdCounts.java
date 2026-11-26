@@ -1,6 +1,6 @@
 package com.cf.ad.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
@@ -8,9 +8,9 @@ import java.io.Serializable;
  * 广告统计
  */
 public class AdCounts implements Serializable {
-    @ApiModelProperty(value = "广告关联id/广告id", required = true)
+    @Schema(description = "广告关联id/广告id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String id;
-    @ApiModelProperty(value = "统计字段", required = true)
+    @Schema(description = "统计字段", requiredMode = Schema.RequiredMode.REQUIRED)
     private String field;
 
     public String getId() {

@@ -1,15 +1,16 @@
 package com.cf.framework.utils;
 
 import com.alibaba.fastjson.JSON;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.jwt.Jwt;
-import org.springframework.security.jwt.JwtHelper;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Created by mrt on 2020/5/25.
+ * Created by mrt on 2026/11/23.
  */
 public class Oauth2Util {
 
@@ -27,11 +28,15 @@ public class Oauth2Util {
         Map<String,String> map = null;
         try {
             //解析jwt
-            Jwt decode = JwtHelper.decode(token);
-            //得到 jwt中的用户信息
-            String claims = decode.getClaims();
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
             //将jwt转为Map
-            map = JSON.parseObject(claims, Map.class);
+            map = new HashMap<>();
+            for (Map.Entry<String, Object> entry : claims.getClaims().entrySet()) {
+                Object value = entry.getValue();
+                map.put(entry.getKey(), value == null ? null
+                        : (value instanceof String ? (String) value : JSON.toJSONString(value)));
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

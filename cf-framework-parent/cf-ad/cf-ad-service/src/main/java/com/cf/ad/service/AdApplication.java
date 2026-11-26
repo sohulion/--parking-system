@@ -1,5 +1,7 @@
 package com.cf.ad.service;
 
+
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import lombok.SneakyThrows;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,9 +15,10 @@ import org.springframework.context.annotation.ComponentScan;
  *
  * @ClassName carparkApplication
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/11/21/021 23:17
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
+@EnableDubbo(scanBasePackages = "com.cf.ad.service.impl")
 @EnableAutoConfiguration()
 @ComponentScan(basePackages = {"com.cf.ad.service","com.cf.ad.dao","com.cf.framework"})
 @MapperScan("com.cf.ad.dao.mapper")

@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author gebilaowang
- * @date 2021/3/25 16:21
+ * @date 2026/11/23 17:34
  */
 @Slf4j
 public class WebSocketFrameHandler extends SimpleChannelInboundHandler<TextWebSocketFrame> {

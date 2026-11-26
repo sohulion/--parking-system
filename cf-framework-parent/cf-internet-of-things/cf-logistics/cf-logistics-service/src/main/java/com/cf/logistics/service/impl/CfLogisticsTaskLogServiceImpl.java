@@ -1,5 +1,9 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.carpark.domain.CfCarPark;
 import com.cf.carpark.domain.CfCarParkVisit;
@@ -29,8 +33,8 @@ import com.cf.ucenter.service.CfUserService;
 import com.cf.ucenter.type.CfWeiXinSubscribeToNotificationsType;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,7 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsTaskLogServiceImpl implements CfLogisticsTaskLogService {
 
@@ -65,15 +69,15 @@ public class CfLogisticsTaskLogServiceImpl implements CfLogisticsTaskLogService 
     @Autowired
     private CfLogisticsLedDeviceService cfLogisticsLedDeviceService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeiXinSubscribeToNotificationsService cfWeiXinSubscribeToNotificationsService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserDriverLicenseService cfUserDriverLicenseService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkVisitService cfCarParkVisitService;
 
     @Override
@@ -85,33 +89,33 @@ public class CfLogisticsTaskLogServiceImpl implements CfLogisticsTaskLogService 
         if(cfLogisticsTaskLog.getQueueIndex()==null){
             cfLogisticsTaskLog.setQueueIndex((short)20000);
         }
-        cfLogisticsTaskLogMapper.insertSelective(cfLogisticsTaskLog);
+        cfLogisticsTaskLogMapper.insert(cfLogisticsTaskLog);
         return cfLogisticsTaskLog;
     }
 
     @Override
     public Integer update(CfLogisticsTaskLog cfLogisticsTaskLog) {
-        return cfLogisticsTaskLogMapper.updateByPrimaryKeySelective(cfLogisticsTaskLog);
+        return cfLogisticsTaskLogMapper.updateById(cfLogisticsTaskLog);
     }
 
     @Override
     public int updateByQuery(CfLogisticsTaskLog CfLogisticsTaskLog, CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery) {
-        return cfLogisticsTaskLogMapper.updateByExampleSelective(CfLogisticsTaskLog,getExampleByQuery(cfLogisticsTaskLogQuery));
+        return cfLogisticsTaskLogMapper.update(CfLogisticsTaskLog,getExampleByQuery(cfLogisticsTaskLogQuery));
     }
 
     @Override
     public int delete(Long id) {
-        return cfLogisticsTaskLogMapper.deleteByPrimaryKey(id);
+        return cfLogisticsTaskLogMapper.deleteById(id);
     }
 
     @Override
     public int deleteByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery) {
-        return cfLogisticsTaskLogMapper.deleteByExample(getExampleByQuery(cfLogisticsTaskLogQuery));
+        return cfLogisticsTaskLogMapper.delete(getExampleByQuery(cfLogisticsTaskLogQuery));
     }
 
     @Override
     public CfLogisticsTaskLog findById(Long id) {
-        return cfLogisticsTaskLogMapper.selectByPrimaryKey(id);
+        return cfLogisticsTaskLogMapper.selectById(id);
     }
 
     @Override
@@ -128,7 +132,7 @@ public class CfLogisticsTaskLogServiceImpl implements CfLogisticsTaskLogService 
 
     @Override
     public List<CfLogisticsTaskLog> getListByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery) {
-        return cfLogisticsTaskLogMapper.selectByExample(getExampleByQuery(cfLogisticsTaskLogQuery));
+        return cfLogisticsTaskLogMapper.selectList(getExampleByQuery(cfLogisticsTaskLogQuery));
     }
 
     @Override
@@ -157,93 +161,93 @@ public class CfLogisticsTaskLogServiceImpl implements CfLogisticsTaskLogService 
     public Integer countByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery) {
         cfLogisticsTaskLogQuery.setPage(null);
         cfLogisticsTaskLogQuery.setOrderBy(null);
-        return cfLogisticsTaskLogMapper.countByExample(getExampleByQuery(cfLogisticsTaskLogQuery));
+        return cfLogisticsTaskLogMapper.selectCount(getExampleByQuery(cfLogisticsTaskLogQuery)).intValue();
     }
 
     @Override
-    public CfLogisticsTaskLogExample getExampleByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery) {
-        CfLogisticsTaskLogExample cfLogisticsTaskLogExample = new CfLogisticsTaskLogExample();
-        CfLogisticsTaskLogExample.Criteria criteria = cfLogisticsTaskLogExample.createCriteria();
+    public QueryWrapper<CfLogisticsTaskLog> getExampleByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery) {
+        QueryWrapper<CfLogisticsTaskLog> cfLogisticsTaskLogExample = Wrappers.query();
+        QueryWrapper<CfLogisticsTaskLog> criteria = cfLogisticsTaskLogExample;
 
         if(cfLogisticsTaskLogQuery.getIds()!=null && cfLogisticsTaskLogQuery.getIds().size()>0){
-            criteria.andIdIn(cfLogisticsTaskLogQuery.getIds());
+            criteria.in("id", cfLogisticsTaskLogQuery.getIds());
         }
         if(cfLogisticsTaskLogQuery.getPid()!=null){
-            criteria.andPidEqualTo(cfLogisticsTaskLogQuery.getPid());
+            criteria.eq("pid", cfLogisticsTaskLogQuery.getPid());
         }
         if(cfLogisticsTaskLogQuery.getTaskId()!=null){
-            criteria.andTaskIdEqualTo(cfLogisticsTaskLogQuery.getTaskId());
+            criteria.eq("task_id", cfLogisticsTaskLogQuery.getTaskId());
         }
         if(cfLogisticsTaskLogQuery.getTaskIds()!=null && cfLogisticsTaskLogQuery.getTaskIds().size()>0){
-            criteria.andTaskIdIn(cfLogisticsTaskLogQuery.getTaskIds());
+            criteria.in("task_id", cfLogisticsTaskLogQuery.getTaskIds());
         }
         if(cfLogisticsTaskLogQuery.getDeliverUid()!=null){
-            criteria.andDeliverUidEqualTo(cfLogisticsTaskLogQuery.getDeliverUid());
+            criteria.eq("deliver_uid", cfLogisticsTaskLogQuery.getDeliverUid());
         }
         if(cfLogisticsTaskLogQuery.getCheckerUid()!=null){
-            criteria.andCheckerUidEqualTo(cfLogisticsTaskLogQuery.getCheckerUid());
+            criteria.eq("checker_uid", cfLogisticsTaskLogQuery.getCheckerUid());
         }
         if(cfLogisticsTaskLogQuery.getTaskLogStatus()!=null){
-            criteria.andTaskLogStatusEqualTo(cfLogisticsTaskLogQuery.getTaskLogStatus());
+            criteria.eq("task_log_status", cfLogisticsTaskLogQuery.getTaskLogStatus());
         }
         if(cfLogisticsTaskLogQuery.getMinTaskLogStatus()!=null){
-            criteria.andTaskLogStatusGreaterThanOrEqualTo(cfLogisticsTaskLogQuery.getMinTaskLogStatus());
+            criteria.ge("task_log_status", cfLogisticsTaskLogQuery.getMinTaskLogStatus());
         }
         if(cfLogisticsTaskLogQuery.getMaxTaskLogStatus()!=null){
-            criteria.andTaskLogStatusLessThanOrEqualTo(cfLogisticsTaskLogQuery.getMaxTaskLogStatus());
+            criteria.le("task_log_status", cfLogisticsTaskLogQuery.getMaxTaskLogStatus());
         }
         if(cfLogisticsTaskLogQuery.getNumberPlate()!=null){
-            criteria.andNumberPlateEqualTo(cfLogisticsTaskLogQuery.getNumberPlate());
+            criteria.eq("number_plate", cfLogisticsTaskLogQuery.getNumberPlate());
         }
         if(cfLogisticsTaskLogQuery.getDeliveryNoteCode()!=null){
-            criteria.andDeliveryNoteCodeEqualTo(cfLogisticsTaskLogQuery.getDeliveryNoteCode());
+            criteria.eq("delivery_note_code", cfLogisticsTaskLogQuery.getDeliveryNoteCode());
         }
         if(cfLogisticsTaskLogQuery.getItemNumber()!=null){
-            criteria.andItemNumberEqualTo(cfLogisticsTaskLogQuery.getItemNumber());
+            criteria.eq("item_number", cfLogisticsTaskLogQuery.getItemNumber());
         }
         if(cfLogisticsTaskLogQuery.getCategory()!=null){
-            criteria.andCategoryEqualTo(cfLogisticsTaskLogQuery.getCategory());
+            criteria.eq("category", cfLogisticsTaskLogQuery.getCategory());
         }
         if(cfLogisticsTaskLogQuery.getNotifyDriverTime()!=null){
-            criteria.andNotifyDriverTimeEqualTo(cfLogisticsTaskLogQuery.getNotifyDriverTime());
+            criteria.eq("notify_driver_time", cfLogisticsTaskLogQuery.getNotifyDriverTime());
         }
         if(cfLogisticsTaskLogQuery.getMinNotifyDriverTime()!=null){
-            criteria.andNotifyDriverTimeGreaterThanOrEqualTo(cfLogisticsTaskLogQuery.getMinNotifyDriverTime());
+            criteria.ge("notify_driver_time", cfLogisticsTaskLogQuery.getMinNotifyDriverTime());
         }
         if(cfLogisticsTaskLogQuery.getMaxNotifyDriverTime()!=null){
-            criteria.andNotifyDriverTimeLessThanOrEqualTo(cfLogisticsTaskLogQuery.getMaxNotifyDriverTime());
+            criteria.le("notify_driver_time", cfLogisticsTaskLogQuery.getMaxNotifyDriverTime());
         }
         if(cfLogisticsTaskLogQuery.getLogisticsStorehouseId()!=null){
-            criteria.andLogisticsStorehouseIdEqualTo(cfLogisticsTaskLogQuery.getLogisticsStorehouseId());
+            criteria.eq("logistics_storehouse_id", cfLogisticsTaskLogQuery.getLogisticsStorehouseId());
         }
         if(cfLogisticsTaskLogQuery.getLogisticsStorehouseIds()!=null){
-            criteria.andLogisticsStorehouseIdIn(cfLogisticsTaskLogQuery.getLogisticsStorehouseIds());
+            criteria.in("logistics_storehouse_id", cfLogisticsTaskLogQuery.getLogisticsStorehouseIds());
         }
         if(cfLogisticsTaskLogQuery.getLogisticsPlatformId()!=null){
-            criteria.andLogisticsPlatformIdEqualTo(cfLogisticsTaskLogQuery.getLogisticsPlatformId());
+            criteria.eq("logistics_platform_id", cfLogisticsTaskLogQuery.getLogisticsPlatformId());
         }
         if(cfLogisticsTaskLogQuery.getMinQueueIndex()!=null){
-            criteria.andQueueIndexGreaterThanOrEqualTo(cfLogisticsTaskLogQuery.getMinQueueIndex());
+            criteria.ge("queue_index", cfLogisticsTaskLogQuery.getMinQueueIndex());
         }
         if(cfLogisticsTaskLogQuery.getMaxQueueIndex()!=null){
-            criteria.andQueueIndexLessThanOrEqualTo(cfLogisticsTaskLogQuery.getMaxQueueIndex());
+            criteria.le("queue_index", cfLogisticsTaskLogQuery.getMaxQueueIndex());
         }
         if(cfLogisticsTaskLogQuery.getQueuingAreaId()!=null){
-            criteria.andQueuingAreaIdEqualTo(cfLogisticsTaskLogQuery.getQueuingAreaId());
+            criteria.eq("queuing_area_id", cfLogisticsTaskLogQuery.getQueuingAreaId());
         }
         if(cfLogisticsTaskLogQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfLogisticsTaskLogQuery.getMinCreateTime());
+            criteria.ge("create_time", cfLogisticsTaskLogQuery.getMinCreateTime());
         }
         if(cfLogisticsTaskLogQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfLogisticsTaskLogQuery.getMaxCreateTime());
+            criteria.le("create_time", cfLogisticsTaskLogQuery.getMaxCreateTime());
         }
         if(cfLogisticsTaskLogQuery.getFactoryId()!=null){
-            criteria.andFactoryIdEqualTo(cfLogisticsTaskLogQuery.getFactoryId());
+            criteria.eq("factory_id", cfLogisticsTaskLogQuery.getFactoryId());
         }
 
 
         if(StringUtils.isNotEmpty(cfLogisticsTaskLogQuery.getOrderBy())){
-            cfLogisticsTaskLogExample.setOrderByClause(cfLogisticsTaskLogQuery.getOrderBy());
+            cfLogisticsTaskLogExample.last("order by " + cfLogisticsTaskLogQuery.getOrderBy());
         }
         if(cfLogisticsTaskLogQuery.getPage()!=null && cfLogisticsTaskLogQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsTaskLogQuery.getPage(), cfLogisticsTaskLogQuery.getSize());

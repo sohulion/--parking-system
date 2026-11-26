@@ -1,6 +1,6 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.util.List;
@@ -8,7 +8,7 @@ import java.util.List;
 public class CfRoleForm implements Serializable {
     private String id;
 
-    @ApiModelProperty(value = "权限名", required = true)
+    @Schema(description = "权限名", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
     private String flagKey;

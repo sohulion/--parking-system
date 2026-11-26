@@ -1,54 +1,54 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfCouponQuery implements Serializable {
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String id;
 
     private String toUid;
 
     private String fromUid;
-    @ApiModelProperty(value = "使用场景(0-通用/1-停车场/2-传统商城)", required = false)
+    @Schema(description = "使用场景(0-通用/1-停车场/2-传统商城)")
     private Byte scenes;
-    @ApiModelProperty(value = "店铺id/停车场id", required = false)
+    @Schema(description = "店铺id/停车场id")
     private String shopId;
-    @ApiModelProperty(value = "商品id/车辆id", required = false)
+    @Schema(description = "商品id/车辆id")
     private String goodsId;
-    @ApiModelProperty(value = "优惠券面值", required = false)
+    @Schema(description = "优惠券面值")
     private BigDecimal denomination;
-    @ApiModelProperty(value = "优惠券面值>=", required = false)
+    @Schema(description = "优惠券面值>=")
     private BigDecimal minDenomination;
-    @ApiModelProperty(value = "优惠券面值>=", required = false)
+    @Schema(description = "优惠券面值>=")
     private BigDecimal maxDenomination;
-    @ApiModelProperty(value = "优惠券门槛价", required = false)
+    @Schema(description = "优惠券门槛价")
     private BigDecimal thresholdPrice;
-    @ApiModelProperty(value = "生效时间>=", required = false)
+    @Schema(description = "生效时间>=")
     private Long minEffectiveTime;
-    @ApiModelProperty(value = "生效时间<=", required = false)
+    @Schema(description = "生效时间<=")
     private Long maxEffectiveTime;
-    @ApiModelProperty(value = "过期时间>=", required = false)
+    @Schema(description = "过期时间>=")
     private Long minExpireTime;
-    @ApiModelProperty(value = "过期时间<=", required = false)
+    @Schema(description = "过期时间<=")
     private Long maxExpireTime;
-    @ApiModelProperty(value = "状态(0-已使用/1-未使用)", required = false)
+    @Schema(description = "状态(0-已使用/1-未使用)")
     private Byte status;
-    @ApiModelProperty(value = "优惠券类型(1-次数券/2-金额券/3-时长券)", required = true)
+    @Schema(description = "优惠券类型(1-次数券/2-金额券/3-时长券)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "^[1-3]$", message = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     private Byte couponType;
-    @ApiModelProperty(value = "统计字段", required = false)
+    @Schema(description = "统计字段")
     private String countField;
-    @ApiModelProperty(value = "页码", required = true)
+    @Schema(description = "页码", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "页码最小值1")
     @Max(value = 200, message = "页码最大值200")
     private Integer page;
-    @ApiModelProperty(value = "每页条数", required = true)
+    @Schema(description = "每页条数", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 3, message = "页码最小值3")
     @Max(value = 30, message = "页码最大值30")
     private Integer size;

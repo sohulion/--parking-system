@@ -1,5 +1,7 @@
 package com.cf.forward.dh;
 
+
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -19,9 +21,10 @@ import java.util.concurrent.ThreadPoolExecutor;
  *
  * @ClassName HkApplication
  * @Author yyq 1766462016@qq.com
- * @Date 2021/01/21/021 23:36
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
+@EnableDubbo
 @Slf4j
 @EnableAutoConfiguration(exclude = {MultipartAutoConfiguration.class})
 @ComponentScan(basePackages = {"com.cf.forward.dh","com.cf.framework"})

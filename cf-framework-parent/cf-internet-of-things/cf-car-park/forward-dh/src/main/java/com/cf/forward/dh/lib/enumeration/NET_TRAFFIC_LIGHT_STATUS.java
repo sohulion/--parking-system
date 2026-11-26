@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 信号灯指示状态
  *
  * @author ： 47040
- * @since ： Created in 2020/8/29 17:02
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum NET_TRAFFIC_LIGHT_STATUS {
 

@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * IPC类型
  *
  * @author ： 47040
- * @since ： Created in 2020/12/23 9:46
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_IPC_TYPE {
 

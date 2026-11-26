@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfCouponActivityCouponType;
-import com.cf.pay.domain.CfCouponActivityCouponTypeExample;
 import com.cf.pay.domain.request.CfCouponActivityCouponTypeQuery;
 
 import java.util.List;
@@ -42,7 +43,7 @@ public interface CfCouponActivityCouponTypeService {
      */
     Integer shopkeeperDelete(String shopkeeperId, String id);
 
-    CfCouponActivityCouponTypeExample getExampleByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery);
+    QueryWrapper<CfCouponActivityCouponType> getExampleByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery);
 
     List<CfCouponActivityCouponType> getListByQuery(CfCouponActivityCouponTypeQuery cfCouponActivityCouponTypeQuery);
 

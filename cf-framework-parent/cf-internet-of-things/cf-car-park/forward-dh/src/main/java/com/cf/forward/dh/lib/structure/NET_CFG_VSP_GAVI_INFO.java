@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @author 119178
  * @description 公安视频图像信息应用系统接入配置(对应枚举值 {@link NET_EM_CFG_OPERATE_TYPE})
- * @date 2020/6/9
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_VSP_GAVI_INFO extends SdkStructure{
 	/**

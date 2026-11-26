@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 251823
  * @version 1.0
  * @description 相机的信息
- * @date 2020/11/06
+ * @date 2026/11/23 17:34
  */
 public class NET_CAMERA_CFG_INFO extends NetSDKLib.SdkStructure{
 	

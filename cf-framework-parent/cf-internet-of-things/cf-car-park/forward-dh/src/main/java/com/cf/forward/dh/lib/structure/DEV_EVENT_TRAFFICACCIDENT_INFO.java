@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @author 119178
  * @description 事件类型EVENT_IVS_TRAFFICACCIDENT(交通道路施工检测事件)对应的数据块描述信息
- * @date 2020/12/21
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_TRAFFICACCIDENT_INFO extends SdkStructure{
 	/**

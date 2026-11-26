@@ -1,21 +1,21 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfStaffCouponSettingForm implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
-    @ApiModelProperty(value = "当日员工发券额度", required = false)
+    @Schema(description = "当日员工发券额度")
     @Min(message = "当日发券额度最小值为1", value = 1)
     private BigDecimal sameDayQuota;
-    @ApiModelProperty(value = "员工id", required = false)
+    @Schema(description = "员工id")
     private String staffId;
-    @ApiModelProperty(value = "优惠券活动id", required = false)
+    @Schema(description = "优惠券活动id")
     private String couponActivityId;
 
     private Byte couponType;

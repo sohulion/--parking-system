@@ -10,7 +10,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.MAX_PROTOCOL
  * @author 47081
  * @version 1.0
  * @description 获取云台能力集信息
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public class CFG_PTZ_PROTOCOL_CAPS_INFO extends NetSDKLib.SdkStructure {
     public int nStructSize;

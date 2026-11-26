@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 热度图数据信息
- * @date 2020/9/21
+ * @date 2026/11/23 17:34
  */
 public class NET_CB_VIDEOSTAT_HEATMAP extends NetSDKLib.SdkStructure {
     public int nToken;

@@ -1,11 +1,18 @@
 package com.cf.logistics.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 
+@TableName("cf_logistics_queuing_area_platform")
 public class CfLogisticsQueuingAreaPlatform implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long queuingAreaId;
@@ -14,8 +21,10 @@ public class CfLogisticsQueuingAreaPlatform implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long logisticsStorehousePlatformId;
 
+    @TableField(exist = false)
     private CfLogisticsStorehouse cfLogisticsStorehouse;
 
+    @TableField(exist = false)
     private CfLogisticsStorehousePlatform cfLogisticsStorehousePlatform;
 
     private static final long serialVersionUID = 1L;

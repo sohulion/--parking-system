@@ -1,8 +1,15 @@
 package com.cf.ucenter.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_third_party_system_call_keys")
 public class CfThirdPartySystemCallKeys implements Serializable {
+    @TableId(value = "key_id", type = IdType.INPUT)
     private Long keyId;
 
     private String useScenes;

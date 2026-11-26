@@ -1,9 +1,9 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.util.List;
 
@@ -11,40 +11,40 @@ public class CfCarParkPackageQuery implements Serializable {
 
     private String id;
     private List<String> ids;
-    @ApiModelProperty(value = "停车场id", required = false)
+    @Schema(description = "停车场id")
     private String carParkId;
-    @ApiModelProperty(value = "套餐类型(例如 month_card =>临时车)", required = false)
+    @Schema(description = "套餐类型(例如 month_card =>临时车)")
     private String typeKey;
-    @ApiModelProperty(value = "套餐开始生效时间>=(单位毫秒)", required = false)
+    @Schema(description = "套餐开始生效时间>=(单位毫秒)")
     @Min(value = 0, message = "套餐开始生效时间最小值必须>=0")
     private Long minStartTime;
-    @ApiModelProperty(value = "套餐开始生效时间<=(单位毫秒)", required = false)
+    @Schema(description = "套餐开始生效时间<=(单位毫秒)")
     @Min(value = 0, message = "套餐开始生效时间最小值必须>=0")
     private Long maxStartTime;
-    @ApiModelProperty(value = "套餐结束失效时间>=(单位毫秒)", required = false)
+    @Schema(description = "套餐结束失效时间>=(单位毫秒)")
     @Min(value = 0, message = "套餐开始失效时间最小值必须>=0")
     private Long minEndTime;
-    @ApiModelProperty(value = "套餐结束失效时间<=(单位毫秒)", required = false)
+    @Schema(description = "套餐结束失效时间<=(单位毫秒)")
     @Min(value = 0, message = "套餐开始失效时间最小值必须>=0")
     private Long maxEndTime;
 
     private String uid;
-    @ApiModelProperty(value = "车牌号", required = false)
+    @Schema(description = "车牌号")
     private String numberPlate;
 
     private List<String> numberPlates;
 
     private List<String> numberPlateNotIn;
 
-    @ApiModelProperty(value = "车牌号(模糊搜索)", required = false)
+    @Schema(description = "车牌号(模糊搜索)")
     private String numberPlateLike;
 
     private String orderBy;
-    @ApiModelProperty(value = "页码数(1-100)", required = true)
+    @Schema(description = "页码数(1-100)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "最小页码数1")
     @Max(value = 100, message = "最大页码数100")
     private Integer page;
-    @ApiModelProperty(value = "每页请求数(3-30)", required = true)
+    @Schema(description = "每页请求数(3-30)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 3, message = "最小每页请求数3")
     @Max(value = 30, message = "最大每页请求数30")
     private Integer size;

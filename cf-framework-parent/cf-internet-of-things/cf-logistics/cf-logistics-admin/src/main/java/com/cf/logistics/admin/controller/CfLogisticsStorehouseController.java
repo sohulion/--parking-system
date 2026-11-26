@@ -16,14 +16,14 @@ import com.cf.logistics.service.CfLogisticsStorehouseLinkUserService;
 import com.cf.logistics.service.CfLogisticsStorehouseService;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,9 +33,9 @@ import java.util.List;
 @CrossOrigin
 public class CfLogisticsStorehouseController implements CfLogisticsStorehouseSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfLogisticsStorehouseService cfLogisticsStorehouseService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfLogisticsStorehouseLinkUserService cfLogisticsStorehouseLinkUserService;
     @Autowired
     protected HttpServletRequest request;

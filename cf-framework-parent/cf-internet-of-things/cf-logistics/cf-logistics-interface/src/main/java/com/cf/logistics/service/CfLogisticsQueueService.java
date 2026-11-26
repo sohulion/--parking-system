@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsQueue;
-import com.cf.logistics.domain.CfLogisticsQueueExample;
 import com.cf.logistics.domain.request.CfLogisticsQueueQuery;
 
 import java.util.List;
@@ -24,6 +25,6 @@ public interface CfLogisticsQueueService {
 
     Integer countByQuery(CfLogisticsQueueQuery cfLogisticsQueueQuery);
 
-    CfLogisticsQueueExample getExampleByQuery(CfLogisticsQueueQuery cfLogisticsQueueQuery);
+    QueryWrapper<CfLogisticsQueue> getExampleByQuery(CfLogisticsQueueQuery cfLogisticsQueueQuery);
     
 }

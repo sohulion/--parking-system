@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfStaff;
-import com.cf.ucenter.domain.CfStaffExample;
 import com.cf.ucenter.request.CfStaffQuery;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public interface CfStaffService {
 
     Integer delete(String id);
 
-    CfStaffExample getExampleByQuery(CfStaffQuery cfStaffQuery);
+    QueryWrapper<CfStaff> getExampleByQuery(CfStaffQuery cfStaffQuery);
 
     List<CfStaff> getListByQuery(CfStaffQuery cfStaffQuery);
 

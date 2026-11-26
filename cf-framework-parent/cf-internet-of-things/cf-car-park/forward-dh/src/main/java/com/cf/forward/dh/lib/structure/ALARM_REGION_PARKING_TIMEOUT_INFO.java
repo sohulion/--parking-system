@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 事件类型 NET_ALARM_REGION_PARKING_TIMEOUT(区间车位停车超时)
  *
  * @author ： 47040
- * @since ： Created in 2020/8/19 14:50
+ * @since ： Created in 2026/11/23 17:35
  */
 public class ALARM_REGION_PARKING_TIMEOUT_INFO extends NetSDKLib.SdkStructure {
     /**

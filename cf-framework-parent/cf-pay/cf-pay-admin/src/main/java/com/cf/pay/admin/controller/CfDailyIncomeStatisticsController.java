@@ -10,7 +10,7 @@ import com.cf.pay.domain.type.CountModel;
 import com.cf.pay.service.CfDailyIncomeStatisticsService;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,7 +23,7 @@ import java.util.List;
 @RequestMapping("dailyIncomeStatistics/")
 public class CfDailyIncomeStatisticsController implements CfDailyIncomeStatisticsSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfDailyIncomeStatisticsService cfDailyIncomeStatisticsService;
 
     @PreAuthorize("hasAuthority('pay-CfDailyIncomeStatisticsController-getListByQuery')")

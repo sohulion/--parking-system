@@ -1,6 +1,6 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -10,7 +10,7 @@ public class CfCarParkPackagePriceQuery implements Serializable {
     private String id;
 
     private String flagKey;
-    @ApiModelProperty(value = "停车场id", required = false)
+    @Schema(description = "停车场id")
     private String carParkId;
 
     private List<String> carParkIds;

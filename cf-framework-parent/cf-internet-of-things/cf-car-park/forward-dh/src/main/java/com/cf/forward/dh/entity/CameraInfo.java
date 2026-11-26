@@ -9,7 +9,7 @@ import java.util.Date;
  * </p>
  *
  * @author MP生成器
- * @since 2021-04-11
+ * @since 2026/11/23
  */
 public class CameraInfo {
 

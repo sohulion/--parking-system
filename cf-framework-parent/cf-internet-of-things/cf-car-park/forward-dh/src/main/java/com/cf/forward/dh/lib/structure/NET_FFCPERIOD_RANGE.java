@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 平场自动校正周期范围
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_FFCPERIOD_RANGE extends NetSDKLib.SdkStructure {
   /** 最大值(NTSC制式) */

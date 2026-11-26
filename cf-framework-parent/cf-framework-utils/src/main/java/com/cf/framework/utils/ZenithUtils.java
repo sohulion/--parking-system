@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.commons.codec.binary.Base64;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
@@ -155,20 +155,245 @@ public class ZenithUtils {
         byte[] data=null;
         ByteBuffer buf=ByteBuffer.allocate(1024);
         //AA A5 1D 00 FF FF 00 00 B0 A1 00 07 00 00 00 00 0F 00 5B 76 36 5D 57 4A CF E6 32 36 36 31 42 0D 0A 00 00 5A 55
-        //包头标记,根据实际情况处理
-        return null;
+        //包头标记
+        buf.put((byte)0xAA);
+        buf.put((byte)0xA5);
+        //包总长=(发送内容字节数) ＋ 40
+        String bc = lowHigh(bb.length+14);
+        buf.put(hexStringToByteArray(bc.substring(0,2)));
+        buf.put(hexStringToByteArray(bc.substring(2,4)));
+//		 buf.put((byte)0x3C);
+//		 buf.put((byte)0x00);
+        //固定字 数据包总长度
+        buf.put((byte)0xFF);
+        buf.put((byte)0xFF);
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0xB0);
+        buf.put((byte)0xA1);
+        //消息类型-转发指令
+        buf.put((byte)0x00);
+        buf.put((byte)0x07);
+        //“00000 +“b” + 00” 发送 ID 默认填 0， b=0 立即播放， b=1 等待播放结束再播 放下一句
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)b);
+        buf.put((byte)0x00);
+        //发送内容字节数
+        String rc = lowHigh(bb.length);
+        buf.put(hexStringToByteArray(rc.substring(0,2)));
+        buf.put(hexStringToByteArray(rc.substring(2,4)));
+        //发送内容
+        buf.put(bb);
+        //“00005A55” ' 包尾标记
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0x5A);
+        buf.put((byte)0x55);
+
+        buf.flip();
+        int len=buf.remaining();
+        data=new byte[len];
+        System.arraycopy(buf.array(), 0, data, 0, len);
+        return data;
     }
 
     //文本指令
     public static byte[] get485Data(String plate, int a,int b,int c){
-        //注意，请根据你对应的led厂商对接协议！否则led显示屏可能出现异常
-        return null;
+        byte[] bb=null;
+        try {
+            bb = plate.getBytes("GB2312");
+        } catch (UnsupportedEncodingException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        byte[] data=null;
+        ByteBuffer buf=ByteBuffer.allocate(1024);
+        //"AAA53000FFFF0000B0A1100301000000020000000201020201000E00E80300000000000000001400FFFF"+platelen+plate+"00005A55";
+        //包头标记
+        buf.put((byte)0xAA);
+        buf.put((byte)0xA5);
+        //包总长=(发送内容字节数) ＋ 40
+//        System.out.println(lowHigh(bb.length));
+//        buf.put(PlateController.shortToByteArray((short)(bb.length+40)));
+        String bc = lowHigh(bb.length+40);
+        buf.put(hexStringToByteArray(bc.substring(0,2)));
+        buf.put(hexStringToByteArray(bc.substring(2,4)));
+        //固定字 数据包总长度
+        buf.put((byte)0xFF);
+        buf.put((byte)0xFF);
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0xB0);
+        buf.put((byte)0xA1);
+        //请求命令
+        buf.put((byte)0x10);
+        buf.put((byte)0x03);
+        //分区编号， 0xFFFF 时为向所有分区发送同一节目
+        buf.put((byte)c);
+        buf.put((byte)0x00);
+        //节目编号， 低位在前， 高位在后
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //节目样式， 详细请参考《完整版手册》
+        buf.put((byte)0x02);
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //0(A)010(B)00 文本显示格式，A=2,单行文本， A=0,多行文本 B=0 系统默认色， B=1 红色， B=2 绿色， B=3 黄色， B=4 蓝色， B=5 紫色， B=7 白色， 详细请参考《完整版手册》
+        buf.put((byte)a);
+        buf.put((byte)0x01);
+        //字体颜色
+        buf.put((byte)b);
+
+        buf.put((byte)0x02);
+        //特技 ＋ “00” ' 特技， 1、 静止； 2、 左移； 3、 右移； 4、 上移； 5、 下移；
+        buf.put((byte)0x01);
+        buf.put((byte)0x00);
+//		 //移动速度 ＋ “00” ' 速度
+        buf.put((byte)0x0E);
+        buf.put((byte)0x00);
+        //停留时间
+        buf.put((byte)0xE8);
+        buf.put((byte)0x03);
+        //强调
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //强调速度
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //强调停留时间
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //退出
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //退出速度， 值越大， 运动速度越慢
+        buf.put((byte)0x14);
+        buf.put((byte)0x00);
+        //重复次数， 有效值为 0x0001-0xFFFF
+        buf.put((byte)0xFF);
+        buf.put((byte)0xFF);
+        //发送内容字节数
+//        buf.put(PlateController.short2ByteNew((short)bb.length));
+        String rc = lowHigh(bb.length);
+        buf.put(hexStringToByteArray(rc.substring(0,2)));
+        buf.put(hexStringToByteArray(rc.substring(2,4)));
+//        buf.put((byte)0x08);
+//        buf.put((byte)0x00);
+        //发送内容
+        buf.put(bb);
+        //“00005A55” ' 包尾标记
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0x5A);
+        buf.put((byte)0x55);
+
+        buf.flip();
+        int len=buf.remaining();
+        data=new byte[len];
+        System.arraycopy(buf.array(), 0, data, 0, len);
+//        StringToHex.printHexString(data);
+        return data;
     }
 
     //文本指令
     public static byte[] getAiPai485Data(String plate, int a,int b,int c){
-        //注意，请根据你对应的led厂商对接协议！否则语音播报可能出现异常
-        return null;
+        byte[] bb=null;
+        try {
+            bb = plate.getBytes("GB2312");
+        } catch (UnsupportedEncodingException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        byte[] data=null;
+        ByteBuffer buf=ByteBuffer.allocate(1024);
+        //"AAA53000FFFF0000B0A1100301000000020000000201020201000E00E80300000000000000001400FFFF"+platelen+plate+"00005A55";
+        //包头标记
+        buf.put((byte)0xAB);
+        buf.put((byte)0x19);
+        //包总长=(发送内容字节数) ＋ 40
+//        System.out.println(lowHigh(bb.length));
+//        buf.put(PlateController.shortToByteArray((short)(bb.length+40)));
+//        String bc = lowHigh(bb.length+40);
+//        buf.put(hexStringToByteArray(bc.substring(0,2)));
+//        buf.put(hexStringToByteArray(bc.substring(2,4)));
+        //固定字 数据包总长度
+        buf.put((byte)0x02);
+        buf.put((byte)0x02);
+        buf.put((byte)0x20);
+        buf.put((byte)0x25);
+        buf.put((byte)0xFC);
+        buf.put((byte)0x0C);
+        //请求命令
+        buf.put((byte)0x10);
+        buf.put((byte)0x03);
+        //分区编号， 0xFFFF 时为向所有分区发送同一节目
+        buf.put((byte)c);
+        buf.put((byte)0x00);
+        //节目编号， 低位在前， 高位在后
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //节目样式， 详细请参考《完整版手册》
+        buf.put((byte)0x02);
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //0(A)010(B)00 文本显示格式，A=2,单行文本， A=0,多行文本 B=0 系统默认色， B=1 红色， B=2 绿色， B=3 黄色， B=4 蓝色， B=5 紫色， B=7 白色， 详细请参考《完整版手册》
+        buf.put((byte)a);
+        buf.put((byte)0x01);
+        //字体颜色
+        buf.put((byte)b);
+
+        buf.put((byte)0x02);
+        //特技 ＋ “00” ' 特技， 1、 静止； 2、 左移； 3、 右移； 4、 上移； 5、 下移；
+        buf.put((byte)0x01);
+        buf.put((byte)0x00);
+//		 //移动速度 ＋ “00” ' 速度
+        buf.put((byte)0x0E);
+        buf.put((byte)0x00);
+        //停留时间
+        buf.put((byte)0xE8);
+        buf.put((byte)0x03);
+        //强调
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //强调速度
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //强调停留时间
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //退出
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        //退出速度， 值越大， 运动速度越慢
+        buf.put((byte)0x14);
+        buf.put((byte)0x00);
+        //重复次数， 有效值为 0x0001-0xFFFF
+        buf.put((byte)0xFF);
+        buf.put((byte)0xFF);
+        //发送内容字节数
+//        buf.put(PlateController.short2ByteNew((short)bb.length));
+        String rc = lowHigh(bb.length);
+        buf.put(hexStringToByteArray(rc.substring(0,2)));
+        buf.put(hexStringToByteArray(rc.substring(2,4)));
+//        buf.put((byte)0x08);
+//        buf.put((byte)0x00);
+        //发送内容
+        buf.put(bb);
+        //“00005A55” ' 包尾标记
+        buf.put((byte)0x00);
+        buf.put((byte)0x00);
+        buf.put((byte)0x5A);
+        buf.put((byte)0x55);
+
+        buf.flip();
+        int len=buf.remaining();
+        data=new byte[len];
+        System.arraycopy(buf.array(), 0, data, 0, len);
+//        StringToHex.printHexString(data);
+        return data;
     }
 
     /**

@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 通用名字字符串字节数组对象
- * @date 2021/01/13
+ * @date 2026/11/23 17:34
  */
 public class MaxNameByteArrInfo extends NetSDKLib.SdkStructure{
 	

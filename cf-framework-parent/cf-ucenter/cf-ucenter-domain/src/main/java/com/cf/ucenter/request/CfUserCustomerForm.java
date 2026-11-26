@@ -1,40 +1,40 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Email;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 
 public class CfUserCustomerForm implements Serializable {
     private String id;
 
-    @ApiModelProperty(value = "用户名", required = false)
+    @Schema(description = "用户名")
     private String userName;
-    @ApiModelProperty(value = "头像", required = false)
+    @Schema(description = "头像")
     private String avatar;
 
     private Integer type;
-    @ApiModelProperty(value = "昵称", required = false)
+    @Schema(description = "昵称")
     private String nickName;
 
     private String trueName;
 
     private Long birthday;
 
-    @ApiModelProperty(value = "性别(0-保密/1-男/2-女)", example = "true", required = false, allowableValues = "0,1,2")
+    @Schema(description = "性别(0-保密/1-男/2-女)", example = "true", allowableValues = "0,1,2")
     @Min(value = 0, message = "性别值最小0")
     @Max(value = 2, message = "性别值最大2")
     private Integer sex;
-    @ApiModelProperty(value = "个性签名", required = false)
+    @Schema(description = "个性签名")
     private String sign;
 
-    @ApiModelProperty(value = "手机号", example = "true", required = false)
+    @Schema(description = "手机号", example = "true")
     @Pattern(regexp = "^(1[3-9])[0-9]{9}$", message = "手机号不合法")
     private String phone;
-    @ApiModelProperty(value = "邮箱", example = "true", required = false)
+    @Schema(description = "邮箱", example = "true")
     @Email(message = "邮箱格式不正确")
     private String email;
 

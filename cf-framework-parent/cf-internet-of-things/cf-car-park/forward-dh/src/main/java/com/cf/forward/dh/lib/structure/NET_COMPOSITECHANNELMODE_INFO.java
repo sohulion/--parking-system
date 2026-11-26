@@ -9,7 +9,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_MAX_WINDOWS_NUMBER;
  * 录播主机模式信息
  *
  * @author ： 47040
- * @since ： Created in 2020/9/27 16:35
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_COMPOSITECHANNELMODE_INFO extends NetSDKLib.SdkStructure {
     /**

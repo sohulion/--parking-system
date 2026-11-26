@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.constant.SDKStructureFieldLenth;
 /**
  * @author 251823
  * @description 设备参数标定配置
- * @date 2021/02/01
+ * @date 2026/11/23 17:34
  */
 public class CFG_LOCATION_CALIBRATE_INFO extends NetSDKLib.SdkStructure{
 	/**

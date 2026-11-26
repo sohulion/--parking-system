@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import javax.validation.ConstraintViolationException;
+import jakarta.validation.ConstraintViolationException;
 
 /**
  * 统一异常捕获类
  * @author Administrator
  * @version 1.0
- * @create 2018-09-14 17:32
+ * @create 2026-11-23 17:34
  **/
 @ControllerAdvice//控制器增强
 public class ExceptionCatch {

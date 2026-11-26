@@ -8,7 +8,7 @@ import com.cf.ucenter.api.config.AuthenticationInterceptor;
 import com.cf.ucenter.api.swagger.CfUserGroupSwagger;
 import com.cf.ucenter.domain.CfUserGroup;
 import com.cf.ucenter.service.CfUserGroupService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,16 +16,16 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.Pattern;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 
 @RestController
 @RequestMapping("friends/")
 @Validated
 public class CfUserGroupApi implements CfUserGroupSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserGroupService cfUserGroupService;
     @Autowired
     private IdWorker idWorker;

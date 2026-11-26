@@ -6,7 +6,7 @@ import com.cf.carpark.domain.request.CfCarParkPackageLogQuery;
 import com.cf.carpark.service.CfCarParkPackageLogService;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,7 +20,7 @@ import java.util.List;
 @Validated
 public class CfCarParkPackageLogController implements CfCarParkPackageLogSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkPackageLogService cfCarParkPackageLogService;
 
     @PreAuthorize("hasAuthority('carpark-CfCarParkPackageLogController-selectByQuery')")

@@ -1,12 +1,19 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+@TableName("cf_car_park")
 public class CfCarPark implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String name;
@@ -57,8 +64,10 @@ public class CfCarPark implements Serializable {
 
     private String billingModel;
 
+    @TableField(exist = false)
     private BigDecimal distance;
 
+    @TableField(exist = false)
     private Integer checkPointCounts;
 
     private Long minAdvanceSubscribeTime;
@@ -77,16 +86,21 @@ public class CfCarPark implements Serializable {
 
     private Byte showExpiredCarType;
 
+    @TableField(exist = false)
     private List<CfCarParkChargingRules> cfCarParkChargingRules;
 
+    @TableField(exist = false)
     private List<CfCarParkCheckpoint> cfCarParkCheckpointList;
 
     private BigDecimal currentPrice;
 
+    @TableField(exist = false)
     private String currentGroupFlag;
 
+    @TableField(exist = false)
     private BigDecimal currentFeeUpperLimit;
 
+    @TableField(exist = false)
     private BigDecimal activityDenomination;
 
     private Long expiredCarFreeTime;

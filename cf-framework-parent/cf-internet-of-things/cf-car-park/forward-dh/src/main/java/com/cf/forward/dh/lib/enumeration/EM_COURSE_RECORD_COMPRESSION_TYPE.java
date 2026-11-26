@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 课程录像压缩类型
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 16:55
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_COURSE_RECORD_COMPRESSION_TYPE {
     /**

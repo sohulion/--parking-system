@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 入参 {@link NET_IN_SET_PARKINGSPACE_STATE_INFO}
  *
  * @author 47040
- * @since Created in 2020/11/18 13:34
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_OUT_SET_PARKINGSPACE_STATE_INFO extends NetSDKLib.SdkStructure {
     /**

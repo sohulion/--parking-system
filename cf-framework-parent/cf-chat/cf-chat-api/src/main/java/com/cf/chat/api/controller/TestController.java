@@ -7,7 +7,7 @@ import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
 import com.cf.logistics.service.CfLogisticsStorehousePlatformService;
 import com.cf.logistics.service.CfLogisticsTaskLogService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -22,13 +22,13 @@ import java.util.stream.Stream;
 @RequestMapping("chat/")
 public class TestController {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserMessageService cfUserMessageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeiXinSubscribeToNotificationsService cfWeiXinSubscribeToNotificationsService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfLogisticsTaskLogService cfLogisticsTaskLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfLogisticsStorehousePlatformService cfLogisticsStorehousePlatformService;
 
     @RequestMapping(value = "testSendMessage", method = RequestMethod.GET)

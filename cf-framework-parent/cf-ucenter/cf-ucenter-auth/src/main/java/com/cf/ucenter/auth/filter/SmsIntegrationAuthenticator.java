@@ -3,27 +3,26 @@ package com.cf.ucenter.auth.filter;
 import com.cf.sms.service.SmsService;
 import com.cf.ucenter.domain.CfUser;
 import com.cf.ucenter.service.CfUserService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.common.exceptions.OAuth2Exception;
 import org.springframework.stereotype.Component;
 
 /**
  * 短信验证码集成认证
  *
  * @author LIQIU
- * @date 2018-3-31
+ * @date 2026/11/23 17:34
  **/
 @Component
 public class SmsIntegrationAuthenticator extends AbstractPreparableIntegrationAuthenticator implements  ApplicationEventPublisherAware {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private SmsService smsService;
 
     @Autowired

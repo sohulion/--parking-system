@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfWeixinConfig;
-import com.cf.ucenter.domain.CfWeixinConfigExample;
 import com.cf.ucenter.request.CfWeixinConfigQuery;
 import com.cf.ucenter.request.UnlimitedForm;
 
@@ -19,7 +20,7 @@ public interface CfWeixinConfigService {
 
     CfWeixinConfig findById(String id, Boolean expectEmpty);
 
-    CfWeixinConfigExample getExampleByQuery(CfWeixinConfigQuery cfWeixinConfigQuery);
+    QueryWrapper<CfWeixinConfig> getExampleByQuery(CfWeixinConfigQuery cfWeixinConfigQuery);
 
     List<CfWeixinConfig> getListByQuery(CfWeixinConfigQuery cfWeixinConfigQuery);
 

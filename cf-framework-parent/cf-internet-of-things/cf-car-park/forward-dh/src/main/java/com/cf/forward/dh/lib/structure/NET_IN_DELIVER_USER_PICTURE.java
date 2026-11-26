@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_IN_DELIVER_USER_PICTURE
  * description： 下发人脸数据 <—— 入参
  * author：251589
- * createTime：2020/12/21 21:51
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

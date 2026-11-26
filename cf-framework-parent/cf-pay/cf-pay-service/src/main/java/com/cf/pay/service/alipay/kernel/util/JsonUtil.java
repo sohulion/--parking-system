@@ -48,7 +48,7 @@ public class JsonUtil {
                 }
             }
             return result;
-        } catch (IllegalAccessException e) {
+        } catch (Exception e) {
             throw new RuntimeException(e.getMessage(), e);
         }
     }

@@ -1,8 +1,10 @@
 package com.cf.pay.service.impl;
 
-import com.alipay.api.domain.Coupon;
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkCar;
-import com.cf.carpark.domain.CfCarParkPackageLog;
 import com.cf.carpark.domain.CfCarParkUseLog;
 import com.cf.carpark.domain.ext.CfCarParkOrder;
 import com.cf.carpark.domain.request.CfCarParkCarQuery;
@@ -38,8 +40,8 @@ import com.cf.ucenter.service.CfUserRoleService;
 import com.cf.ucenter.service.CfUserService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCouponActivityServiceImpl implements CfCouponActivityService {
 
@@ -77,93 +79,93 @@ public class CfCouponActivityServiceImpl implements CfCouponActivityService {
     @Autowired
     private CfOrderService cfOrderService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfStaffService cfStaffService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkUseLogService cfCarParkUseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserRoleService cfUserRoleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkChargingRulesService cfCarParkChargingRulesService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkReleaseLogService cfCarParkReleaseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkCarService cfCarParkCarService;
 
 
     @Override
     public List<CfCouponActivity> getListByQuery(CfCouponActivityQuery cfCouponActivityQuery) {
-        return cfCouponActivityMapper.selectByExample(getExampleByQuery(cfCouponActivityQuery));
+        return cfCouponActivityMapper.selectList(getExampleByQuery(cfCouponActivityQuery));
     }
 
     @Override
-    public CfCouponActivityExample getExampleByQuery(CfCouponActivityQuery cfCouponActivityQuery) {
-        CfCouponActivityExample cfCouponActivityExample = new CfCouponActivityExample();
-        CfCouponActivityExample.Criteria criteria = cfCouponActivityExample.createCriteria();
+    public QueryWrapper<CfCouponActivity> getExampleByQuery(CfCouponActivityQuery cfCouponActivityQuery) {
+        QueryWrapper<CfCouponActivity> cfCouponActivityExample = Wrappers.query();
+        QueryWrapper<CfCouponActivity> criteria = cfCouponActivityExample;
         if(cfCouponActivityQuery.getIds()!=null && cfCouponActivityQuery.getIds().size()>0){
-            criteria.andIdIn(cfCouponActivityQuery.getIds());
+            criteria.in("id", cfCouponActivityQuery.getIds());
         }
         if(cfCouponActivityQuery.getMainBodyIds()!=null && cfCouponActivityQuery.getMainBodyIds().size()>0){
-            criteria.andMainBodyIdIn(cfCouponActivityQuery.getMainBodyIds());
+            criteria.in("main_body_id", cfCouponActivityQuery.getMainBodyIds());
         }
         if(cfCouponActivityQuery.getType()!=null){
-            criteria.andTypeEqualTo(cfCouponActivityQuery.getType());
+            criteria.eq("type", cfCouponActivityQuery.getType());
         }
         if(cfCouponActivityQuery.getMinStartTime()!=null){
-            criteria.andStartTimeGreaterThan(cfCouponActivityQuery.getMinStartTime());
+            criteria.gt("start_time", cfCouponActivityQuery.getMinStartTime());
         }
         if(cfCouponActivityQuery.getMaxStartTime()!=null){
-            criteria.andStartTimeLessThan(cfCouponActivityQuery.getMaxStartTime());
+            criteria.lt("start_time", cfCouponActivityQuery.getMaxStartTime());
         }
         if(cfCouponActivityQuery.getMinEndTime()!=null){
-            criteria.andEndTimeGreaterThan(cfCouponActivityQuery.getMinEndTime());
+            criteria.gt("end_time", cfCouponActivityQuery.getMinEndTime());
         }
         if(cfCouponActivityQuery.getMaxEndTime()!=null){
-            criteria.andEndTimeLessThan(cfCouponActivityQuery.getMaxEndTime());
+            criteria.lt("end_time", cfCouponActivityQuery.getMaxEndTime());
         }
         if(cfCouponActivityQuery.getMinDenomination()!=null){
-            criteria.andDenominationGreaterThan(cfCouponActivityQuery.getMinDenomination());
+            criteria.gt("denomination", cfCouponActivityQuery.getMinDenomination());
         }
         if(cfCouponActivityQuery.getMaxDenomination()!=null){
-            criteria.andDenominationLessThan(cfCouponActivityQuery.getMaxDenomination());
+            criteria.lt("denomination", cfCouponActivityQuery.getMaxDenomination());
         }
         if(cfCouponActivityQuery.getMinThresholdPrice()!=null){
-            criteria.andThresholdPriceGreaterThan(cfCouponActivityQuery.getMinThresholdPrice());
+            criteria.gt("threshold_price", cfCouponActivityQuery.getMinThresholdPrice());
         }
         if(cfCouponActivityQuery.getMaxThresholdPrice()!=null){
-            criteria.andThresholdPriceLessThan(cfCouponActivityQuery.getMaxThresholdPrice());
+            criteria.lt("threshold_price", cfCouponActivityQuery.getMaxThresholdPrice());
         }
         if(cfCouponActivityQuery.getMinTotalIssueQuantity()!=null){
-            criteria.andTotalIssueQuantityGreaterThan(cfCouponActivityQuery.getMinTotalIssueQuantity());
+            criteria.gt("total_issue_quantity", cfCouponActivityQuery.getMinTotalIssueQuantity());
         }
         if(cfCouponActivityQuery.getMaxTotalIssueQuantity()!=null){
-            criteria.andTotalIssueQuantityLessThan(cfCouponActivityQuery.getMaxTotalIssueQuantity());
+            criteria.lt("total_issue_quantity", cfCouponActivityQuery.getMaxTotalIssueQuantity());
         }
         if(cfCouponActivityQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCouponActivityQuery.getStatus());
+            criteria.eq("status", cfCouponActivityQuery.getStatus());
         }
         if(StringUtils.isNotEmpty(cfCouponActivityQuery.getMainBodyId())){
-            criteria.andMainBodyIdEqualTo(cfCouponActivityQuery.getMainBodyId());
+            criteria.eq("main_body_id", cfCouponActivityQuery.getMainBodyId());
         }
         if(StringUtils.isNotEmpty(cfCouponActivityQuery.getPhone())){
-            criteria.andPhoneEqualTo(cfCouponActivityQuery.getPhone());
+            criteria.eq("phone", cfCouponActivityQuery.getPhone());
         }
         if(cfCouponActivityQuery.getAutoGiveAway()!=null){
-            criteria.andAutoGiveAwayEqualTo(cfCouponActivityQuery.getAutoGiveAway());
+            criteria.eq("auto_give_away", cfCouponActivityQuery.getAutoGiveAway());
         }
         if(cfCouponActivityQuery.getMinAutoGiveAwayTime()!=null){
-            criteria.andAutoGiveAwayTimeGreaterThanOrEqualTo(cfCouponActivityQuery.getMinAutoGiveAwayTime());
+            criteria.ge("auto_give_away_time", cfCouponActivityQuery.getMinAutoGiveAwayTime());
         }
         if(cfCouponActivityQuery.getMaxAutoGiveAwayTime()!=null){
-            criteria.andAutoGiveAwayTimeLessThanOrEqualTo(cfCouponActivityQuery.getMaxAutoGiveAwayTime());
+            criteria.le("auto_give_away_time", cfCouponActivityQuery.getMaxAutoGiveAwayTime());
         }
         if(StringUtils.isNotEmpty(cfCouponActivityQuery.getAutoGiveAwayDate())){
-            criteria.andAutoGiveAwayDateEqualTo(cfCouponActivityQuery.getAutoGiveAwayDate());
+            criteria.eq("auto_give_away_date", cfCouponActivityQuery.getAutoGiveAwayDate());
         }
         if(StringUtils.isNotEmpty(cfCouponActivityQuery.getOrderBy())){
-            cfCouponActivityExample.setOrderByClause(cfCouponActivityQuery.getOrderBy());
+            cfCouponActivityExample.last("order by " + cfCouponActivityQuery.getOrderBy());
         }
         if(cfCouponActivityQuery.getPage()!=null && cfCouponActivityQuery.getSize()!=null){
             PageHelper.startPage(cfCouponActivityQuery.getPage(), cfCouponActivityQuery.getSize());
@@ -174,17 +176,17 @@ public class CfCouponActivityServiceImpl implements CfCouponActivityService {
     @Override
     public Integer countByQuery(CfCouponActivityQuery cfCouponActivityQuery) {
         cfCouponActivityQuery.setPage(null);
-        return cfCouponActivityMapper.countByExample(getExampleByQuery(cfCouponActivityQuery));
+        return cfCouponActivityMapper.selectCount(getExampleByQuery(cfCouponActivityQuery)).intValue();
     }
 
     @Override
     public CfCouponActivity findById(String id) {
-        return cfCouponActivityMapper.selectByPrimaryKey(id);
+        return cfCouponActivityMapper.selectById(id);
     }
 
     @Override
     public CfCouponActivity findById(String id, boolean expectEmpty) {
-        CfCouponActivity cfCouponActivity = cfCouponActivityMapper.selectByPrimaryKey(id);
+        CfCouponActivity cfCouponActivity = cfCouponActivityMapper.selectById(id);
         if(expectEmpty && cfCouponActivity!=null){
             ExceptionCast.cast(CommonCode.DUPLICATE_DATA);
         }
@@ -199,21 +201,21 @@ public class CfCouponActivityServiceImpl implements CfCouponActivityService {
         cfCouponActivity.setId(idWorker.nextId());
         cfCouponActivity.setCreateTime(System.currentTimeMillis());
         cfCouponActivity.setUpdateTime(System.currentTimeMillis());
-        cfCouponActivityMapper.insertSelective(cfCouponActivity);
+        cfCouponActivityMapper.insert(cfCouponActivity);
         return linkUserByPhone(cfCouponActivity);
     }
 
     @Override
     public CfCouponActivity update(CfCouponActivity cfCouponActivity) {
         cfCouponActivity.setUpdateTime(System.currentTimeMillis());
-        cfCouponActivityMapper.updateByPrimaryKey(cfCouponActivity);
+        cfCouponActivityMapper.updateById(cfCouponActivity);
         return cfCouponActivity;
     }
 
     @Override
     public CfCouponActivity updateByPrimaryKeySelective(CfCouponActivity cfCouponActivity) {
         cfCouponActivity.setUpdateTime(System.currentTimeMillis());
-        cfCouponActivityMapper.updateByPrimaryKeySelective(cfCouponActivity);
+        cfCouponActivityMapper.updateById(cfCouponActivity);
         return linkUserByPhone(cfCouponActivity);
     }
 
@@ -223,7 +225,7 @@ public class CfCouponActivityServiceImpl implements CfCouponActivityService {
             CfUser cfUser = cfUserService.findByPhone(cfCouponActivity.getPhone());
             if(cfUser!=null){
                 cfCouponActivity.setMainBodyId(cfUser.getId());
-                cfCouponActivityMapper.updateByPrimaryKeySelective(cfCouponActivity);
+                cfCouponActivityMapper.updateById(cfCouponActivity);
                 //给最新用户设置店主身份
                 cfUserRoleService.addByUidAndRoleKey(cfUser.getId(),"merchant");
             }
@@ -233,7 +235,7 @@ public class CfCouponActivityServiceImpl implements CfCouponActivityService {
 
     @Override
     public Integer delete(String id) {
-        return cfCouponActivityMapper.deleteByPrimaryKey(id);
+        return cfCouponActivityMapper.deleteById(id);
     }
 
     @Override
@@ -253,7 +255,7 @@ public class CfCouponActivityServiceImpl implements CfCouponActivityService {
 
     @Override
     public CfCouponActivity checkActivityAscription(String mainBodyId, String activityId) {
-        CfCouponActivity cfCouponActivity = cfCouponActivityMapper.selectByPrimaryKey(activityId);
+        CfCouponActivity cfCouponActivity = cfCouponActivityMapper.selectById(activityId);
         if(cfCouponActivity==null || cfCouponActivity.getId()==null){
             ExceptionCast.cast(CouponActivityCode.COUPONACTIVITY_DOES_NOT_EXIST);
         }

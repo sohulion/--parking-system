@@ -9,7 +9,7 @@ import com.cf.pay.domain.request.CfPaymentAgencyQuery;
 import com.cf.pay.domain.request.CfUserPaymentAgencyQuery;
 import com.cf.pay.service.CfPaymentAgencyService;
 import com.cf.pay.service.CfUserPaymentAgencyService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -21,7 +21,7 @@ import java.util.List;
  *
  * @ClassName CfPaymentAgencyController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/29/029 7:36
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -29,9 +29,9 @@ import java.util.List;
 @Validated
 public class CfPaymentAgencyController implements CfPaymentAgencySwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfPaymentAgencyService cfPaymentAgencyService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserPaymentAgencyService cfUserPaymentAgencyService;
 
     @Override

@@ -13,7 +13,7 @@ import java.util.List;
  * @author 47081
  * @version 1.0
  * @description ERR210301049新希望六和门主动注册重新定向, 定制结构体, 日常使用以structure包和NetSDKLib下的同名结构体为主
- * @date 2021/3/17
+ * @date 2026/11/23 17:34
  */
 public class MEDIAFILE_FACERECOGNITION_INFO extends NetSDKLib.SdkStructure {
   /** 结构体大小 */

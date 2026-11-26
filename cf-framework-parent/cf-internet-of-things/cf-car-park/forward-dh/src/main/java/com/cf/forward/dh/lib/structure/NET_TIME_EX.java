@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @description \if ENGLISH_LANG
  *     <p>\else
  *     <p>\endif
- * @date 2020/8/11
+ * @date 2026/11/23 17:34
  */
 public class NET_TIME_EX extends NetSDKLib.SdkStructure {
   /** 年 */

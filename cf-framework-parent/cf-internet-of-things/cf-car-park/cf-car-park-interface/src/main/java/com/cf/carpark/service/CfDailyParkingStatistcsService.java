@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfDailyParkingStatistcs;
-import com.cf.carpark.domain.CfDailyParkingStatistcsExample;
 import com.cf.carpark.domain.request.CfDailyParkingStatistcsQuery;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public interface CfDailyParkingStatistcsService {
 
     CfDailyParkingStatistcs findById(String id, boolean expectEmpty);
 
-    CfDailyParkingStatistcsExample getExampleByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery);
+    QueryWrapper<CfDailyParkingStatistcs> getExampleByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery);
 
     List<CfDailyParkingStatistcs> getListByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery);
 

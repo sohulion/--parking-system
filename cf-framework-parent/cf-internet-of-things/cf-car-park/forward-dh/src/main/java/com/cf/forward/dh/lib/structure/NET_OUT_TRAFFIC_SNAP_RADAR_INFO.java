@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib.NET_POINT;
 /**
  * @author 251823
  * @description 查询智能交通外接雷达信息出参
- * @date 2020/12/14
+ * @date 2026/11/23 17:34
  */
 public class NET_OUT_TRAFFIC_SNAP_RADAR_INFO extends NetSDKLib.SdkStructure{
 	

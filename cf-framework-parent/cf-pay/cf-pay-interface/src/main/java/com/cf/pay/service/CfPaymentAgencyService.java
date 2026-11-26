@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfPaymentAgency;
-import com.cf.pay.domain.CfPaymentAgencyExample;
 import com.cf.pay.domain.request.CfPaymentAgencyQuery;
 import com.cf.pay.domain.request.CfUserPaymentAgencyQuery;
 
@@ -13,7 +14,7 @@ import java.util.Map;
  *
  * @ClassName CfPaymentAgencyService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/7/007 15:43
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfPaymentAgencyService {
@@ -41,7 +42,7 @@ public interface CfPaymentAgencyService {
      */
     List<CfPaymentAgency> getPaymentAgencyListByCarParkId(String carParkId, String useScenes);
 
-    public CfPaymentAgencyExample getExampleByQuery(CfPaymentAgencyQuery cfPaymentAgencyQuery);
+    public QueryWrapper<CfPaymentAgency> getExampleByQuery(CfPaymentAgencyQuery cfPaymentAgencyQuery);
 
     public List<CfPaymentAgency> getListByQuery(CfPaymentAgencyQuery cfPaymentAgencyQuery);
 

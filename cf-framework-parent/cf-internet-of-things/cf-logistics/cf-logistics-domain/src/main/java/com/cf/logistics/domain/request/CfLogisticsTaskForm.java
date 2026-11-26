@@ -1,78 +1,78 @@
 package com.cf.logistics.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfLogisticsTaskForm implements Serializable {
-    @ApiModelProperty(value = "", example = "数据id，无需提供，系统会自动维护", required = false)
+    @Schema(description = "", example = "数据id，无需提供，系统会自动维护")
     private Long id;
-    @ApiModelProperty(value = "", example = "父级id，如果当前任务为子任务时需要提供父级任务id，如果没有的话请提供空", required = false)
+    @Schema(description = "", example = "父级id，如果当前任务为子任务时需要提供父级任务id，如果没有的话请提供空")
     private Long pid;
-    @ApiModelProperty(value = "", example = "创建或编辑者id，无需提供，系统会自动维护", required = false)
+    @Schema(description = "", example = "创建或编辑者id，无需提供，系统会自动维护")
     private String editerUid;
-    @ApiModelProperty(value = "", example = "创建时间，无需提供，系统会自动维护", required = false)
+    @Schema(description = "", example = "创建时间，无需提供，系统会自动维护")
     private Long createTime;
-    @ApiModelProperty(value = "", example = "开始时间，单位为毫秒", required = true)
+    @Schema(description = "", example = "开始时间，单位为毫秒", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long startTime;
-    @ApiModelProperty(value = "", example = "结束时间，单位为毫秒", required = true)
+    @Schema(description = "", example = "结束时间，单位为毫秒", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long endTime;
-    @ApiModelProperty(value = "", example = "更新时间，无需提供，系统会自动维护", required = false)
+    @Schema(description = "", example = "更新时间，无需提供，系统会自动维护")
     private Long updateTime;
-    @ApiModelProperty(value = "", example = "始发地，没有的话请提供空字符串", required = false)
+    @Schema(description = "", example = "始发地，没有的话请提供空字符串")
     private String origin;
-    @ApiModelProperty(value = "", example = "目的地，没有的话请提供空字符串", required = false)
+    @Schema(description = "", example = "目的地，没有的话请提供空字符串")
     private String destination;
-    @ApiModelProperty(value = "", example = "货物类型，没有的话请提供空字符串", required = false)
+    @Schema(description = "", example = "货物类型，没有的话请提供空字符串")
     private String cargoType;
-    @ApiModelProperty(value = "", example = "货物类型id，司机主动创建任务时，必须提供", required = false)
+    @Schema(description = "", example = "货物类型id，司机主动创建任务时，必须提供")
     private Long cargoTypeId;
-    @ApiModelProperty(value = "", example = "要求车辆类型，没有的话请提供空字符串", required = false)
+    @Schema(description = "", example = "要求车辆类型，没有的话请提供空字符串")
     private String carType;
-    @ApiModelProperty(value = "", example = "需要车辆数", required = true)
+    @Schema(description = "", example = "需要车辆数", requiredMode = Schema.RequiredMode.REQUIRED)
     private Short vehiclesRequired;
-    @ApiModelProperty(value = "", example = "已经预约车辆数，无需提供，系统会自动维护，首次创建可以提供0或者给空而不是空字符串", required = false)
+    @Schema(description = "", example = "已经预约车辆数，无需提供，系统会自动维护，首次创建可以提供0或者给空而不是空字符串")
     private Short reservedVehicles;
-    @ApiModelProperty(value = "", example = "货物数量", required = true)
+    @Schema(description = "", example = "货物数量", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer resEach;
-    @ApiModelProperty(value = "", example = "货物重量，单位：克", required = true)
+    @Schema(description = "", example = "货物重量，单位：克", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long weight;
-    @ApiModelProperty(value = "", example = "仓库id", required = true)
+    @Schema(description = "", example = "仓库id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long logisticsStorehouseId;
-    @ApiModelProperty(value = "", example = "仓库名称(提供此名称会自动查询对应的仓库并赋值给仓库id)", required = true)
+    @Schema(description = "", example = "仓库名称(提供此名称会自动查询对应的仓库并赋值给仓库id)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String logisticsStorehouseName;
-    @ApiModelProperty(value = "", example = "任务状态(0-预约中，1-装/卸货中，2-已结束)", required = true)
+    @Schema(description = "", example = "任务状态(0-预约中，1-装/卸货中，2-已结束)", requiredMode = Schema.RequiredMode.REQUIRED)
     private Byte taskStatus;
-    @ApiModelProperty(value = "", example = "任务类型(0-拉货/1-送货)", required = true)
+    @Schema(description = "", example = "任务类型(0-拉货/1-送货)", requiredMode = Schema.RequiredMode.REQUIRED)
     private Byte taskType;
-    @ApiModelProperty(value = "", example = "工厂id，没有的话请提供空或者0", required = false)
+    @Schema(description = "", example = "工厂id，没有的话请提供空或者0")
     private Long factoryId;
-    @ApiModelProperty(value = "", example = "工厂名称，会根据工厂名称去查询工厂", required = false)
+    @Schema(description = "", example = "工厂名称，会根据工厂名称去查询工厂")
     private String factory;
-    @ApiModelProperty(value = "", example = "供应商名称，没有的话请提供空字符串", required = false)
+    @Schema(description = "", example = "供应商名称，没有的话请提供空字符串")
     private String supplier;
-    @ApiModelProperty(value = "", example = "运单号", required = true)
+    @Schema(description = "", example = "运单号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String waybillNumber;
-    @ApiModelProperty(value = "", example = "任务标题", required = true)
+    @Schema(description = "", example = "任务标题", requiredMode = Schema.RequiredMode.REQUIRED)
     private String taskTitle;
-    @ApiModelProperty(value = "", example = "紧急程度(0-一般/1-紧急)", required = true)
+    @Schema(description = "", example = "紧急程度(0-一般/1-紧急)", requiredMode = Schema.RequiredMode.REQUIRED)
     private Byte emergencyLevel;
-    @ApiModelProperty(value = "0", example = "子任务数", required = false)
+    @Schema(description = "0", example = "子任务数")
     private Byte childrenTaskCounts;
 
-    @ApiModelProperty(value = "0", example = "排序序号", required = false)
+    @Schema(description = "0", example = "排序序号")
     private Integer sortIndex;
-    @ApiModelProperty(value = "", example = "如果你是第三方系统调用时请提供，密钥key编号，由我方系统提供，请联系我们获取", required = false)
+    @Schema(description = "", example = "如果你是第三方系统调用时请提供，密钥key编号，由我方系统提供，请联系我们获取")
     private Long keyId;
-    @ApiModelProperty(value = "", example = "如果你是第三方系统调用时请提供，签名方式(MD5/HMACSHA256)", required = false)
+    @Schema(description = "", example = "如果你是第三方系统调用时请提供，签名方式(MD5/HMACSHA256)")
     private String signType;
-    @ApiModelProperty(value = "", example = "如果你是第三方系统调用时请提供，签名(字段排序后再进行加密，注意不要把sign字段参与加密)", required = false)
+    @Schema(description = "", example = "如果你是第三方系统调用时请提供，签名(字段排序后再进行加密，注意不要把sign字段参与加密)")
     private String sign;
-    @ApiModelProperty(value = "", example = "司机姓名，需要自动预约时请传入", required = false)
+    @Schema(description = "", example = "司机姓名，需要自动预约时请传入")
     private String driverName;
-    @ApiModelProperty(value = "", example = "司机手机号，需要自动预约时请传入", required = false)
+    @Schema(description = "", example = "司机手机号，需要自动预约时请传入")
     private String driverTel;
-    @ApiModelProperty(value = "", example = "司机车辆车牌号，需要自动预约时请传入", required = false)
+    @Schema(description = "", example = "司机车辆车牌号，需要自动预约时请传入")
     private String vehicleName;
 
     private static final long serialVersionUID = 1L;

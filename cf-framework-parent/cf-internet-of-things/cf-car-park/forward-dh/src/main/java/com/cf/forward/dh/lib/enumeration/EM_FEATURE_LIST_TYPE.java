@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 睿厨着装检特征列表
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public enum EM_FEATURE_LIST_TYPE {
 	// 未知

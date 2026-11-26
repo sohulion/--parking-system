@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.enumeration.EM_VIDEO_TYPE;
  * @author 47081
  * @version 1.0
  * @description 视频诊断录像详细信息
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_VIDEO_DIAGNOSIS_RECORD_INFO extends NetSDKLib.SdkStructure {
     /**

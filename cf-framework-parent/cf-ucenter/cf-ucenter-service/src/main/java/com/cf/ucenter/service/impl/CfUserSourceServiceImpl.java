@@ -1,14 +1,17 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfUserSourceMapper;
 import com.cf.ucenter.domain.CfUserSource;
-import com.cf.ucenter.domain.CfUserSourceExample;
 import com.cf.ucenter.request.CfUserSourceQuery;
 import com.cf.ucenter.service.CfUserSourceService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserSourceServiceImpl implements CfUserSourceService {
 
@@ -50,7 +53,7 @@ public class CfUserSourceServiceImpl implements CfUserSourceService {
 
     @Override
     public Integer delete(String id) {
-        return cfUserSourceMapper.deleteByPrimaryKey(id);
+        return cfUserSourceMapper.deleteById(id);
     }
 
     @Override
@@ -65,25 +68,25 @@ public class CfUserSourceServiceImpl implements CfUserSourceService {
     }
 
     @Override
-    public CfUserSourceExample getExampleByQuery(CfUserSourceQuery cfUserSourceQuery) {
-        CfUserSourceExample cfUserSourceExample = new CfUserSourceExample();
-        CfUserSourceExample.Criteria criteria = cfUserSourceExample.createCriteria();
+    public QueryWrapper<CfUserSource> getExampleByQuery(CfUserSourceQuery cfUserSourceQuery) {
+        QueryWrapper<CfUserSource> cfUserSourceExample = Wrappers.query();
+        QueryWrapper<CfUserSource> criteria = cfUserSourceExample;
 
         if(StringUtils.isNotEmpty(cfUserSourceQuery.getSourceId())){
-            criteria.andSourceIdEqualTo(cfUserSourceQuery.getSourceId());
+            criteria.eq("source_id", cfUserSourceQuery.getSourceId());
         }
         if(StringUtils.isNotEmpty(cfUserSourceQuery.getSourceType())){
-            criteria.andSourceTypeEqualTo(cfUserSourceQuery.getSourceType());
+            criteria.eq("source_type", cfUserSourceQuery.getSourceType());
         }
         if(StringUtils.isNotEmpty(cfUserSourceQuery.getUid())){
-            criteria.andUidEqualTo(cfUserSourceQuery.getUid());
+            criteria.eq("uid", cfUserSourceQuery.getUid());
         }
         if(StringUtils.isNotEmpty(cfUserSourceQuery.getCreaterId())){
-            criteria.andCreaterIdEqualTo(cfUserSourceQuery.getCreaterId());
+            criteria.eq("creater_id", cfUserSourceQuery.getCreaterId());
         }
 
         if(StringUtils.isNotEmpty(cfUserSourceQuery.getOrderBy())){
-            cfUserSourceExample.setOrderByClause(cfUserSourceQuery.getOrderBy());
+            cfUserSourceExample.last("order by " + cfUserSourceQuery.getOrderBy());
         }
         if(cfUserSourceQuery.getPage()!=null && cfUserSourceQuery.getSize()!=null){
             PageHelper.startPage(cfUserSourceQuery.getPage(), cfUserSourceQuery.getSize());
@@ -93,12 +96,12 @@ public class CfUserSourceServiceImpl implements CfUserSourceService {
 
     @Override
     public List<CfUserSource> getListByQuery(CfUserSourceQuery cfUserSourceQuery) {
-        return cfUserSourceMapper.selectByExample(getExampleByQuery(cfUserSourceQuery));
+        return cfUserSourceMapper.selectList(getExampleByQuery(cfUserSourceQuery));
     }
 
     @Override
     public Integer countByQuery(CfUserSourceQuery cfUserSourceQuery) {
         cfUserSourceQuery.setPage(null);
-        return cfUserSourceMapper.countByExample(getExampleByQuery(cfUserSourceQuery));
+        return cfUserSourceMapper.selectCount(getExampleByQuery(cfUserSourceQuery)).intValue();
     }
 }

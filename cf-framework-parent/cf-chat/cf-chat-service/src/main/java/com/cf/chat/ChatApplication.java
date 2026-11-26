@@ -1,5 +1,7 @@
 package com.cf.chat;
 
+
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import com.cf.chat.netty.WebSocketServer;
 import com.cf.framework.utils.SpringUtil;
 import org.mybatis.spring.annotation.MapperScan;
@@ -15,9 +17,10 @@ import org.springframework.context.annotation.ComponentScan;
  *
  * @ClassName ChatApplication
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/11/21/021 23:17
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
+@EnableDubbo(scanBasePackages = "com.cf.chat.service.impl")
 @EnableAutoConfiguration()
 @ComponentScan(basePackages = {"com.cf.chat.service","com.cf.chat.netty","com.cf.chat.socket","com.cf.chat.dao","com.cf.framework"})
 @MapperScan("com.cf.chat.dao.mapper")

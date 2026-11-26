@@ -1,11 +1,19 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.cf.pay.domain.CfOrder;
 import com.cf.pay.domain.CfPaymentAgency;
 
 import java.io.Serializable;
+import java.util.List;
 
+@TableName("cf_car_park_use_log")
 public class CfCarParkUseLog implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String numberPlate;
@@ -44,30 +52,43 @@ public class CfCarParkUseLog implements Serializable {
 
     private Long createTime;
 
+    @TableField(exist = false)
     private CfCarPark cfCarPark;
 
+    @TableField(exist = false)
     private CfCarParkCheckpoint cfCarParkCheckpointIn;
 
+    @TableField(exist = false)
     private CfCarParkCheckpoint cfCarParkCheckpointOut;
 
+    @TableField(exist = false)
     private CfCarParkDevice cfCarParkDevice;
 
+    @TableField(exist = false)
     private String releaseNotice;
 
     private String inHandleUid;
 
     private String outHandleUid;
 
+    @TableField(exist = false)
     private CfOrder cfOrder;
 
+    @TableField(exist = false)
+    private Object recoveryOrder;
+
+    @TableField(exist = false)
     private CfCarParkCarType cfCarParkCarType;
 
+    @TableField(exist = false)
     private CfCarParkPackage cfCarParkPackage;
 
+    @TableField(exist = false)
     private CfPaymentAgency cfPaymentAgency;
 
     private Byte countFeeStatus;
 
+    @TableField(exist = false)
     private CfCarParkCarLimit cfCarParkCarLimit;
 
     private String remarks;
@@ -86,7 +107,11 @@ public class CfCarParkUseLog implements Serializable {
 
     private String parkingSpaceNumber;
 
+    @TableField(exist = false)
     private Long freeTime;  //临时存储数据用，并非数据库真实存在字段
+
+    @TableField(exist = false)
+    private List<String> recoveryOrderIds;
 
     private static final long serialVersionUID = 1L;
 
@@ -339,6 +364,14 @@ public class CfCarParkUseLog implements Serializable {
         this.cfOrder = cfOrder;
     }
 
+    public Object getRecoveryOrder() {
+        return recoveryOrder;
+    }
+
+    public void setRecoveryOrder(Object recoveryOrder) {
+        this.recoveryOrder = recoveryOrder;
+    }
+
     public CfCarParkCarType getCfCarParkCarType() {
         return cfCarParkCarType;
     }
@@ -449,5 +482,13 @@ public class CfCarParkUseLog implements Serializable {
 
     public void setFreeTime(Long freeTime) {
         this.freeTime = freeTime;
+    }
+
+    public List<String> getRecoveryOrderIds() {
+        return recoveryOrderIds;
+    }
+
+    public void setRecoveryOrderIds(List<String> recoveryOrderIds) {
+        this.recoveryOrderIds = recoveryOrderIds;
     }
 }

@@ -2,12 +2,12 @@ package com.cf.framework.web;
 
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 /**
- * Created by mrt on 2020/5/22.
+ * Created by mrt on 2026/11/23.
  */
 public class BaseController {
     protected HttpServletRequest request;

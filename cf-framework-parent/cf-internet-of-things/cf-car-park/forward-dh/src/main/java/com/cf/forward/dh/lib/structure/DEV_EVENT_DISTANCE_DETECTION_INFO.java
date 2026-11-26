@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @description: (倒地报警事件)对应数据块描述信息
  * @author: 251589
- * @time: 2020/11/25 19:16
+ * @time: 2026/11/23 17:34
  */
 public class DEV_EVENT_DISTANCE_DETECTION_INFO extends NetSDKLib.SdkStructure {
     /**

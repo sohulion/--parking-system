@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkPackage;
-import com.cf.carpark.domain.CfCarParkPackageExample;
 import com.cf.carpark.domain.request.CfCarParkPackageQuery;
 
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.Map;
  *
  * @ClassName CfCarParkPackageService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/23/023 18:58
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkPackageService {
@@ -41,7 +42,7 @@ public interface CfCarParkPackageService {
      */
     CfCarParkPackage handleUidByPhone(CfCarParkPackage cfCarParkPackage);
 
-    CfCarParkPackageExample getExampleByQuery(CfCarParkPackageQuery cfCarParkPackageQuery);
+    QueryWrapper<CfCarParkPackage> getExampleByQuery(CfCarParkPackageQuery cfCarParkPackageQuery);
 
     List<CfCarParkPackage> getListByQuery(CfCarParkPackageQuery cfCarParkPackageQuery);
 

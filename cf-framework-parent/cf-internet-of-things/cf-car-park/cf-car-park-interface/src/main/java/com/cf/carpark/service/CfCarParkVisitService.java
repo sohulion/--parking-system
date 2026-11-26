@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkVisit;
-import com.cf.carpark.domain.CfCarParkVisitExample;
 import com.cf.carpark.domain.request.CfCarParkVisitQuery;
 
 import java.util.List;
@@ -25,7 +26,7 @@ public interface CfCarParkVisitService {
 
     CfCarParkVisit findById(Long id, boolean expectEmpty);
 
-    CfCarParkVisitExample getExampleByQuery(CfCarParkVisitQuery cfCarParkVisitQuery);
+    QueryWrapper<CfCarParkVisit> getExampleByQuery(CfCarParkVisitQuery cfCarParkVisitQuery);
 
     List<CfCarParkVisit> getListByQuery(CfCarParkVisitQuery cfCarParkVisitQuery);
 

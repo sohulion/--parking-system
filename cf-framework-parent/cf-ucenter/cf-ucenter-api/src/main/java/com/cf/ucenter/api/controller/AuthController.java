@@ -43,7 +43,7 @@ import com.cf.ucenter.type.ThirdPartyPlatformType;
 import com.cf.ucenter.wxtools.CheckUtil;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.util.encoders.Base64;
 import org.slf4j.Logger;
@@ -60,9 +60,9 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.Pattern;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.Pattern;
 import java.io.*;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
@@ -77,7 +77,7 @@ import java.util.*;
  *
  * @ClassName AuthSwaggerController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/10/010 23:10
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -97,29 +97,29 @@ public class AuthController implements AuthSwagger {
     @Autowired
     StringRedisTemplate stringRedisTemplate;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private AuthService authService;
 
     private static Logger logger = LoggerFactory.getLogger(Snowflake.class);
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAccountService cfAccountService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponActivityService cfCouponActivityService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserRoleService cfUserRoleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackageService cfCarParkPackageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfThirdPartyLoginService cfThirdPartyLoginService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfThirdPartyPlatformApplicationService cfThirdPartyPlatformApplicationService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAccessTokenManageService cfAccessTokenManageService;
 
     @Override
@@ -472,11 +472,6 @@ public class AuthController implements AuthSwagger {
     public ResponseResult getUserPhonenumberByCodeAndLoginType(String code, String loginType, String encryptedData, String iv, String appid) throws Exception {
         UserBasicInfo userBasicInfo = AuthenticationInterceptor.parseJwt(HttpHearderUtils.getAuthorization(request));
         if(loginType.equals(ThirdPartyPlatformType.WX_MP)){
-            if(StringUtils.isEmpty(appid)){
-                //获取系统默认的appid
-                List<CfWeixinConfig> cfWeixinConfigs = getWeiXinLoginConfigragtion("mp_login");
-                appid = getWeiXinConfigragtionByEnName("mp_appid", cfWeixinConfigs);
-            }
             String accessToken = cfAccessTokenManageService.getWeiXinAccessToken(ThirdPartyPlatformType.WX_MP, appid);
             JSONObject body = new JSONObject();
             body.put("code",code);
@@ -540,7 +535,12 @@ public class AuthController implements AuthSwagger {
                 CfCarParkPackage cfCarParkPackage = new CfCarParkPackage();
                 cfCarParkPackage.setUid(cfUser.getId());
                 cfCarParkPackageService.batchBindUserByPhone(cfUser.getId(), phoneInfonfo.getString("purePhoneNumber"));
-                return new ResponseResult(CommonCode.SUCCESS, cfUser, 1);
+                //制作token
+                userBasicInfo.setId(cfUser.getId());
+                userBasicInfo.setUsername(cfUser.getUserName());
+                userBasicInfo.setAuthorities(new ArrayList<>());
+                AuthToken authToken = authService.createJwtToken(userBasicInfo);
+                return new ResponseResult(CommonCode.SUCCESS, cfUser, authToken, 1);
             }else{
                 return new ResponseResult(CommonCode.FAIL, result, result.getString("errmsg"));
             }
@@ -561,11 +561,12 @@ public class AuthController implements AuthSwagger {
             boolean isDataEncrypted = !content.startsWith("{");
             boolean signCheckPass = false;
 
+            CfThirdPartyPlatformApplication cfThirdPartyPlatformApplication = cfThirdPartyPlatformApplicationService.findByAppId(appid, false);
+
             //2. 验签
             String signContent = content;
-            List<CfWeixinConfig> cfWeixinConfigs = getWeiXinLoginConfigragtion("ali_h5_login");
-            String decryptKey = getWeiXinConfigragtionByEnName("ali_h5_decrypt_key", cfWeixinConfigs);
-            String signVeriKey = getWeiXinConfigragtionByEnName("ali_h5_public_key", cfWeixinConfigs);
+            String decryptKey = cfThirdPartyPlatformApplication.getAesEncryption();
+            String signVeriKey = cfThirdPartyPlatformApplication.getPublicKey();
             ;
             // 如果是加密的报文则需要在密文的前后添加双引号
             if (isDataEncrypted) {
@@ -593,7 +594,72 @@ public class AuthController implements AuthSwagger {
             } else {
                 plainData = content;
             }
-            System.out.println(plainData);
+
+            JSONObject phoneInfonfo = JSONObject.parseObject(plainData);
+
+            //判断该手机号是否已经绑定
+            CfUser oldUser = cfUserService.findByPhone(phoneInfonfo.getString("mobile"));
+            CfUser cfUser = cfUserService.checkUserExistByUid(userBasicInfo.getId(), false);
+            if(oldUser!=null){
+                CfThirdPartyLoginQuery cfThirdPartyLoginQuery = new CfThirdPartyLoginQuery();
+                cfThirdPartyLoginQuery.setUid(oldUser.getId());
+                cfThirdPartyLoginQuery.setAppid(appid);
+                cfThirdPartyLoginQuery.setPlatform(ThirdPartyPlatformType.ALI_MP);
+                List<CfThirdPartyLogin> cfThirdPartyLoginList = cfThirdPartyLoginService.getListByQuery(cfThirdPartyLoginQuery);
+                if(cfThirdPartyLoginList!=null && cfThirdPartyLoginList.size()>0){
+                    //如果原来已经有了微信登录数据，清除原有用户的手机绑定。更新当前用户的手机绑定
+                    CfUser user = new CfUser();
+                    user.setId(oldUser.getId());
+                    user.setPhone("");
+                    cfUserService.updateByPrimaryKeySelective(user);
+
+                    user = new CfUser();
+                    user.setId(userBasicInfo.getId());
+                    user.setPhone(phoneInfonfo.getString("mobile"));
+                    cfUserService.updateByPrimaryKeySelective(user);
+                }else{
+                    cfThirdPartyLoginQuery.setUid(userBasicInfo.getId());
+                    cfThirdPartyLoginQuery.setAppid(appid);
+                    cfThirdPartyLoginQuery.setPlatform(ThirdPartyPlatformType.ALI_MP);
+
+                    CfThirdPartyLogin updateCfThirdPartyLogin = new CfThirdPartyLogin();
+                    updateCfThirdPartyLogin.setUid(oldUser.getId());
+                    cfThirdPartyLoginService.updateByQuery(updateCfThirdPartyLogin, cfThirdPartyLoginQuery);
+                }
+            }else{
+                //更新用户手机号
+                CfUser user = new CfUser();
+                user.setId(userBasicInfo.getId());
+                user.setPhone(phoneInfonfo.getString("mobile"));
+                cfUserService.updateByPrimaryKeySelective(user);
+            }
+
+            cfUser.setPhone(phoneInfonfo.getString("mobile"));
+            cfUser.setPassword(null);
+            //临时使用，后期此处代码删除  判断该手机号是否有商户活动，如果有将对应活动绑定到该用户名下
+            CfCouponActivityQuery cfCouponActivityQuery = new CfCouponActivityQuery();
+            cfCouponActivityQuery.setPhone(phoneInfonfo.getString("mobile"));
+            List<CfCouponActivity> cfCouponActivities = cfCouponActivityService.getListByQuery(cfCouponActivityQuery);
+            if(cfCouponActivities!=null && cfCouponActivities.size()>0 && StringUtils.isEmpty(cfCouponActivities.get(0).getMainBodyId())){
+                cfCouponActivities.get(0).setMainBodyId(cfUser.getId());
+                cfCouponActivityService.update(cfCouponActivities.get(0));
+                //设置该用户为商家
+                cfUserRoleService.addByUidAndRoleKey(userBasicInfo.getId(),"merchant");
+            }
+
+            //临时使用，后期此处代码删除  判断该手机号是否有套餐，如果有将对应套餐绑定到该用户名下
+            CfCarParkPackageQuery cfCarParkPackageQuery = new CfCarParkPackageQuery();
+            cfCarParkPackageQuery.setPhone(phoneInfonfo.getString("mobile"));
+            cfCarParkPackageQuery.setUid("");
+            CfCarParkPackage cfCarParkPackage = new CfCarParkPackage();
+            cfCarParkPackage.setUid(cfUser.getId());
+            cfCarParkPackageService.batchBindUserByPhone(cfUser.getId(), phoneInfonfo.getString("mobile"));
+            //制作token
+            userBasicInfo.setId(cfUser.getId());
+            userBasicInfo.setUsername(cfUser.getUserName());
+            userBasicInfo.setAuthorities(new ArrayList<>());
+            AuthToken authToken = authService.createJwtToken(userBasicInfo);
+            return new ResponseResult(CommonCode.SUCCESS, cfUser, authToken, 1);
         }
         return new ResponseResult(CommonCode.NO_MORE_DATAS, null);
     }

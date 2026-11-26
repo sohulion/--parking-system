@@ -1,7 +1,8 @@
 package com.cf.charging.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.domain.CfChargingStationDeviceLinkUser;
-import com.cf.charging.domain.CfChargingStationDeviceLinkUserExample;
 import com.cf.charging.domain.request.CfChargingStationDeviceLinkUserQuery;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public interface CfChargingStationDeviceLinkUserService {
 
     Integer delete(String id);
 
-    CfChargingStationDeviceLinkUserExample getExampleByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery);
+    QueryWrapper<CfChargingStationDeviceLinkUser> getExampleByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery);
 
     List<CfChargingStationDeviceLinkUser> getListByQuery(CfChargingStationDeviceLinkUserQuery cfChargingStationDeviceLinkUserQuery);
 

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_OUT_ATTACH_TRAFFICLIGHT_INFO
  * description：CLIENT_AttachTrafficLightState 接口出参
  * author：251589
- * createTime：2021/1/19 14:56
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

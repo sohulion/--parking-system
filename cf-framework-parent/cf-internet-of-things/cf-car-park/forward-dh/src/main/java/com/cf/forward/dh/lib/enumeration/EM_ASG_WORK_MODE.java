@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 47081
  * @version 1.0
  * @description 工作模式
- * @date 2021/2/7
+ * @date 2026/11/23 17:34
  */
 public enum EM_ASG_WORK_MODE {
   /** 未知 */

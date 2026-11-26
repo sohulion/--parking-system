@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PREVIEW_CHANNEL_NUM;
  * 获取录播主机逻辑通道号入参，对应接口 {@link NetSDKLib#CLIENT_GetLogicChannel}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 14:57
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_GET_COURSE_LOGIC_CHANNEL extends NetSDKLib.SdkStructure {
     /**

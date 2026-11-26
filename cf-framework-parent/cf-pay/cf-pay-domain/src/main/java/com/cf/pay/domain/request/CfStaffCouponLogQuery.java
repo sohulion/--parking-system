@@ -1,43 +1,43 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfStaffCouponLogQuery implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String couponId;
-    @ApiModelProperty(value = "优惠券活动id", required = false)
+    @Schema(description = "优惠券活动id")
     private String couponActivityId;
-    @ApiModelProperty(value = "员工id", required = false)
+    @Schema(description = "员工id")
     private String staffId;
-    @ApiModelProperty(value = "受赠人id", required = false)
+    @Schema(description = "受赠人id")
     private String toUid;
-    @ApiModelProperty(value = "优惠券面额", required = false)
+    @Schema(description = "优惠券面额")
     private BigDecimal denomination;
-    @ApiModelProperty(value = "创建时间>=(默认值当天凌晨0点)", required = false)
+    @Schema(description = "创建时间>=(默认值当天凌晨0点)")
     private Long minCreateTime;
-    @ApiModelProperty(value = "创建时间<=(默认值当天晚上24点)", required = false)
+    @Schema(description = "创建时间<=(默认值当天晚上24点)")
     private Long maxCreateTime;
-    @ApiModelProperty(value = "页码", required = false)
+    @Schema(description = "页码")
     @Min(message = "页码>=1", value = 1)
     @Max(message = "页码<=1000", value = 1000)
     private Integer page;
-    @ApiModelProperty(value = "每页请求数", required = false)
+    @Schema(description = "每页请求数")
     @Min(message = "每页请求数>=3", value = 3)
     @Max(message = "每页请求数<=30", value = 30)
     private Integer size;
-    @ApiModelProperty(value = "排序", required = false)
+    @Schema(description = "排序")
     private String orderBy;
 
-    @ApiModelProperty(value = "受赠体(商品id/车牌号等)", required = false)
+    @Schema(description = "受赠体(商品id/车牌号等)")
     private String recipientBody;
-    @ApiModelProperty(value = "优惠券类型(1-次数券/2-金额券/3-时长券)", required = false)
+    @Schema(description = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     private Byte couponType;
 
     private static final long serialVersionUID = 1L;

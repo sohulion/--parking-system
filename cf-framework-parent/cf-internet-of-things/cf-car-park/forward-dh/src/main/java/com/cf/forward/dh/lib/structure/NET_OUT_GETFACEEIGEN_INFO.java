@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 251589
  * @version V1.0
  * @Description:
- * @date 2020/12/9 19:43
+ * @date 2026/11/23 17:34
  */
 public class NET_OUT_GETFACEEIGEN_INFO extends NetSDKLib.SdkStructure {
 

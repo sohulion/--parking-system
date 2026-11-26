@@ -1,13 +1,11 @@
 package com.cf.pay.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.alipay.api.AlipayApiException;
-import com.alipay.api.AlipayClient;
-import com.alipay.api.CertAlipayRequest;
-import com.alipay.api.DefaultAlipayClient;
+import com.alipay.api.*;
 import com.alipay.api.domain.AlipayTradeAppPayModel;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.internal.util.StringUtils;
+import com.alipay.api.request.AlipayTradeAppPayRequest;
 import com.alipay.api.request.AlipayTradeCreateRequest;
 import com.alipay.api.response.AlipayTradeCreateResponse;
 import com.cf.framework.domain.pay.PayCode;
@@ -23,12 +21,13 @@ import com.cf.pay.service.CfUserPaymentAgencyService;
 import com.cf.pay.service.config.AlipayConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -36,10 +35,10 @@ import java.util.Map;
  *
  * @ClassName AlipayServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/2/002 6:04
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class AlipayServiceImpl implements AlipayService {
 
@@ -66,11 +65,79 @@ public class AlipayServiceImpl implements AlipayService {
     }
 
     @Override
-    public ResultMap doPay(CfOrder cfOrder, String buyerId, Object _alipayConfig) throws Exception{
+    public ResultMap doPay(CfOrder cfOrder, String buyerId, CfUserPaymentAgency cfUserPaymentAgency) throws Exception{
 
-        AlipayConfig alipayConfig = (AlipayConfig)_alipayConfig;
+        com.alipay.api.AlipayConfig alipayConfig = new com.alipay.api.AlipayConfig();
+        if(org.apache.commons.lang3.StringUtils.isNotEmpty(cfUserPaymentAgency.getSubAppid())){
+            alipayConfig.setAppId(cfUserPaymentAgency.getSubAppid());
+        }else{
+            alipayConfig.setAppId(cfUserPaymentAgency.getAppid());
+        }
 
-        //处理支付宝预支付数据
+        alipayConfig.setPrivateKey(cfUserPaymentAgency.getPayKey());
+        alipayConfig.setFormat("json");
+        alipayConfig.setCharset("UTF-8");
+        alipayConfig.setAlipayPublicKey(cfUserPaymentAgency.getSecret());
+        alipayConfig.setSignType("RSA2");
+        AlipayClient alipayClient = new DefaultAlipayClient(alipayConfig);
+
+        JSONObject json = new JSONObject();
+        //订单号
+        json.put("out_trade_no",cfOrder.getId());
+        //金额 这里的金额是以元为单位的可以不转换但必须是字符串
+        json.put("total_amount",cfOrder.getAmountsPayable().setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue()+"");
+        //描述
+        json.put("subject",cfOrder.getGoodsName());
+        switch (cfUserPaymentAgency.getUseScenes()){
+            case "ali_app":    //支付宝APP
+                AlipayTradeAppPayRequest request = new AlipayTradeAppPayRequest();
+                //对象转化为json字符串
+                String jsonStr=json.toString();
+                //商户通过该接口进行交易的创建下单
+                request.setBizContent(jsonStr);
+                //回调地址 是能够访问到的域名加上方法名
+                request.setNotifyUrl(cfUserPaymentAgency.getPayNotifyUrl());
+                try {
+                    //使用的是execute
+                    AlipayResponse response = alipayClient.sdkExecute(request);
+                    return ResultMap.ok().put("data", JSONObject.parse(response.getBody()));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    throw e;
+                }
+            case "ali_mp":    //支付宝小程序
+                //用户唯一标识id 这里必须使用buyer_id 参考文档  APP支付时不需要
+                json.put("buyer_id",buyerId);
+                if(org.apache.commons.lang3.StringUtils.isNotEmpty(cfUserPaymentAgency.getAuthToken())){
+                    json.put("app_auth_token",cfUserPaymentAgency.getAuthToken());
+                }
+                try {
+                    AlipayTradeCreateRequest mpRequest = new AlipayTradeCreateRequest();
+                    //回调地址 是能够访问到的域名加上方法名
+                    mpRequest.setNotifyUrl(cfUserPaymentAgency.getPayNotifyUrl());
+                    //对象转化为json字符串
+                    jsonStr=json.toString();
+                    //使用的是execute
+                    mpRequest.setBizContent(jsonStr);
+                    AlipayTradeCreateResponse response = null;
+                    if(StringUtils.isEmpty(cfUserPaymentAgency.getAuthToken())){
+                        response = alipayClient.execute(mpRequest);
+                    }else{
+                        response = alipayClient.execute(mpRequest,null,cfUserPaymentAgency.getAuthToken());
+                    }
+
+                    if(response.getCode().equals("10000")){
+                        return ResultMap.ok().put("data", JSONObject.parse(response.getBody()));
+                    }else{
+                        throw new Exception(response.getSubMsg());
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    throw e;
+                }
+            default:
+                ExceptionCast.cast(PayCode.PAYMENT_INSTITUTION_DOES_NOT_EXIST);
+        }
         return null;
     }
 

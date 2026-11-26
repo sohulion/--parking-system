@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.enumeration.NET_RADIOMETRY_RESULT;
  * 热成像测温点温度异常报警事件(对应结构体 {@link NetSDKLib#NET_ALARM_HEATIMG_TEMPER})
  *
  * @author ： 47040
- * @since ： Created in 2020/9/12 16:46
+ * @since ： Created in 2026/11/23 17:35
  */
 public class ALARM_HEATIMG_TEMPER_INFO extends NetSDKLib.SdkStructure {
 

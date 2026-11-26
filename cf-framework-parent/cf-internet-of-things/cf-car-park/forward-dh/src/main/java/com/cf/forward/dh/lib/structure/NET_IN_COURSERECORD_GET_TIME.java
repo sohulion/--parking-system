@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 获取当前课程已录制时间入参 {@link NetSDKLib#CLIENT_OperateCourseRecordManager}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 19:42
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_COURSERECORD_GET_TIME extends NetSDKLib.SdkStructure {
     /**

@@ -7,7 +7,7 @@ import com.cf.framework.domain.response.ResultCode;
  *
  * @ClassName MessageCode
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/15/015 21:45
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public enum CarParkCode implements ResultCode {

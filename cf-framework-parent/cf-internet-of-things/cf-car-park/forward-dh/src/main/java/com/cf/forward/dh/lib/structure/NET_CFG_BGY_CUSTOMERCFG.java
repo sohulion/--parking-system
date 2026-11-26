@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.enumeration.NET_EM_CFG_OPERATE_TYPE;
  * @author 47081
  * @version 1.0
  * @description 门禁设备当前模式配置 对应枚举值{@link NET_EM_CFG_OPERATE_TYPE#NET_EM_CFG_BGY_CUSTOMERCFG}
- * @date 2020/9/10
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_BGY_CUSTOMERCFG extends NetSDKLib.SdkStructure {
     /**

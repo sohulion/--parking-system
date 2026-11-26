@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @description 立体视觉区域内人数统计报警
  * @author 119178
- * @date 2021/3/18
+ * @date 2026/11/23 17:34
  */
 public class ALARM_MAN_NUM_INFO extends SdkStructure{
 	/**

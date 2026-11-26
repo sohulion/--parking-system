@@ -1,18 +1,21 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfScoreTypeMapper;
 import com.cf.pay.domain.CfScoreType;
-import com.cf.pay.domain.CfScoreTypeExample;
 import com.cf.pay.domain.request.CfScoreTypeQuery;
 import com.cf.pay.service.CfScoreTypeService;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfScoreTypeServiceImpl implements CfScoreTypeService {
 
@@ -30,30 +33,30 @@ public class CfScoreTypeServiceImpl implements CfScoreTypeService {
 
     @Override
     public CfScoreType update(CfScoreType scoreType) {
-        cfScoreTypeMapper.updateByPrimaryKey(scoreType);
+        cfScoreTypeMapper.updateById(scoreType);
         return scoreType;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfScoreTypeMapper.deleteByPrimaryKey(id);
+        return cfScoreTypeMapper.deleteById(id);
     }
 
     @Override
-    public CfScoreTypeExample getExampleByQuery(CfScoreTypeQuery cfScoreTypeQuery) {
-        CfScoreTypeExample cfScoreTypeExample = new CfScoreTypeExample();
-        CfScoreTypeExample.Criteria criteria = cfScoreTypeExample.createCriteria();
+    public QueryWrapper<CfScoreType> getExampleByQuery(CfScoreTypeQuery cfScoreTypeQuery) {
+        QueryWrapper<CfScoreType> cfScoreTypeExample = Wrappers.query();
+        QueryWrapper<CfScoreType> criteria = cfScoreTypeExample;
         if(cfScoreTypeQuery.getId()!=null){
-            criteria.andIdEqualTo(cfScoreTypeQuery.getId());
+            criteria.eq("id", cfScoreTypeQuery.getId());
         }
         if(cfScoreTypeQuery.getKeyFlag()!=null){
-            criteria.andKeyFlagEqualTo(cfScoreTypeQuery.getKeyFlag());
+            criteria.eq("key_flag", cfScoreTypeQuery.getKeyFlag());
         }
         return cfScoreTypeExample;
     }
 
     @Override
     public List<CfScoreType> getListByQuery(CfScoreTypeQuery cfScoreTypeQuery) {
-        return cfScoreTypeMapper.selectByExample(getExampleByQuery(cfScoreTypeQuery));
+        return cfScoreTypeMapper.selectList(getExampleByQuery(cfScoreTypeQuery));
     }
 }

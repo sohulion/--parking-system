@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 开始查询课程 出参 {@link NetSDKLib#CLIENT_QueryCourseOpen}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 20:47
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_QUERY_COURSE_OPEN extends NetSDKLib.SdkStructure {
     /**

@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PREVIEW_CHANNEL_NUM;
  * 设置逻辑通道号和真实通道号的绑定关系入参 ，对应接口 {@link NetSDKLib#CLIENT_SetBlindRealChannel}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 15:08
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_SET_BLIND_REAL_CHANNEL extends NetSDKLib.SdkStructure {
     /**

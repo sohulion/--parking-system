@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.NET_EM_LOGIC_CHANNEL;
  * 通道信息
  *
  * @author ： 47040
- * @since ： Created in 2020/9/18 9:42
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_LOGIC_CHANNEL_INFO extends NetSDKLib.SdkStructure {
     /**

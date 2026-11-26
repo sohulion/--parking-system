@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @description 速度限制
  * @author 119178
- * @date 2021/3/11
+ * @date 2026/11/23 17:34
  */
 public class NET_SPEED_LIMIT extends SdkStructure{
 	/**

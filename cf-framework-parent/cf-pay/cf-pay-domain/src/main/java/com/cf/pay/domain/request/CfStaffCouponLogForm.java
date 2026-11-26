@@ -1,28 +1,28 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfStaffCouponLogForm implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String couponId;
-    @ApiModelProperty(value = "优惠券活动id", required = false)
+    @Schema(description = "优惠券活动id")
     private String couponActivityId;
-    @ApiModelProperty(value = "员工id", required = false)
+    @Schema(description = "员工id")
     private String staffId;
-    @ApiModelProperty(value = "受赠人id", required = false)
+    @Schema(description = "受赠人id")
     private String toUid;
-    @ApiModelProperty(value = "优惠券面额", required = false)
+    @Schema(description = "优惠券面额")
     private BigDecimal denomination;
-    @ApiModelProperty(value = "创建时间", required = false)
+    @Schema(description = "创建时间")
     private Long createTime;
-    @ApiModelProperty(value = "受赠体(商品id/车牌号等)", required = false)
+    @Schema(description = "受赠体(商品id/车牌号等)")
     private String recipientBody;
-    @ApiModelProperty(value = "优惠券类型(1-次数券/2-金额券/3-时长券)", required = false)
+    @Schema(description = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     private Byte couponType;
 
     private static final long serialVersionUID = 1L;

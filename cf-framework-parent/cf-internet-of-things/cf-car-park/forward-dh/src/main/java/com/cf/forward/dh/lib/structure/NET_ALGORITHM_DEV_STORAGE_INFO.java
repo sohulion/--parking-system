@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_STORAGE_PACKET_TYPE;
 /**
  * @author 47081
  * @description 设备分区信息
- * @date 2021/2/20
+ * @date 2026/11/23 17:34
  * @version 1.0
  */
 public class NET_ALGORITHM_DEV_STORAGE_INFO extends NetSDKLib.SdkStructure {

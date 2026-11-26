@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 门禁的AB互锁功能, 多个门通道，只有其他B通道都关闭，唯一的A通道才打开
- * @date 2021/2/7
+ * @date 2026/11/23 17:34
  */
 public class CFG_ABLOCK_INFO extends NetSDKLib.SdkStructure {
   /** 最大的互锁组数 */

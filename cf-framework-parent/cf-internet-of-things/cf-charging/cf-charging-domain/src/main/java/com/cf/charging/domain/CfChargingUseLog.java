@@ -1,12 +1,19 @@
 package com.cf.charging.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.cf.charging.domain.customize.CfChargingState;
 import com.cf.pay.domain.CfOrder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_charging_use_log")
 public class CfChargingUseLog implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String chargingStationId;
@@ -45,12 +52,16 @@ public class CfChargingUseLog implements Serializable {
 
     private Byte chargingType;
 
+    @TableField(exist = false)
     private CfChargingStation cfChargingStation;
 
+    @TableField(exist = false)
     private CfChargingStationDevice cfChargingStationDevice;
 
+    @TableField(exist = false)
     private CfChargingPort cfChargingPort;
 
+    @TableField(exist = false)
     private CfOrder cfOrder;
 
     private static final long serialVersionUID = 1L;

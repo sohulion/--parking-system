@@ -10,7 +10,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.HDBJ_MAX_OBJ
  * @version 1.0
  * @description 事件类型
  * {@link com.cf.forward.dh.lib.enumeration.EM_EVENT_IVS_TYPE#EVENT_IVS_SHOP_SIGN_ABNORMAL}(店招异常事件)对应的数据块描述信息
- * @date 2020/11/17
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_SHOP_SIGN_ABNORMAL_INFO extends NetSDKLib.SdkStructure {
     /**

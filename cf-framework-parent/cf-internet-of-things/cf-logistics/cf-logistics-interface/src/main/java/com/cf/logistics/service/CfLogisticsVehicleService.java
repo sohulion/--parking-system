@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsVehicle;
-import com.cf.logistics.domain.CfLogisticsVehicleExample;
 import com.cf.logistics.domain.request.CfLogisticsVehicleQuery;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface CfLogisticsVehicleService {
 
     CfLogisticsVehicle findById(Long id, boolean expect);
 
-    CfLogisticsVehicleExample getExampleByQuer(CfLogisticsVehicleQuery cfLogisticsVehicleQuery);
+    QueryWrapper<CfLogisticsVehicle> getExampleByQuer(CfLogisticsVehicleQuery cfLogisticsVehicleQuery);
 
     List<CfLogisticsVehicle> getListByQuery(CfLogisticsVehicleQuery cfLogisticsVehicleQuery);
 

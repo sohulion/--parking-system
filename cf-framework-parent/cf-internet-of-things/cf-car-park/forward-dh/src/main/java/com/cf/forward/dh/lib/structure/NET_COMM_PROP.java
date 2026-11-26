@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_COMM_PROP
  * description： 串口基本属性
  * author：251589
- * createTime：2020/12/29 10:58
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

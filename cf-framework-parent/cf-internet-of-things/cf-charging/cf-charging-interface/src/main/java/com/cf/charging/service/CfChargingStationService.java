@@ -1,7 +1,8 @@
 package com.cf.charging.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.domain.CfChargingStation;
-import com.cf.charging.domain.CfChargingStationExample;
 import com.cf.charging.domain.request.CfChargingStationQuery;
 
 import java.util.List;
@@ -24,7 +25,7 @@ public interface CfChargingStationService {
 
     CfChargingStation findById(String id, boolean expectEmty);
 
-    CfChargingStationExample getExampleByQuery(CfChargingStationQuery cfChargingStationQuery);
+    QueryWrapper<CfChargingStation> getExampleByQuery(CfChargingStationQuery cfChargingStationQuery);
 
     List<CfChargingStation> getListByQuery(CfChargingStationQuery cfChargingStationQuery);
 

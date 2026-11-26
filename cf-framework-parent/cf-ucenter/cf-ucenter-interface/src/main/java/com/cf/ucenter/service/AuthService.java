@@ -1,5 +1,7 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.ucenter.ext.AuthToken;
 import com.cf.framework.domain.ucenter.ext.UserBasicInfo;
 import com.cf.ucenter.domain.*;
@@ -12,7 +14,7 @@ import java.util.List;
  *
  * @ClassName AuthService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/11/011 23:06
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface AuthService {
@@ -139,7 +141,7 @@ public interface AuthService {
      */
     String[] getAuthPathByRoleId(String roleId);
 
-    CfAuthExample getExampleByQuery(CfAuthQuery cfAuthQuery);
+    QueryWrapper<CfAuth> getExampleByQuery(CfAuthQuery cfAuthQuery);
 
     List<CfAuth> getListByQuery(CfAuthQuery cfAuthQuery);
 

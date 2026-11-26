@@ -1,4 +1,8 @@
 package com.cf.pay.service.impl;
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarPark;
 import com.cf.carpark.domain.request.CfCarParkQuery;
 import com.cf.carpark.service.CfCarParkService;
@@ -8,7 +12,6 @@ import com.cf.charging.service.CfChargingStationService;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfDailyIncomeStatisticsMapper;
 import com.cf.pay.domain.CfDailyIncomeStatistics;
-import com.cf.pay.domain.CfDailyIncomeStatisticsExample;
 import com.cf.pay.domain.CfPaymentAgency;
 import com.cf.pay.domain.request.CfDailyIncomeStatisticsQuery;
 import com.cf.pay.domain.request.CfOrderQuery;
@@ -20,13 +23,13 @@ import com.cf.pay.service.CfPaymentAgencyService;
 import com.github.pagehelper.PageHelper;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 //@Transactional
 public class CfDailyIncomeStatisticsServiceImpl implements CfDailyIncomeStatisticsService {
 
@@ -41,97 +44,97 @@ public class CfDailyIncomeStatisticsServiceImpl implements CfDailyIncomeStatisti
     @Autowired
     private CfPaymentAgencyService cfPaymentAgencyService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkService cfCarParkService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfChargingStationService cfChargingStationService;
 
     @Override
     public CfDailyIncomeStatistics add(CfDailyIncomeStatistics cfDailyIncomeStatistics) {
         cfDailyIncomeStatistics.setId(idWorker.nextId());
         cfDailyIncomeStatistics.setCountsTime(System.currentTimeMillis());
-        cfDailyIncomeStatisticsMapper.insertSelective(cfDailyIncomeStatistics);
+        cfDailyIncomeStatisticsMapper.insert(cfDailyIncomeStatistics);
         return cfDailyIncomeStatistics;
     }
 
     @Override
     public CfDailyIncomeStatistics update(CfDailyIncomeStatistics cfDailyIncomeStatistics) {
         cfDailyIncomeStatistics.setCountsTime(System.currentTimeMillis());
-        cfDailyIncomeStatisticsMapper.updateByPrimaryKeySelective(cfDailyIncomeStatistics);
+        cfDailyIncomeStatisticsMapper.updateById(cfDailyIncomeStatistics);
         return cfDailyIncomeStatistics;
     }
 
     @Override
     public Integer updateByQuery(CfDailyIncomeStatistics cfDailyIncomeStatistics, CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery) {
         cfDailyIncomeStatistics.setCountsTime(System.currentTimeMillis());
-        return cfDailyIncomeStatisticsMapper.updateByExampleSelective(cfDailyIncomeStatistics, getExampleByQuery(cfDailyIncomeStatisticsQuery));
+        return cfDailyIncomeStatisticsMapper.update(cfDailyIncomeStatistics, getExampleByQuery(cfDailyIncomeStatisticsQuery));
     }
 
     @Override
     public Integer delete(String id) {
-        return cfDailyIncomeStatisticsMapper.deleteByPrimaryKey(id);
+        return cfDailyIncomeStatisticsMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery) {
-        return cfDailyIncomeStatisticsMapper.deleteByExample(getExampleByQuery(cfDailyIncomeStatisticsQuery));
+        return cfDailyIncomeStatisticsMapper.delete(getExampleByQuery(cfDailyIncomeStatisticsQuery));
     }
 
     @Override
-    public CfDailyIncomeStatisticsExample getExampleByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery) {
-        CfDailyIncomeStatisticsExample cfDailyIncomeStatisticsExample = new CfDailyIncomeStatisticsExample();
-        CfDailyIncomeStatisticsExample.Criteria criteria = cfDailyIncomeStatisticsExample.createCriteria();
+    public QueryWrapper<CfDailyIncomeStatistics> getExampleByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery) {
+        QueryWrapper<CfDailyIncomeStatistics> cfDailyIncomeStatisticsExample = Wrappers.query();
+        QueryWrapper<CfDailyIncomeStatistics> criteria = cfDailyIncomeStatisticsExample;
         if(cfDailyIncomeStatisticsQuery.getShopId()!=null){
-            criteria.andShopIdEqualTo(cfDailyIncomeStatisticsQuery.getShopId());
+            criteria.eq("shop_id", cfDailyIncomeStatisticsQuery.getShopId());
         }
         if(cfDailyIncomeStatisticsQuery.getPaymentAgencyShortName()!=null){
-            criteria.andPaymentAgencyShortNameEqualTo(cfDailyIncomeStatisticsQuery.getPaymentAgencyShortName());
+            criteria.eq("payment_agency_short_name", cfDailyIncomeStatisticsQuery.getPaymentAgencyShortName());
         }
         if(cfDailyIncomeStatisticsQuery.getGoodsType()!=null){
-            criteria.andGoodsTypeEqualTo(cfDailyIncomeStatisticsQuery.getGoodsType());
+            criteria.eq("goods_type", cfDailyIncomeStatisticsQuery.getGoodsType());
         }
         if(cfDailyIncomeStatisticsQuery.getMinStartTime()!=null){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMinStartTime());
+            criteria.ge("start_time", cfDailyIncomeStatisticsQuery.getMinStartTime());
         }
         if(cfDailyIncomeStatisticsQuery.getMaxStartTime()!=null){
-            criteria.andStartTimeLessThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMaxStartTime());
+            criteria.le("start_time", cfDailyIncomeStatisticsQuery.getMaxStartTime());
         }
         if(cfDailyIncomeStatisticsQuery.getMinEndTime()!=null){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMinEndTime());
+            criteria.ge("end_time", cfDailyIncomeStatisticsQuery.getMinEndTime());
         }
         if(cfDailyIncomeStatisticsQuery.getMaxEndTime()!=null){
-            criteria.andEndTimeLessThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMaxEndTime());
+            criteria.le("end_time", cfDailyIncomeStatisticsQuery.getMaxEndTime());
         }
         if(cfDailyIncomeStatisticsQuery.getYear()!=null){
-            criteria.andYearEqualTo(cfDailyIncomeStatisticsQuery.getYear());
+            criteria.eq("year", cfDailyIncomeStatisticsQuery.getYear());
         }
         if(cfDailyIncomeStatisticsQuery.getMinYear()!=null){
-            criteria.andYearGreaterThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMinYear());
+            criteria.ge("year", cfDailyIncomeStatisticsQuery.getMinYear());
         }
         if(cfDailyIncomeStatisticsQuery.getMaxYear()!=null){
-            criteria.andYearLessThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMaxYear());
+            criteria.le("year", cfDailyIncomeStatisticsQuery.getMaxYear());
         }
         if(cfDailyIncomeStatisticsQuery.getMonth()!=null){
-            criteria.andMonthEqualTo(cfDailyIncomeStatisticsQuery.getMonth());
+            criteria.eq("month", cfDailyIncomeStatisticsQuery.getMonth());
         }
         if(cfDailyIncomeStatisticsQuery.getMinMonth()!=null){
-            criteria.andMonthGreaterThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMinMonth());
+            criteria.ge("month", cfDailyIncomeStatisticsQuery.getMinMonth());
         }
         if(cfDailyIncomeStatisticsQuery.getMaxMonth()!=null){
-            criteria.andMonthLessThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMaxMonth());
+            criteria.le("month", cfDailyIncomeStatisticsQuery.getMaxMonth());
         }
         if(cfDailyIncomeStatisticsQuery.getDate()!=null){
-            criteria.andDateEqualTo(cfDailyIncomeStatisticsQuery.getDate());
+            criteria.eq("date", cfDailyIncomeStatisticsQuery.getDate());
         }
         if(cfDailyIncomeStatisticsQuery.getMinDate()!=null){
-            criteria.andDateGreaterThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMinDate());
+            criteria.ge("date", cfDailyIncomeStatisticsQuery.getMinDate());
         }
         if(cfDailyIncomeStatisticsQuery.getMaxDate()!=null){
-            criteria.andDateLessThanOrEqualTo(cfDailyIncomeStatisticsQuery.getMaxDate());
+            criteria.le("date", cfDailyIncomeStatisticsQuery.getMaxDate());
         }
         if(StringUtils.isNotEmpty(cfDailyIncomeStatisticsQuery.getOrderBy())){
-            cfDailyIncomeStatisticsExample.setOrderByClause(cfDailyIncomeStatisticsQuery.getOrderBy());
+            cfDailyIncomeStatisticsExample.last("order by " + cfDailyIncomeStatisticsQuery.getOrderBy());
         }
         if(cfDailyIncomeStatisticsQuery.getPage()!=null && cfDailyIncomeStatisticsQuery.getSize()!=null){
             PageHelper.startPage(cfDailyIncomeStatisticsQuery.getPage(), cfDailyIncomeStatisticsQuery.getSize());
@@ -141,13 +144,13 @@ public class CfDailyIncomeStatisticsServiceImpl implements CfDailyIncomeStatisti
 
     @Override
     public List<CfDailyIncomeStatistics> getListByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery) {
-        return cfDailyIncomeStatisticsMapper.selectByExample(getExampleByQuery(cfDailyIncomeStatisticsQuery));
+        return cfDailyIncomeStatisticsMapper.selectList(getExampleByQuery(cfDailyIncomeStatisticsQuery));
     }
 
     @Override
     public Integer countByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery) {
         cfDailyIncomeStatisticsQuery.setPage(null);
-        return cfDailyIncomeStatisticsMapper.countByExample(getExampleByQuery(cfDailyIncomeStatisticsQuery));
+        return cfDailyIncomeStatisticsMapper.selectCount(getExampleByQuery(cfDailyIncomeStatisticsQuery)).intValue();
     }
 
     @Override

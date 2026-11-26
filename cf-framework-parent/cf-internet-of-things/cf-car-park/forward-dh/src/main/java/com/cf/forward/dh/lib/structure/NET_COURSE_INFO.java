@@ -9,7 +9,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_COMMON_STRING_64;
  * 课程信息
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 18:39
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_COURSE_INFO extends NetSDKLib.SdkStructure {
     /**

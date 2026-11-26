@@ -1,35 +1,46 @@
 package com.cf.ucenter.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Select;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.ucenter.domain.CfRole;
-import com.cf.ucenter.domain.CfRoleExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfRoleMapper {
-    int countByExample(CfRoleExample example);
+public interface CfRoleMapper extends BaseMapper<CfRole> {
 
-    int deleteByExample(CfRoleExample example);
+    @Select(value = """
+    select
+     r.*,dp.name department_name,dp.icon department_icon,dp.sort_index department_sort_index
+    from
+     cf_role r
+    left join
+     cf_department dp on(r.department_id=dp.id)
+    where
+     r.id in(select role_id from cf_user_role where uid = #{uid,jdbcType=VARCHAR})
+  
 
-    int deleteByPrimaryKey(String id);
+    """)
 
-    int insert(CfRole record);
-
-    int insertSelective(CfRole record);
-
-    List<CfRole> selectByExample(CfRoleExample example);
-
-    CfRole selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfRole record, @Param("example") CfRoleExample example);
-
-    int updateByExample(@Param("record") CfRole record, @Param("example") CfRoleExample example);
-
-    int updateByPrimaryKeySelective(CfRole record);
-
-    int updateByPrimaryKey(CfRole record);
+    @ResultMap("com.cf.ucenter.dao.mapper.CfRoleMapper.ContainDepartmentResultMap")
 
     List<CfRole> selectContainDepartmentByUid(String uid);
+
+    @Select(value = """
+    select
+     r.*,dp.name department_name,dp.icon department_icon,dp.sort_index department_sort_index
+    from
+     cf_role r
+    left join
+     cf_department dp on(r.department_id=dp.id)
+  
+
+    """)
+
+    @ResultMap("com.cf.ucenter.dao.mapper.CfRoleMapper.ContainDepartmentResultMap")
 
     List<CfRole> selectContainDepartment();
 }

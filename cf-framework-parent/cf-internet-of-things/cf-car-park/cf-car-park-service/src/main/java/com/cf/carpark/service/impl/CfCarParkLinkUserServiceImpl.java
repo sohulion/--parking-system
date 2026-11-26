@@ -1,5 +1,9 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkLinkUserMapper;
 import com.cf.carpark.domain.*;
 import com.cf.carpark.domain.request.CfCarParkDeviceLinkUserQuery;
@@ -15,14 +19,14 @@ import com.cf.framework.domain.ucenter.ext.UserBasicInfo;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkLinkUserServiceImpl implements CfCarParkLinkUserService {
 
@@ -52,12 +56,12 @@ public class CfCarParkLinkUserServiceImpl implements CfCarParkLinkUserService {
         CfCarParkLinkUser cfCarParkLinkUser = findById(id, false);
         cfCarParkLinkUser.setId(null);
         updateDeviceLinkers(cfCarParkLinkUser);
-        return cfCarParkLinkUserMapper.deleteByPrimaryKey(id);
+        return cfCarParkLinkUserMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery) {
-        return cfCarParkLinkUserMapper.deleteByExample(getExampleByQuery(cfCarParkLinkUserQuery));
+        return cfCarParkLinkUserMapper.delete(getExampleByQuery(cfCarParkLinkUserQuery));
     }
 
     @Override
@@ -67,23 +71,23 @@ public class CfCarParkLinkUserServiceImpl implements CfCarParkLinkUserService {
             cfCarParkLinkUser.setCheckPointIds("");
         }
         updateDeviceLinkers(cfCarParkLinkUser);
-        cfCarParkLinkUserMapper.updateByPrimaryKey(cfCarParkLinkUser);
+        cfCarParkLinkUserMapper.updateById(cfCarParkLinkUser);
         return cfCarParkLinkUser;
     }
 
     @Override
     public Integer updateByQuery(CfCarParkLinkUser cfCarParkLinkUser, CfCarParkLinkUserQuery cfCarParkLinkUserQuery) {
-        return cfCarParkLinkUserMapper.updateByExampleSelective(cfCarParkLinkUser, getExampleByQuery(cfCarParkLinkUserQuery));
+        return cfCarParkLinkUserMapper.update(cfCarParkLinkUser, getExampleByQuery(cfCarParkLinkUserQuery));
     }
 
     @Override
     public CfCarParkLinkUser findById(String id) {
-        return cfCarParkLinkUserMapper.selectByPrimaryKey(id);
+        return cfCarParkLinkUserMapper.selectById(id);
     }
 
     @Override
     public CfCarParkLinkUser findById(String id, boolean expectEmpty) {
-        CfCarParkLinkUser cfCarParkLinkUser = cfCarParkLinkUserMapper.selectByPrimaryKey(id);
+        CfCarParkLinkUser cfCarParkLinkUser = cfCarParkLinkUserMapper.selectById(id);
         if(expectEmpty && cfCarParkLinkUser!=null){
             ExceptionCast.cast(CommonCode.DUPLICATE_DATA);
         }
@@ -94,27 +98,27 @@ public class CfCarParkLinkUserServiceImpl implements CfCarParkLinkUserService {
     }
 
     @Override
-    public CfCarParkLinkUserExample getExampleByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery) {
-        CfCarParkLinkUserExample cfCarParkLinkUserExample = new CfCarParkLinkUserExample();
-        CfCarParkLinkUserExample.Criteria criteria = cfCarParkLinkUserExample.createCriteria();
+    public QueryWrapper<CfCarParkLinkUser> getExampleByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery) {
+        QueryWrapper<CfCarParkLinkUser> cfCarParkLinkUserExample = Wrappers.query();
+        QueryWrapper<CfCarParkLinkUser> criteria = cfCarParkLinkUserExample;
         if(StringUtils.isNotEmpty(cfCarParkLinkUserQuery.getCarParkId())){
-            criteria.andCarParkIdEqualTo(cfCarParkLinkUserQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkLinkUserQuery.getCarParkId());
         }
         if(StringUtils.isNotEmpty(cfCarParkLinkUserQuery.getUid())){
-            criteria.andUidEqualTo(cfCarParkLinkUserQuery.getUid());
+            criteria.eq("uid", cfCarParkLinkUserQuery.getUid());
         }
         if(cfCarParkLinkUserQuery.getAllowDelete()!=null){
-            criteria.andAllowDeleteEqualTo(cfCarParkLinkUserQuery.getAllowDelete());
+            criteria.eq("allow_delete", cfCarParkLinkUserQuery.getAllowDelete());
         }
         if(cfCarParkLinkUserQuery.getAllowEdit()!=null){
-            criteria.andAllowEditEqualTo(cfCarParkLinkUserQuery.getAllowEdit());
+            criteria.eq("allow_edit", cfCarParkLinkUserQuery.getAllowEdit());
         }
         return cfCarParkLinkUserExample;
     }
 
     @Override
     public List<CfCarParkLinkUser> getListByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery) {
-        return cfCarParkLinkUserMapper.selectByExample(getExampleByQuery(cfCarParkLinkUserQuery));
+        return cfCarParkLinkUserMapper.selectList(getExampleByQuery(cfCarParkLinkUserQuery));
     }
 
     @Override
@@ -125,7 +129,7 @@ public class CfCarParkLinkUserServiceImpl implements CfCarParkLinkUserService {
     @Override
     public Integer countByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery) {
         cfCarParkLinkUserQuery.setPage(null);
-        return cfCarParkLinkUserMapper.countByExample(getExampleByQuery(cfCarParkLinkUserQuery));
+        return cfCarParkLinkUserMapper.selectCount(getExampleByQuery(cfCarParkLinkUserQuery)).intValue();
     }
 
     @Override

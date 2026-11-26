@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PATH;
  * @author 47081
  * @version 1.0
  * @description 通用信息
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_MEDIAFILE_GENERAL_INFO extends NetSDKLib.SdkStructure {
   /** 图片文件路径 */

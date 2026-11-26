@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 广告禁用时段配置信息
- * @date 2020/9/10
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_FORBIDDEN_ADVERT_PLAY_INFO extends NetSDKLib.SdkStructure {
     /**

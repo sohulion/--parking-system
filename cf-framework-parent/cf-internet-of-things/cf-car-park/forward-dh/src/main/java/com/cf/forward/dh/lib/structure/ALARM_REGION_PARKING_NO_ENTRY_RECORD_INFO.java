@@ -10,7 +10,7 @@ import com.sun.jna.Pointer;
  * 使用的回调{@link NetSDKLib.fAnalyzerDataCallBack}
  *
  * @author ： 47040
- * @since ： Created in 2020/8/19 15:00
+ * @since ： Created in 2026/11/23 17:35
  */
 public class ALARM_REGION_PARKING_NO_ENTRY_RECORD_INFO extends NetSDKLib.SdkStructure {
 

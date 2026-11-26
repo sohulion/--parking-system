@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_STJ77D5_RADAR_CONFIG
  * description： 森思泰克77Ghz网络雷达配置
  * author：251589
- * createTime：2020/12/29 11:13
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

@@ -14,8 +14,8 @@ import com.cf.ucenter.domain.CfUserGroupMember;
 import com.cf.ucenter.service.CfUserGroupService;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,14 +29,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserGroupMessageServiceImpl implements CfUserGroupMessageService {
     @Autowired
     private CfUserGroupMessageRepository cfUserGroupMessageRepository;
     @Autowired
     private CfUserMessageService cfUserMessageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserGroupService cfUserGroupService;
     @Autowired
     private IdWorker idWorker;
@@ -45,7 +45,7 @@ public class CfUserGroupMessageServiceImpl implements CfUserGroupMessageService 
 
     @Override
     public List<CfUserGroupMessage> selectNotReadGroupMessageListByToUid(String uid, Integer page, Integer limit) {
-        Sort sort = new Sort(Sort.Direction.ASC, "create_time");
+        Sort sort = Sort.by(Sort.Direction.ASC, "create_time");
         Pageable pageable = PageRequest.of(page - 1, limit, sort);
         return cfUserGroupMessageRepository.queryCfUserGroupMessagesByUidEqualsAndStatusEquals(uid, 0, pageable);
     }

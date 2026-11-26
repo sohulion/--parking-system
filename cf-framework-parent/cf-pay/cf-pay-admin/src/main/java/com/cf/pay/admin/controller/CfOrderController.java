@@ -24,7 +24,7 @@ import com.cf.pay.domain.type.PayScenes;
 import com.cf.pay.service.CfHistoryOrderService;
 import com.cf.pay.service.CfOrderService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,13 +46,13 @@ import java.util.Map;
 @Validated
 public class CfOrderController implements CfOrderSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfOrderService cfOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfHistoryOrderService cfHistoryOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfCarParkLinkUserService cfCarParkLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 10000, check = false)
     private CfChargingStationLinkUserService cfChargingStationLinkUserService;
     @Autowired
     protected HttpServletRequest request;

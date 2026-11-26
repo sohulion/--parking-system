@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 设备存储分区信息
- * @date 2021/01/21
+ * @date 2026/11/23 17:34
  */
 public class NET_STORAGE_PARTITION_INFO extends NetSDKLib.SdkStructure{
 	

@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsStorehouseLinkUser;
-import com.cf.logistics.domain.CfLogisticsStorehouseLinkUserExample;
 import com.cf.logistics.domain.request.CfLogisticsStorehouseLinkUserQuery;
 
 import java.util.List;
@@ -26,7 +27,7 @@ public interface CfLogisticsStorehouseLinkUserService {
 
     Integer countByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery);
 
-    CfLogisticsStorehouseLinkUserExample getExampleByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery);
+    QueryWrapper<CfLogisticsStorehouseLinkUser> getExampleByQuery(CfLogisticsStorehouseLinkUserQuery cfLogisticsStorehouseLinkUserQuery);
 
     /**
      * 检查是否有重复添加

@@ -20,14 +20,14 @@ import com.cf.ucenter.request.CfSystemConfigQuery;
 import com.cf.ucenter.request.CfWxUserForm;
 import com.cf.ucenter.service.CfThirdPartySystemCallKeysService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,17 +40,17 @@ import java.util.Map;
 @CrossOrigin
 public class CfLogisticsTaskController implements CfLogisticsTaskSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
     private CfLogisticsTaskService cfLogisticsTaskService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
     private CfLogisticsStorehouseLinkUserService cfLogisticsStorehouseLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
     private CfThirdPartySystemCallKeysService cfThirdPartySystemCallKeysService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
     private CfLogisticsStorehouseService cfLogisticsStorehouseService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
     private CfLogisticsFactoryService cfLogisticsFactoryService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 15000, check = false)
     private CfLogisticsStorehousePlatformCargoTypeService cfLogisticsStorehousePlatformCargoTypeService;
     @Autowired
     protected HttpServletRequest request;

@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * {@link NET_VEHICLE_OBJECT#szDrivingDirection}
  *
  * @author ： 47040
- * @since ： Created in 2020/12/17 13:42
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_VEHICLE_DRIVING_DIRECTION_INFO extends NetSDKLib.SdkStructure {
     /**

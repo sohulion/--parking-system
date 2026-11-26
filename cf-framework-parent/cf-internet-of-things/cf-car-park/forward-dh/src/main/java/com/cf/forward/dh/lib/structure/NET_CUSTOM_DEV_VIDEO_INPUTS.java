@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_VIDEOINPUTS_SERVICE_TYPE;
  * 视频输入信息
  *
  * @author ： 47040
- * @since ： Created in 2020/8/13 10:29 EM_VIDEOINPUTS_SERVICE_TYPE
+ * @since ： Created in 2026/11/23 17:35 EM_VIDEOINPUTS_SERVICE_TYPE
  */
 public class NET_CUSTOM_DEV_VIDEO_INPUTS extends NetSDKLib.SdkStructure {
 

@@ -3,11 +3,11 @@ package com.cf.framework.utils;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 /**
- * Created by mrt on 2020/5/25.
+ * Created by mrt on 2026/11/23.
  */
 public class XcOauth2Util {
 

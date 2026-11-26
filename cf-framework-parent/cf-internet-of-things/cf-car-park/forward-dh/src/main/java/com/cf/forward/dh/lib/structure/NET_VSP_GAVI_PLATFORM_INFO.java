@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.enumeration.EM_VSP_GAVI_PLATFORM_CODE;
 /**
  * @author 119178
  * @description 接入平台范围信息
- * @date 2021/4/19
+ * @date 2026/11/23 17:34
  */
 public class NET_VSP_GAVI_PLATFORM_INFO extends SdkStructure{
 	/**

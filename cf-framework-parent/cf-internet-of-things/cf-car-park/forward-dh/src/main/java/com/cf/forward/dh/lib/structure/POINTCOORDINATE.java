@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * PTZ景物坐标 8191x8191 坐标系
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 15:59
+ * @since ： Created in 2026/11/23 17:35
  */
 public class POINTCOORDINATE extends NetSDKLib.SdkStructure {
     /**

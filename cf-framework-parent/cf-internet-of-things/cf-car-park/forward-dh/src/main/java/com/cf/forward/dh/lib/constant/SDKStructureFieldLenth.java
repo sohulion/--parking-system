@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.constant;
  *
  * @author 47081 47040
  * @version 1.0
- * @since 2020/8/24
+ * @since 2026/11/23
  */
 public class SDKStructureFieldLenth {
   /** 通用名字字符串长度 */

@@ -1,10 +1,10 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -13,84 +13,84 @@ import java.math.BigDecimal;
  */
 public class CfWxUserForm implements Serializable {
 
-    @ApiModelProperty(value = "签名类型（请传入 HMACSHA256 或 MD5 ）", required = false)
+    @Schema(description = "签名类型（请传入 HMACSHA256 或 MD5 ）")
     private String signType;
-    @ApiModelProperty(value = "请求数据校验签名(参考微信签名，特别注意：参与校验的数据 key和value 自己要转为字符串类型再进行签名)", required = false)
+    @Schema(description = "请求数据校验签名(参考微信签名，特别注意：参与校验的数据 key和value 自己要转为字符串类型再进行签名)")
     private String dataSign;
-    @ApiModelProperty(value = "微信用户unionid", required = true)
+    @Schema(description = "微信用户unionid", requiredMode = Schema.RequiredMode.REQUIRED)
     private String unionid;
-    @ApiModelProperty(value = "本提系统提供给第三方平台调用的密钥", required = true)
+    @Schema(description = "本提系统提供给第三方平台调用的密钥", requiredMode = Schema.RequiredMode.REQUIRED)
     private String token;
-    @ApiModelProperty(value = "用户id(本系统会随机生成)", required = false)
+    @Schema(description = "用户id(本系统会随机生成)")
     private String id;
-    @ApiModelProperty(value = "用户名(本系统会随机生成)", required = false)
+    @Schema(description = "用户名(本系统会随机生成)")
     private String userName;
-    @ApiModelProperty(value = "用户密码(提供则录入，否则本系统随机生成)", required = false)
+    @Schema(description = "用户密码(提供则录入，否则本系统随机生成)")
     private String password;
-    @ApiModelProperty(value = "用户头像(提供则录入，否则本系统随机生成)", required = false)
+    @Schema(description = "用户头像(提供则录入，否则本系统随机生成)")
     private String avatar;
-    @ApiModelProperty(value = "用户类型(默认0)", required = false)
+    @Schema(description = "用户类型(默认0)")
     private Integer type;
-    @ApiModelProperty(value = "用户昵称(提供则录入，否则本系统随机生成)", required = false)
+    @Schema(description = "用户昵称(提供则录入，否则本系统随机生成)")
     private String nickName;
-    @ApiModelProperty(value = "用户真实姓名(提供则录入，否则本系统随机生成)", required = false)
+    @Schema(description = "用户真实姓名(提供则录入，否则本系统随机生成)")
     private String trueName;
-    @ApiModelProperty(value = "用户出生日期时间戳(单位毫秒)", required = false)
+    @Schema(description = "用户出生日期时间戳(单位毫秒)")
     private Long birthday;
-    @ApiModelProperty(value = "用户性别(默认0，0-保密/1-男/2-女)", required = false)
+    @Schema(description = "用户性别(默认0，0-保密/1-男/2-女)")
     private Integer sex;
-    @ApiModelProperty(value = "用户个性签名(提供则录入，否则本系统随机生成)", required = false)
+    @Schema(description = "用户个性签名(提供则录入，否则本系统随机生成)")
     private String sign;
-    @ApiModelProperty(value = "创建时间(本系统会自动采用当前时间戳)", required = false)
+    @Schema(description = "创建时间(本系统会自动采用当前时间戳)")
     private Long createTime;
-    @ApiModelProperty(value = "用户手机号(提供则录入，否则本系统默认为空)", required = false)
+    @Schema(description = "用户手机号(提供则录入，否则本系统默认为空)")
     @Pattern(regexp = "^(1[3-9])[0-9]{9}$", message = "手机号不合法")
     private String phone;
-    @ApiModelProperty(value = "用户邮箱(提供则录入，否则本系统默认为空)", required = false)
+    @Schema(description = "用户邮箱(提供则录入，否则本系统默认为空)")
     private String email;
-    @ApiModelProperty(value = "变动积分值(范围1-10000)", required = false)
+    @Schema(description = "变动积分值(范围1-10000)")
     @Min(value = 0, message = "积分变动值最小值必须>=0")
     @Max(value = 10000, message = "积分变动值最大值必须小于10000")
     private BigDecimal score;
-    @ApiModelProperty(value = "积分操作类型(-1表示减积分操作,0表示将传入的值将直接为该用户账户积分余额,1表示增加积分操作)", required = false)
+    @Schema(description = "积分操作类型(-1表示减积分操作,0表示将传入的值将直接为该用户账户积分余额,1表示增加积分操作)")
     @Min(value = -1, message = "操作类型最小值必须>=-1")
     @Max(value = 1, message = "操作类型最大值必须<=1")
     private Byte scoreAction;
-    @ApiModelProperty(value = "积分类型，默认为common_use通用积分", required = false)
+    @Schema(description = "积分类型，默认为common_use通用积分")
     private String scoreType;
 
-    @ApiModelProperty(value = "平台(wx_mp-微信小程序/wx_wb-微信公众号/wx_app-微信app/toutiao-今日头条)", required = true)
+    @Schema(description = "平台(wx_mp-微信小程序/wx_wb-微信公众号/wx_app-微信app/toutiao-今日头条)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "[wx_mp|wx_wb|wx_app|toutiao]", message = "平台(wx_mp-微信小程序/wx_wb-微信公众号/wx_app-微信app/toutiao-今日头条)")
     private String platform;
 
-    @ApiModelProperty(value = "优惠券面额", required = false)
+    @Schema(description = "优惠券面额")
     @Min(value = 0, message = "优惠券面额最小值为0")
     private BigDecimal couponDenomination;
 
-    @ApiModelProperty(value = "优惠券类型(1-次数券/2-金额券/3-时长券)", required = false)
+    @Schema(description = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     @Pattern(regexp = "^[1-3]$", message = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     private Byte couponType;
 
-    @ApiModelProperty(value = "优惠券使用场景(0-通用/1-停车场/2-传统商城)", required = false)
+    @Schema(description = "优惠券使用场景(0-通用/1-停车场/2-传统商城)")
     @Pattern(regexp = "^[0-9]{1}$", message = "优惠券使用场景(0-通用/1-停车场/2-传统商城)")
     private Byte couponScenes;
 
-    @ApiModelProperty(value = "停车场id串/店铺id串", required = false)
+    @Schema(description = "停车场id串/店铺id串")
     @Pattern(regexp = "^([\\,]{0,1}[a-zA-Z0-9_\\.\\*\\s]{1,}[\\,]{0,1}){0,1}$", message = "提供停车场id串/店铺id串格式不合法")
     private String shopIds;
 
-    @ApiModelProperty(value = "优惠券生效时间(开始时间,单位毫秒)", required = false)
+    @Schema(description = "优惠券生效时间(开始时间,单位毫秒)")
     @Min(value = 0, message = "优惠券生效时间最小值为0")
     private Long effectiveTime;
 
-    @ApiModelProperty(value = "优惠券失效时间(结束时间,单位毫秒)", required = false)
+    @Schema(description = "优惠券失效时间(结束时间,单位毫秒)")
     @Min(value = 0, message = "优惠券失效时间最小值为0")
     private Long expireTime;
 
-    @ApiModelProperty(value = "账单", required = false)
+    @Schema(description = "账单")
     private OrderForm orderForm;
 
-    @ApiModelProperty(value = "应用appid（例如小程序appid）", required = true)
+    @Schema(description = "应用appid（例如小程序appid）", requiredMode = Schema.RequiredMode.REQUIRED)
     private String appId;
 
     private static final long serialVersionUID = 1L;

@@ -9,7 +9,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_TSCHE_DAY_NUM;
  * 电视墙预案时间表
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 9:40
+ * @since ： Created in 2026/11/23 17:35
  */
 public class MONITORWALL_COLLECTION_SCHEDULE extends NetSDKLib.SdkStructure {
     /**

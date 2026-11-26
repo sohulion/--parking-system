@@ -2,6 +2,7 @@ package com.cf.carpark.api.controller;
 
 import com.cf.carpark.api.config.AuthenticationInterceptor;
 import com.cf.carpark.api.swagger.CfCarParkOrderSwagger;
+import com.cf.carpark.domain.CfCarParkUseLog;
 import com.cf.carpark.domain.ext.CfCarParkOrder;
 import com.cf.carpark.domain.request.PayForCarUseLog;
 import com.cf.carpark.domain.type.FeeQueryMode;
@@ -27,7 +28,7 @@ import com.cf.pay.domain.type.PayStatus;
 import com.cf.pay.service.CfCouponService;
 import com.cf.pay.service.CfOrderService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,7 +36,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -44,20 +46,20 @@ import java.util.List;
  *
  * @ClassName CfCarParkOrderController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/5/005 15:47
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("carparkorder/")
 @Validated
 public class CfCarParkOrderController implements CfCarParkOrderSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkUseLogService cfCarParkUseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkChargingRulesService cfCarParkChargingRulesService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponService cfCouponService;
     @Autowired
     protected HttpServletRequest request;
@@ -163,7 +165,7 @@ public class CfCarParkOrderController implements CfCarParkOrderSwagger {
     public ResponseResult payForCarUseLog(HttpServletRequest httpServletRequest, @RequestBody @Validated PayForCarUseLog payForCarUseLog) throws Exception {
         UserBasicInfo userBasicInfo = AuthenticationInterceptor.parseJwt(HttpHearderUtils.getAuthorization(request));
         ResultMap resultMap = StringUtils.isEmpty(payForCarUseLog.getCouponId()) ? cfCarParkChargingRulesService.calculateTheAmounPayableAndHandlePay(payForCarUseLog.getId(), userBasicInfo.getId(), payForCarUseLog.getPayTypeId(), HttpClient.getIPAddress(httpServletRequest)) :
-                cfCarParkChargingRulesService.calculateTheAmounPayableAndHandlePay(payForCarUseLog.getId(), userBasicInfo.getId(), payForCarUseLog.getCouponId(), payForCarUseLog.getPayTypeId(), HttpClient.getIPAddress(httpServletRequest));
+                cfCarParkChargingRulesService.calculateTheAmounPayableAndHandlePay(payForCarUseLog.getId(), userBasicInfo.getId(), payForCarUseLog.getCouponId(), payForCarUseLog.getPayTypeId(), HttpClient.getIPAddress(httpServletRequest), payForCarUseLog.getRecoveryOrderIds());
         return new ResponseResult(CommonCode.SUCCESS, resultMap);
     }
 
@@ -177,5 +179,12 @@ public class CfCarParkOrderController implements CfCarParkOrderSwagger {
             ExceptionCast.cast(PayCode.ORDER_DOES_NOT_EXIST);
         }
         return listByCondition.get(0);
+    }
+
+    @Override
+    public ResponseResult getRecoveryOrderByNumberPlate(@NotBlank String numberPlate) throws Exception {
+        CfCarParkUseLog cfCarParkUseLog = new CfCarParkUseLog();
+        cfCarParkUseLog = cfCarParkUseLogService.handleRecovery(cfCarParkUseLog);
+        return cfCarParkUseLog.getRecoveryOrder()!=null ? new ResponseResult(CommonCode.SUCCESS, cfCarParkUseLog.getRecoveryOrder()) : new ResponseResult(CommonCode.NO_MORE_DATAS);
     }
 }

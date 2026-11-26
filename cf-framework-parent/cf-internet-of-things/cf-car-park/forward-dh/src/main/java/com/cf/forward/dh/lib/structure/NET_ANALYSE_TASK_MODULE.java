@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @description 任务模块配置
  * @author 119178
- * @date 2021/3/16
+ * @date 2026/11/23 17:34
  */
 public class NET_ANALYSE_TASK_MODULE extends SdkStructure{
 	/**

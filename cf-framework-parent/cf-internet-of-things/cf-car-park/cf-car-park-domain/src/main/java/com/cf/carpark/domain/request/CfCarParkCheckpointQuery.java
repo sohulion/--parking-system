@@ -1,9 +1,9 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,7 +15,7 @@ public class CfCarParkCheckpointQuery implements Serializable {
 
     private String name;
 
-    @ApiModelProperty(value = "停车场id", example = "true")
+    @Schema(description = "停车场id", example = "true")
     private String carParkId;
 
     private BigDecimal positionX;
@@ -34,17 +34,17 @@ public class CfCarParkCheckpointQuery implements Serializable {
 
     private String direction;
 
-    @ApiModelProperty(value = "N米以内(范围1-1000)", example = "true")
+    @Schema(description = "N米以内(范围1-1000)", example = "true")
     @Min(value = 1, message = "距离最小值1米")
     @Max(value = 1000, message = "距离最大值1000米")
     private Integer distance;
 
-    @ApiModelProperty(value = "页码(范围1-20)", example = "true", required = true)
+    @Schema(description = "页码(范围1-20)", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "页码最小值1")
     @Max(value = 10, message = "页码最大值10")
     private Integer page;
 
-    @ApiModelProperty(value = "每页条数(范围3-100)", example = "true", required = true)
+    @Schema(description = "每页条数(范围3-100)", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 3, message = "每页条数最小值3")
     @Max(value = 100, message = "每页条数最大值100")
     private Integer size;

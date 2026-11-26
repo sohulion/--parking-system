@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.framework.domain.response.CommonCode;
@@ -12,7 +16,6 @@ import com.cf.ucenter.dao.mapper.CfUserDriverLicenseMapper;
 import com.cf.ucenter.domain.CfThirdPartyLogin;
 import com.cf.ucenter.domain.CfUser;
 import com.cf.ucenter.domain.CfUserDriverLicense;
-import com.cf.ucenter.domain.CfUserDriverLicenseExample;
 import com.cf.ucenter.request.CfUserDriverLicenseQuery;
 import com.cf.ucenter.service.CfThirdPartyLoginService;
 import com.cf.ucenter.service.CfUserDriverLicenseService;
@@ -21,7 +24,7 @@ import com.cf.ucenter.type.ThirdPartyPlatformType;
 import com.github.pagehelper.PageHelper;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserDriverLicenseServiceImpl implements CfUserDriverLicenseService {
 
@@ -52,7 +55,7 @@ public class CfUserDriverLicenseServiceImpl implements CfUserDriverLicenseServic
         checkRepeatByLicenseNumber(cfUserDriverLicense);
         updateUserDocumentsStatus(cfUserDriverLicense);
         cfUserDriverLicense.setId(idWorker.nextLongId());
-        cfUserDriverLicenseMapper.insertSelective(cfUserDriverLicense);
+        cfUserDriverLicenseMapper.insert(cfUserDriverLicense);
 
         return cfUserDriverLicense;
     }
@@ -61,23 +64,23 @@ public class CfUserDriverLicenseServiceImpl implements CfUserDriverLicenseServic
     public CfUserDriverLicense update(CfUserDriverLicense cfUserDriverLicense) throws Exception {
         checkRepeatByLicenseNumber(cfUserDriverLicense);
         updateUserDocumentsStatus(cfUserDriverLicense);
-        cfUserDriverLicenseMapper.updateByPrimaryKeySelective(cfUserDriverLicense);
+        cfUserDriverLicenseMapper.updateById(cfUserDriverLicense);
         return cfUserDriverLicense;
     }
 
     @Override
     public Integer updateByQUery(CfUserDriverLicense cfUserIdCard, CfUserDriverLicenseQuery cfUserIdCardQuery) throws Exception {
-        return cfUserDriverLicenseMapper.updateByExampleSelective(cfUserIdCard, getExampleByQuery(cfUserIdCardQuery));
+        return cfUserDriverLicenseMapper.update(cfUserIdCard, getExampleByQuery(cfUserIdCardQuery));
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfUserDriverLicenseMapper.deleteByPrimaryKey(id);
+        return cfUserDriverLicenseMapper.deleteById(id);
     }
 
     @Override
     public CfUserDriverLicense findById(Long id) {
-        return cfUserDriverLicenseMapper.selectByPrimaryKey(id);
+        return cfUserDriverLicenseMapper.selectById(id);
     }
 
     @Override
@@ -94,13 +97,13 @@ public class CfUserDriverLicenseServiceImpl implements CfUserDriverLicenseServic
 
     @Override
     public List<CfUserDriverLicense> getListByQuery(CfUserDriverLicenseQuery cfUserDriverLicenseQuery) {
-        return cfUserDriverLicenseMapper.selectByExample(getExampleByQuery(cfUserDriverLicenseQuery));
+        return cfUserDriverLicenseMapper.selectList(getExampleByQuery(cfUserDriverLicenseQuery));
     }
 
     @Override
     public Integer countByQuery(CfUserDriverLicenseQuery cfUserDriverLicenseQuery) {
         cfUserDriverLicenseQuery.setPage(null);
-        return cfUserDriverLicenseMapper.countByExample(getExampleByQuery(cfUserDriverLicenseQuery));
+        return cfUserDriverLicenseMapper.selectCount(getExampleByQuery(cfUserDriverLicenseQuery)).intValue();
     }
 
     @Override
@@ -117,26 +120,26 @@ public class CfUserDriverLicenseServiceImpl implements CfUserDriverLicenseServic
     }
 
     @Override
-    public CfUserDriverLicenseExample getExampleByQuery(CfUserDriverLicenseQuery cfUserDriverLicenseQuery) {
-        CfUserDriverLicenseExample cfUserDriverLicenseExample = new CfUserDriverLicenseExample();
-        CfUserDriverLicenseExample.Criteria criteria = cfUserDriverLicenseExample.createCriteria();
+    public QueryWrapper<CfUserDriverLicense> getExampleByQuery(CfUserDriverLicenseQuery cfUserDriverLicenseQuery) {
+        QueryWrapper<CfUserDriverLicense> cfUserDriverLicenseExample = Wrappers.query();
+        QueryWrapper<CfUserDriverLicense> criteria = cfUserDriverLicenseExample;
         if(cfUserDriverLicenseQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfUserDriverLicenseQuery.getUid());
+            criteria.eq("uid", cfUserDriverLicenseQuery.getUid());
         }
         if(cfUserDriverLicenseQuery.getCheckStatus()!=null){
-            criteria.andCheckStatusEqualTo(cfUserDriverLicenseQuery.getCheckStatus());
+            criteria.eq("check_status", cfUserDriverLicenseQuery.getCheckStatus());
         }
         if(cfUserDriverLicenseQuery.getCertificateNumber()!=null){
-            criteria.andCertificateNumberEqualTo(cfUserDriverLicenseQuery.getCertificateNumber());
+            criteria.eq("certificate_number", cfUserDriverLicenseQuery.getCertificateNumber());
         }
         if(cfUserDriverLicenseQuery.getPhone()!=null){
-            criteria.andPhoneEqualTo(cfUserDriverLicenseQuery.getPhone());
+            criteria.eq("phone", cfUserDriverLicenseQuery.getPhone());
         }
         if(cfUserDriverLicenseQuery.getUserName()!=null){
-            criteria.andUserNameEqualTo(cfUserDriverLicenseQuery.getUserName());
+            criteria.eq("user_name", cfUserDriverLicenseQuery.getUserName());
         }
         if(StringUtils.isNotEmpty(cfUserDriverLicenseQuery.getOrderBy())){
-            cfUserDriverLicenseExample.setOrderByClause(cfUserDriverLicenseQuery.getOrderBy());
+            cfUserDriverLicenseExample.last("order by " + cfUserDriverLicenseQuery.getOrderBy());
         }
         if(cfUserDriverLicenseQuery.getPage()!=null && cfUserDriverLicenseQuery.getSize()!=null){
             PageHelper.startPage(cfUserDriverLicenseQuery.getPage(), cfUserDriverLicenseQuery.getSize());

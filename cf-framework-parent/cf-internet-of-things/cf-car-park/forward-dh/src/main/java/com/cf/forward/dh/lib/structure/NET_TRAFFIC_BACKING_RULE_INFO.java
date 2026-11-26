@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @description 事件类型EVENT_IVS_TRAFFIC_BACKING(倒车) 对应的规则配置
  * @author 119178
- * @date 2021/3/11
+ * @date 2026/11/23 17:34
  */
 public class NET_TRAFFIC_BACKING_RULE_INFO extends SdkStructure{
 	/**

@@ -19,10 +19,13 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.X509TrustManager;
 
+import com.alibaba.fastjson.JSONObject;
 import org.jsoup.Connection;
 import org.jsoup.Connection.Method;
 import org.jsoup.Connection.Response;
 import org.jsoup.Jsoup;
+import org.springframework.http.*;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * Http发送post请求工具，兼容http和https两种请求类型
@@ -176,6 +179,26 @@ public class HttpUtils {
 	public static Response post(String url, Map<String, String> headers, Map<String, String> paramMap,
 			Map<String, File> fileMap, String contentType) throws IOException {
 		return doPostRequest(url, headers, paramMap, fileMap, contentType);
+	}
+
+	/**
+	 * @param url      请求URL地址
+	 * @param params      请求参数
+	 * @return HTTP响应对象
+	 * @throws IOException 程序异常时抛出，由调用者处理
+	 */
+	public static JSONObject post(String url, List<Object> params) throws Exception {
+
+		RestTemplate restTemplate = new RestTemplate();
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+
+		HttpEntity<List<Object>> request = new HttpEntity<>(params, headers);
+		ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
+		String res = response.getBody();
+        assert res != null;
+        return res.indexOf("{")==0 ? JSONObject.parseObject(res) : (JSONObject) (new JSONObject()).put("result", res);
+
 	}
 
 	/**

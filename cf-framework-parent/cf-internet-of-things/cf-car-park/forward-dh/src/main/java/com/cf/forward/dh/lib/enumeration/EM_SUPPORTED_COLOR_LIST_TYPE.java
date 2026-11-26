@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 检测符合要求的厨师服颜色不报警(无此字段表示不检测厨师服颜色)
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public enum EM_SUPPORTED_COLOR_LIST_TYPE {
 

@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 测温查询候选人信息
- * @date 2021/02/22
+ * @date 2026/11/23 17:34
  */
 public class MEDIAFILE_ANATOMY_TEMP_DETECT_CANDIDATE_INFO extends NetSDKLib.SdkStructure{
 	 /**

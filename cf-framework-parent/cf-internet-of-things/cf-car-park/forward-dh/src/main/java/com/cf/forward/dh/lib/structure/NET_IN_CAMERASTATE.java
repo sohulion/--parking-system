@@ -8,7 +8,7 @@ import com.sun.jna.Pointer;
  * {@link NET_OUT_CAMERASTATE} 对应接口出参
  *
  * @author ： 47040
- * @since ： Created in 2021/1/15 14:03
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_CAMERASTATE extends NetSDKLib.SdkStructure {
 

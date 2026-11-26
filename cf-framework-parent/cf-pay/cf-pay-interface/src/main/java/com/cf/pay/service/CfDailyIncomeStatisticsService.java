@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfDailyIncomeStatistics;
-import com.cf.pay.domain.CfDailyIncomeStatisticsExample;
 import com.cf.pay.domain.request.CfDailyIncomeStatisticsQuery;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface CfDailyIncomeStatisticsService {
 
     Integer deleteByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery);
 
-    CfDailyIncomeStatisticsExample getExampleByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery);
+    QueryWrapper<CfDailyIncomeStatistics> getExampleByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery);
 
     List<CfDailyIncomeStatistics> getListByQuery(CfDailyIncomeStatisticsQuery cfDailyIncomeStatisticsQuery);
 

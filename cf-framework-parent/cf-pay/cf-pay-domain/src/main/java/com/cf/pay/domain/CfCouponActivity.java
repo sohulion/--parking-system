@@ -1,10 +1,17 @@
 package com.cf.pay.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+@TableName("cf_coupon_activity")
 public class CfCouponActivity implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String title;
@@ -65,8 +72,10 @@ public class CfCouponActivity implements Serializable {
 
     private BigDecimal rechargeRatio;
 
+    @TableField(exist = false)
     private BigDecimal todayIssued; //今日已发行数量
 
+    @TableField(exist = false)
     private BigDecimal todayQuota;  //今日额度(员工专用)
 
     private String shopkeeperName;

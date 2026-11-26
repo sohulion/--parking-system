@@ -1,33 +1,29 @@
 package com.cf.ucenter.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.Insert;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.ucenter.domain.CfUserRole;
-import com.cf.ucenter.domain.CfUserRoleExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfUserRoleMapper {
-    int countByExample(CfUserRoleExample example);
+public interface CfUserRoleMapper extends BaseMapper<CfUserRole> {
 
-    int deleteByExample(CfUserRoleExample example);
+    @Insert(value = """
+<script>
 
-    int deleteByPrimaryKey(String id);
+    insert into cf_user_role
+    (id,uid,role_id)
+    values
+    <foreach collection="list" item="item" index="index" separator=",">
+      (#{item.id},#{item.uid},#{item.roleId})
+    </foreach>
+  
+</script>
 
-    int insert(CfUserRole record);
-
-    int insertSelective(CfUserRole record);
-
-    List<CfUserRole> selectByExample(CfUserRoleExample example);
-
-    CfUserRole selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfUserRole record, @Param("example") CfUserRoleExample example);
-
-    int updateByExample(@Param("record") CfUserRole record, @Param("example") CfUserRoleExample example);
-
-    int updateByPrimaryKeySelective(CfUserRole record);
-
-    int updateByPrimaryKey(CfUserRole record);
+    """)
 
     Integer batchInsert(List<CfUserRole> cfUserRoles);
 }

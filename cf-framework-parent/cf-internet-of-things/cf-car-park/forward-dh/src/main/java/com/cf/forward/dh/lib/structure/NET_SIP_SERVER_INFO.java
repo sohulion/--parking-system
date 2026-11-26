@@ -11,7 +11,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.*;
  *
  * @author 47040
  * @version 1.0.0
- * @since Created in 2021/3/9 8:41
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_SIP_SERVER_INFO extends NetSDKLib.SdkStructure {
 

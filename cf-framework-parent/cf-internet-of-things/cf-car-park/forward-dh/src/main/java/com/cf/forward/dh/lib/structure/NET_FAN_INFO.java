@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_DEVICE_NAME_LEN;
  * className：NET_FAN_INFO
  * description：风扇信息
  * author：251589
- * createTime：2021/2/25 13:40
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

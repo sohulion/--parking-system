@@ -4,7 +4,7 @@ import com.cf.forward.dh.lib.NetSDKLib.SdkStructure;
 /**
  * @author 119178
  * @description 上报对象信息
- * @date 2021/4/20
+ * @date 2026/11/23 17:34
  */
 public class NET_VSP_GAVI_NOTIFY_OBJECT extends SdkStructure{
 	/**

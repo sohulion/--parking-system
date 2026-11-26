@@ -20,8 +20,8 @@ import com.mongodb.client.result.UpdateResult;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,10 +46,10 @@ import java.util.concurrent.TimeUnit;
  *
  * @ClassName CfUserMessageServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/15/015 18:39
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserMessageServiceImpl implements CfUserMessageService, ApplicationContextAware {
     private String collectionName = "cf_chat_message";
@@ -68,7 +68,7 @@ public class CfUserMessageServiceImpl implements CfUserMessageService, Applicati
     private AuthenticationInterceptor authenticationInterceptor;
     @Autowired
     private StringRedisTemplate redisTemplate;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
 
     public static ApplicationContext applicationContext;
@@ -128,12 +128,14 @@ public class CfUserMessageServiceImpl implements CfUserMessageService, Applicati
             }
             //rpc远程调用消息推送服务
             String url = "dubbo://"+userLinkIp+":20883/com.cf.chat.service.CfUserMessageService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-            ReferenceBean<CfUserMessageService> referenceBean = new ReferenceBean<CfUserMessageService>();
+            java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+            referenceParams.put("interface", CfUserMessageService.class.getName());
+            referenceParams.put("url", url);
+            referenceParams.put("version", "1.0.0");
+            ReferenceBean<CfUserMessageService> referenceBean = new ReferenceBean<>(referenceParams);
             referenceBean.setApplicationContext(applicationContext);
-            referenceBean.setInterface(CfUserMessageService.class);
-            referenceBean.setUrl(url);
             referenceBean.afterPropertiesSet();
-            CfUserMessageService cfUserMessageService = referenceBean.get();
+            CfUserMessageService cfUserMessageService = referenceBean.getObject();
             cfUserMessageService.sendMessageByChannel(cfUserMessage);
         }
     }
@@ -171,21 +173,21 @@ public class CfUserMessageServiceImpl implements CfUserMessageService, Applicati
 
     @Override
     public List<CfUserMessage> selectNotReadMessageListByToUid(String uid, Integer page, Integer limit) {
-        Sort sort = new Sort(Sort.Direction.ASC, "create_time");
+        Sort sort = Sort.by(Sort.Direction.ASC, "create_time");
         Pageable pageable = PageRequest.of(page - 1, limit, sort);
         return cfUserMessageRepository.queryCfUserMessagesByToUidEqualsAndStatusEquals(uid, 0, pageable);
     }
 
     @Override
     public List<CfUserMessage> selectMessageListByToUidAndType(String uid, Integer type, Integer page, Integer limit) {
-        Sort sort = new Sort(Sort.Direction.ASC, "create_time");
+        Sort sort = Sort.by(Sort.Direction.ASC, "create_time");
         Pageable pageable = PageRequest.of(page - 1, limit, sort);
         return cfUserMessageRepository.queryCfUserMessagesByToUidEqualsAndTypeEquals(uid, type, pageable);
     }
 
     @Override
     public List<CfUserMessage> selectListByIds(String[] ids) {
-        Sort sort = new Sort(Sort.Direction.ASC, "create_time");
+        Sort sort = Sort.by(Sort.Direction.ASC, "create_time");
         Criteria criteria = new Criteria();
         criteria.and("id").in(ids);
         Query query = new Query(criteria);

@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * {@link NetSDKLib#CLIENT_QueryRecordStatus}
  *
  * @author ： 47040
- * @since ： Created in 2021/2/27 19:57
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_RECORD_STATUS extends NetSDKLib.SdkStructure {
     /**

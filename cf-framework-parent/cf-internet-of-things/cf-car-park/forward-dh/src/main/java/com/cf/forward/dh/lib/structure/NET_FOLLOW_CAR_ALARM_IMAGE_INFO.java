@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 跟随车辆报警自定义信息
- * @date 2021/01/13
+ * @date 2026/11/23 17:34
  */
 public class NET_FOLLOW_CAR_ALARM_IMAGE_INFO extends NetSDKLib.SdkStructure{
 	

@@ -8,7 +8,7 @@ import com.sun.jna.Pointer;
  * @author 47081
  * @version 1.0
  * @description {@link NetSDKLib#CLIENT_Set2DCode(NetSDKLib.LLong, Pointer, Pointer, int)}的入参
- * @date 2020/9/10
+ * @date 2026/11/23 17:34
  */
 public class NET_IN_SET_2DCODE extends NetSDKLib.SdkStructure {
     /**

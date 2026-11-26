@@ -1,11 +1,12 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.device.camera.HuaXia.HuaXiaResponse;
 import com.cf.carpark.device.camera.ZhenShiResponse911202002050;
 import com.cf.carpark.device.led.PlayRule;
 import com.cf.carpark.domain.CfCarParkDevice;
 import com.cf.carpark.domain.CfCarParkUseLog;
-import com.cf.carpark.domain.CfCarParkUseLogExample;
 import com.cf.carpark.domain.ext.CfCarParkOrder;
 import com.cf.carpark.domain.request.CfCarParkUseLogQuery;
 import com.cf.carpark.domain.request.CfCountCarParkUseLogQuery;
@@ -22,7 +23,7 @@ import java.util.Map;
  *
  * @ClassName CfCarParkUseLogService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/1/001 15:26
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkUseLogService {
@@ -79,7 +80,7 @@ public interface CfCarParkUseLogService {
      */
     public List<CfCarParkUseLog> selectByQueryContainOrder(CfCarParkUseLogQuery cfCarParkUseLogQuery);
 
-    public CfCarParkUseLogExample getExampleByQuery(CfCarParkUseLogQuery cfCarParkUseLogQuery);
+    public QueryWrapper<CfCarParkUseLog> getExampleByQuery(CfCarParkUseLogQuery cfCarParkUseLogQuery);
 
     /**
      * 更新
@@ -336,4 +337,12 @@ public interface CfCarParkUseLogService {
      * @param config 第三方平台账号
      */
     void ShanghaiPublicParkingInformationPlatform(CfCarParkUseLog cfCarParkUseLog, Map<String, String> config) throws Exception;
+
+    /**
+     * 处理追缴
+     * @param cfCarParkUseLog
+     * @return
+     * @throws Exception
+     */
+    CfCarParkUseLog handleRecovery(CfCarParkUseLog cfCarParkUseLog) throws Exception;
 }

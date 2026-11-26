@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 课程信息和ID
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 21:13
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_COURSE_RESULT extends NetSDKLib.SdkStructure {
     /**

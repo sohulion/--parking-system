@@ -1,22 +1,22 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class GetCouponByQrCode implements Serializable {
 
-    @ApiModelProperty(value = "优惠券类型id", required = true)
+    @Schema(description = "优惠券类型id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String couponActivityCouponTypeId;
-    @ApiModelProperty(value = "二维码id", required = true)
+    @Schema(description = "二维码id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String qrCodeId;
-    @ApiModelProperty(value = "车牌号", required = false)
+    @Schema(description = "车牌号")
     private String numberPlate;
-    @ApiModelProperty(value = "二维码创建者id", required = false)
+    @Schema(description = "二维码创建者id")
     private String qrCodeCreateId;
-    @ApiModelProperty(value = "优惠券类型(1-次数券/2-金额券/3-时长券)", required = false)
+    @Schema(description = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     private Byte couponType;
-    @ApiModelProperty(value = "数量，发送时长表示小时数，次数券表示次数", required = false)
+    @Schema(description = "数量，发送时长表示小时数，次数券表示次数")
     private Integer quantity;
 
     public String getCouponActivityCouponTypeId() {

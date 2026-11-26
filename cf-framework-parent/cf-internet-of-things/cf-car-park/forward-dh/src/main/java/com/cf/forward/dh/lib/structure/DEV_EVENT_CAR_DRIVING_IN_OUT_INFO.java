@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.enumeration.EM_DRIVING_DIRECTION;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/8/19 10:30
+ * @since ： Created in 2026/11/23 17:35
  */
 public class DEV_EVENT_CAR_DRIVING_IN_OUT_INFO {
     /**

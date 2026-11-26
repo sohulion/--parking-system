@@ -1,8 +1,9 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkLinkUser;
 import com.cf.carpark.domain.CfCarParkPaymentAgency;
-import com.cf.carpark.domain.CfCarParkPaymentAgencyExample;
 import com.cf.carpark.domain.request.CfCarParkPaymentAgencyQuery;
 import com.cf.pay.domain.CfUserPaymentAgency;
 
@@ -13,7 +14,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkPaymentAgencyService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/10/010 10:02
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkPaymentAgencyService {
@@ -34,7 +35,7 @@ public interface CfCarParkPaymentAgencyService {
 
     public Integer deleteByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery);
 
-    public CfCarParkPaymentAgencyExample getExampleByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery);
+    public QueryWrapper<CfCarParkPaymentAgency> getExampleByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery);
 
     public List<CfCarParkPaymentAgency> getListByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery);
 

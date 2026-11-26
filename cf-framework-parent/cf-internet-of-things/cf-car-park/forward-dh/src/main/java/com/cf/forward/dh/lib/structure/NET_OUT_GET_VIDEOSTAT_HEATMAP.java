@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 获取热图数据接口出参
- * @date 2020/9/21
+ * @date 2026/11/23 17:34
  */
 public class NET_OUT_GET_VIDEOSTAT_HEATMAP extends NetSDKLib.SdkStructure {
     /**

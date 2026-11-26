@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsLedDevice;
-import com.cf.logistics.domain.CfLogisticsLedDeviceExample;
 import com.cf.logistics.domain.device.CfLinXinLed;
 import com.cf.logistics.domain.request.CfLogisticsLedDeviceQuery;
 import io.netty.channel.ChannelHandlerContext;
@@ -20,7 +21,7 @@ public interface CfLogisticsLedDeviceService {
 
     CfLogisticsLedDevice findById(Long id, boolean expectEmpty);
 
-    CfLogisticsLedDeviceExample getExampleByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery);
+    QueryWrapper<CfLogisticsLedDevice> getExampleByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery);
 
     List<CfLogisticsLedDevice> getListByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery);
 

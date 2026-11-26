@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 开启/关闭指定通道录像出参 {@link NetSDKLib#CLIENT_SetCourseRecordState}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 16:16
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_SET_COURSE_RECORD_STATE extends NetSDKLib.SdkStructure {
     /**

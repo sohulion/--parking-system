@@ -1,8 +1,9 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfOrder;
 import com.cf.pay.domain.CfTaxAccount;
-import com.cf.pay.domain.CfTaxAccountExample;
 import com.cf.pay.domain.request.CfTaxAccountQuery;
 import com.cf.pay.domain.response.TaxNuoNuoResultMap;
 
@@ -21,7 +22,7 @@ public interface CfTaxAccountService {
 
     CfTaxAccount findById(String id, Boolean expectEmpty);
 
-    CfTaxAccountExample getExampleByQuery(CfTaxAccountQuery cfTaxAccountQuery);
+    QueryWrapper<CfTaxAccount> getExampleByQuery(CfTaxAccountQuery cfTaxAccountQuery);
 
     List<CfTaxAccount> getListByQuery(CfTaxAccountQuery cfTaxAccountQuery);
 

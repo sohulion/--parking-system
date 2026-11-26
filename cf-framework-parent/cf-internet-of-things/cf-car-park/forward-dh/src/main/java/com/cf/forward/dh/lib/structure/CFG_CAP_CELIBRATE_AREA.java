@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 标定区域能力信息
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public class CFG_CAP_CELIBRATE_AREA extends NetSDKLib.SdkStructure{
 	

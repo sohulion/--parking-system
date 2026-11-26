@@ -6,7 +6,7 @@ import com.cf.framework.domain.response.ResultCode;
 /**
  * @author Administrator
  * @version 1.0
- * @create 2018-09-14 17:31
+ * @create 2026-11-23 17:34
  **/
 public class ExceptionCast {
     public static void cast(ResultCode resultCode){

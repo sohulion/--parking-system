@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 服务接口
  * @author gebilaowang
- * @date 2021/3/10 17:35
+ * @date 2026/11/23 17:34
  */
 public interface IServer {
     /**
@@ -20,7 +20,7 @@ public interface IServer {
      *
      * @return
      * @author gebilaowang
-     * @date 2021/3/11 10:21
+     * @date 2026/11/23 17:34
      */
     IServer run ();
 
@@ -30,7 +30,7 @@ public interface IServer {
      * @param
      * @return
      * @author gebilaowang
-     * @date 2021/3/11 11:02
+     * @date 2026/11/23 17:34
      */
     ServerRunStatusEnum status();
 
@@ -41,7 +41,7 @@ public interface IServer {
      * @param
      * @return
      * @author laowang
-     * @date 2021/3/11 10:22
+     * @date 2026/11/23 17:34
      */
     void sendByFlageKey(String flageKey, String topic, String sendMessage) throws Exception;/**
      * 根据主题发送消息
@@ -49,7 +49,7 @@ public interface IServer {
      * @param
      * @return
      * @author gebilaowang
-     * @date 2021/3/11 10:22
+     * @date 2026/11/23 17:34
      */
     void sendAll(String topic, String sendMessage) throws Exception;
 
@@ -61,7 +61,7 @@ public interface IServer {
      * @param
      * @return
      * @author gebilaowang
-     * @date 2021/3/11 10:22
+     * @date 2026/11/23 17:34
      */
     Collection<ClientDTO> getClientAllList();
 
@@ -71,7 +71,7 @@ public interface IServer {
      * @param
      * @return
      * @author gebilaowang
-     * @date 2021/3/11 10:22
+     * @date 2026/11/23 17:34
      */
     List<ClientDTO> getClientListByTopic(String... topic);
 

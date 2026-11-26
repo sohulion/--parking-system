@@ -7,7 +7,7 @@ package com.cf.forward.dh.entity;
  *
  * @author 武汉才风智慧科技有限公司-Wuhan Caifeng Smart Technology Co., Ltd
  * @Linker +86 18086495676 Mr Wang 18086495676@163.com
- * @date 2022-12-06
+ * @date 2026/11/23 17:34
  * @Version cfzh Smarter Cities V3.0
  */
 public class LedConfig {

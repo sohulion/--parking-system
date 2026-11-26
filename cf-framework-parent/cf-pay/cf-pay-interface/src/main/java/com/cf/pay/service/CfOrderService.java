@@ -1,8 +1,9 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.report.CountByDay;
 import com.cf.pay.domain.CfOrder;
-import com.cf.pay.domain.CfOrderExample;
 import com.cf.pay.domain.CfUserPaymentAgency;
 import com.cf.pay.domain.request.CfCountFinanceQuery;
 import com.cf.pay.domain.request.CfOrderQuery;
@@ -17,7 +18,7 @@ import java.util.Map;
  *
  * @ClassName CfOrderService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/2/002 9:08
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfOrderService {
@@ -58,7 +59,7 @@ public interface CfOrderService {
      */
     public CfOrder findById(String id, Boolean expectEmpty);
 
-    public CfOrderExample getExampleByQuery(CfOrderQuery cfOrderQuery);
+    public QueryWrapper<CfOrder> getExampleByQuery(CfOrderQuery cfOrderQuery);
 
     /**
      * 根据查询条件获取订单数据列表

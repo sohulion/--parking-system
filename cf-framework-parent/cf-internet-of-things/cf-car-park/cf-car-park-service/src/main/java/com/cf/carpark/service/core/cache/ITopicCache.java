@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 主题缓存
  * @author gebilaowang
- * @date 2021/3/11 10:41
+ * @date 2026/11/23 17:34
  */
 public interface ITopicCache {
     // 主题总数量

@@ -1,34 +1,18 @@
 package com.cf.pay.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.pay.domain.CfCouponActivity;
-import com.cf.pay.domain.CfCouponActivityExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-public interface CfCouponActivityMapper {
-    int countByExample(CfCouponActivityExample example);
-
-    int deleteByExample(CfCouponActivityExample example);
-
-    int deleteByPrimaryKey(String id);
-
-    int insert(CfCouponActivity record);
-
-    int insertSelective(CfCouponActivity record);
-
-    List<CfCouponActivity> selectByExample(CfCouponActivityExample example);
-
-    CfCouponActivity selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfCouponActivity record, @Param("example") CfCouponActivityExample example);
-
-    int updateByExample(@Param("record") CfCouponActivity record, @Param("example") CfCouponActivityExample example);
-
-    int updateByPrimaryKeySelective(CfCouponActivity record);
-
-    int updateByPrimaryKey(CfCouponActivity record);
+public interface CfCouponActivityMapper extends BaseMapper<CfCouponActivity> {
 
 
     /**
@@ -36,6 +20,11 @@ public interface CfCouponActivityMapper {
      * @param conditions
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
+    @ResultMap("com.cf.pay.dao.mapper.CfCouponActivityMapper.BaseResultMap")
     List<CfCouponActivity> selectListByCondition(String conditions);
 
     /**
@@ -43,6 +32,10 @@ public interface CfCouponActivityMapper {
      * @param conditions
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
     Integer selectListByConditionCounts(String conditions);
 
     /**
@@ -51,6 +44,10 @@ public interface CfCouponActivityMapper {
      * @param changeValue
      * @return
      */
+    @Update(value = """
+    update cf_coupon_activity set issued_quota = issued_quota+(#{changeValue,jdbcType=DECIMAL}) where id = #{id,jdbcType=VARCHAR}
+  
+    """)
     Integer updateIssuedQuotaById(@Param("id") String id, @Param("changeValue") BigDecimal changeValue);
 
     /**
@@ -59,6 +56,10 @@ public interface CfCouponActivityMapper {
      * @param changeValue
      * @return
      */
+    @Update(value = """
+    update cf_coupon_activity set auto_give_away_overage_quota = auto_give_away_overage_quota+(#{changeValue,jdbcType=DECIMAL}) where id = #{id,jdbcType=VARCHAR}
+  
+    """)
     Integer updateAutoGiveAwayOverageQuotaById(@Param("id") String id, @Param("changeValue") BigDecimal changeValue);
 
     /**
@@ -67,6 +68,10 @@ public interface CfCouponActivityMapper {
      * @param changeValue
      * @return
      */
+    @Update(value = """
+    update cf_coupon_activity set remaining_times = remaining_times+(#{changeValue,jdbcType=DECIMAL}) where id = #{id,jdbcType=VARCHAR}
+  
+    """)
     Integer updateRemainingTimesById(@Param("id") String id, @Param("changeValue") BigDecimal changeValue);
 
     /**
@@ -75,6 +80,10 @@ public interface CfCouponActivityMapper {
      * @param changeValue
      * @return
      */
+    @Update(value = """
+    update cf_coupon_activity set remaining_time = remaining_time+(#{changeValue,jdbcType=DECIMAL}) where id = #{id,jdbcType=VARCHAR}
+  
+    """)
     Integer updateRemainingTimeById(@Param("id") String id, @Param("changeValue") BigDecimal changeValue);
 
     /**
@@ -82,5 +91,9 @@ public interface CfCouponActivityMapper {
      * @param numberPlate
      * @return
      */
+    @Select(value = """
+    select count(*) from cf_car_park_use_log where pay_time = 0 and number_plate = #{numberPlate,jdbcType=VARCHAR}
+  
+    """)
     Integer checkCarIsInPark(String numberPlate);
 }

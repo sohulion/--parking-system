@@ -1,22 +1,25 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.dao.mapper.CfLogisticsQueuingAreaPlatformMapper;
 import com.cf.logistics.domain.CfLogisticsQueuingAreaPlatform;
-import com.cf.logistics.domain.CfLogisticsQueuingAreaPlatformExample;
 import com.cf.logistics.domain.request.CfLogisticsQueuingAreaPlatformQuery;
 import com.cf.logistics.service.CfLogisticsQueuingAreaPlatformService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsQueuingAreaPlatformServiceImpl implements CfLogisticsQueuingAreaPlatformService {
 
@@ -28,24 +31,24 @@ public class CfLogisticsQueuingAreaPlatformServiceImpl implements CfLogisticsQue
     @Override
     public CfLogisticsQueuingAreaPlatform add(CfLogisticsQueuingAreaPlatform cfLogisticsQueuingAreaPlatform) {
         cfLogisticsQueuingAreaPlatform.setId(idWorker.nextLongId());
-        cfLogisticsQueuingAreaPlatformMapper.insertSelective(cfLogisticsQueuingAreaPlatform);
+        cfLogisticsQueuingAreaPlatformMapper.insert(cfLogisticsQueuingAreaPlatform);
         return cfLogisticsQueuingAreaPlatform;
     }
 
     @Override
     public CfLogisticsQueuingAreaPlatform update(CfLogisticsQueuingAreaPlatform cfLogisticsQueuingAreaPlatform) {
-        cfLogisticsQueuingAreaPlatformMapper.updateByPrimaryKeySelective(cfLogisticsQueuingAreaPlatform);
+        cfLogisticsQueuingAreaPlatformMapper.updateById(cfLogisticsQueuingAreaPlatform);
         return cfLogisticsQueuingAreaPlatform;
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfLogisticsQueuingAreaPlatformMapper.deleteByPrimaryKey(id);
+        return cfLogisticsQueuingAreaPlatformMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsQueuingAreaPlatform findById(Long id) {
-        return cfLogisticsQueuingAreaPlatformMapper.selectByPrimaryKey(id);
+        return cfLogisticsQueuingAreaPlatformMapper.selectById(id);
     }
 
     @Override
@@ -61,15 +64,15 @@ public class CfLogisticsQueuingAreaPlatformServiceImpl implements CfLogisticsQue
     }
 
     @Override
-    public CfLogisticsQueuingAreaPlatformExample getExampleByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery) {
-        CfLogisticsQueuingAreaPlatformExample cfLogisticsQueuingAreaPlatformExample = new CfLogisticsQueuingAreaPlatformExample();
-        CfLogisticsQueuingAreaPlatformExample.Criteria criteria = cfLogisticsQueuingAreaPlatformExample.createCriteria();
+    public QueryWrapper<CfLogisticsQueuingAreaPlatform> getExampleByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery) {
+        QueryWrapper<CfLogisticsQueuingAreaPlatform> cfLogisticsQueuingAreaPlatformExample = Wrappers.query();
+        QueryWrapper<CfLogisticsQueuingAreaPlatform> criteria = cfLogisticsQueuingAreaPlatformExample;
 
         if(cfLogisticsQueuingAreaPlatformQuery.getLogisticsStorehousePlatformIds()!=null && cfLogisticsQueuingAreaPlatformQuery.getLogisticsStorehousePlatformIds().size()>0){
-            criteria.andLogisticsStorehousePlatformIdIn(cfLogisticsQueuingAreaPlatformQuery.getLogisticsStorehousePlatformIds());
+            criteria.in("logistics_storehouse_platform_id", cfLogisticsQueuingAreaPlatformQuery.getLogisticsStorehousePlatformIds());
         }
         if(StringUtils.isNotEmpty(cfLogisticsQueuingAreaPlatformQuery.getOrderBy())){
-            cfLogisticsQueuingAreaPlatformExample.setOrderByClause(cfLogisticsQueuingAreaPlatformQuery.getOrderBy());
+            cfLogisticsQueuingAreaPlatformExample.last("order by " + cfLogisticsQueuingAreaPlatformQuery.getOrderBy());
         }
         if(cfLogisticsQueuingAreaPlatformQuery.getPage()!=null && cfLogisticsQueuingAreaPlatformQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsQueuingAreaPlatformQuery.getPage(), cfLogisticsQueuingAreaPlatformQuery.getSize());
@@ -79,14 +82,14 @@ public class CfLogisticsQueuingAreaPlatformServiceImpl implements CfLogisticsQue
 
     @Override
     public List<CfLogisticsQueuingAreaPlatform> getListByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery) {
-        return cfLogisticsQueuingAreaPlatformMapper.selectByExample(getExampleByQuery(cfLogisticsQueuingAreaPlatformQuery));
+        return cfLogisticsQueuingAreaPlatformMapper.selectList(getExampleByQuery(cfLogisticsQueuingAreaPlatformQuery));
     }
 
     @Override
     public Integer countByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery) {
         cfLogisticsQueuingAreaPlatformQuery.setPage(null);
         cfLogisticsQueuingAreaPlatformQuery.setOrderBy(null);
-        return cfLogisticsQueuingAreaPlatformMapper.countByExample(getExampleByQuery(cfLogisticsQueuingAreaPlatformQuery));
+        return cfLogisticsQueuingAreaPlatformMapper.selectCount(getExampleByQuery(cfLogisticsQueuingAreaPlatformQuery)).intValue();
     }
 
     @Override

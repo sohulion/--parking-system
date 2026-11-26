@@ -7,7 +7,7 @@ import com.cf.pay.admin.swagger.CfTaxAccountSwagger;
 import com.cf.pay.domain.CfTaxAccount;
 import com.cf.pay.domain.request.CfTaxAccountForm;
 import com.cf.pay.service.CfTaxAccountService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -26,7 +26,7 @@ import java.util.Map;
 @Validated
 public class CfTaxAccountController implements CfTaxAccountSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfTaxAccountService cfTaxAccountService;
 
     @Override

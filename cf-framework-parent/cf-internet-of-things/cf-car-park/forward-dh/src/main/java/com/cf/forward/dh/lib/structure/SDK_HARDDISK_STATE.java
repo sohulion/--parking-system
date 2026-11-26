@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 设备硬盘信息
- * @date 2021/1/27
+ * @date 2026/11/23 17:34
  */
 public class SDK_HARDDISK_STATE extends NetSDKLib.SdkStructure {
   /** 个数 */

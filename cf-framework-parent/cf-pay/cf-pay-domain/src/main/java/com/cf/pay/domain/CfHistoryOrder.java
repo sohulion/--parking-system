@@ -1,9 +1,16 @@
 package com.cf.pay.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_history_order")
 public class CfHistoryOrder implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String shopId;

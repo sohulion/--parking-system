@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 服务类型
  *
  * @author ： 47040
- * @since ： Created in 2020/8/13 10:22
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_VIDEOINPUTS_SERVICE_TYPE {
 

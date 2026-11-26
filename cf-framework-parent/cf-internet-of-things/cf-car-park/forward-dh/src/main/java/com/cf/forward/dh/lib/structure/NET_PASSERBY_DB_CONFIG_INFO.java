@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_PASSERBY_DB_OVERWRITE_TYPE;
  * @author 47081
  * @version 1.0
  * @description 路人库配置(选填)
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_PASSERBY_DB_CONFIG_INFO extends NetSDKLib.SdkStructure {
   /** 路人库最大注册数目 */

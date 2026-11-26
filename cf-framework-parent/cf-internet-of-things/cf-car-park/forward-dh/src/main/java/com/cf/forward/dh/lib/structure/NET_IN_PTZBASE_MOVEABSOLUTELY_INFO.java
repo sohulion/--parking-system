@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @description:
  * @author: 251589
- * @time: 2020/11/17 19:41
+ * @time: 2026/11/23 17:34
  */
 public class NET_IN_PTZBASE_MOVEABSOLUTELY_INFO extends NetSDKLib.SdkStructure {
 

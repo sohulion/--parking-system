@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfRoleAuth;
-import com.cf.ucenter.domain.CfRoleAuthExample;
 import com.cf.ucenter.request.CfRoleAuthQuery;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public interface CfRoleAuthService {
 
     Integer deleteByQuery(CfRoleAuthQuery cfRoleAuthQuery);
 
-    CfRoleAuthExample getExampleByQuery(CfRoleAuthQuery cfRoleAuthQuery);
+    QueryWrapper<CfRoleAuth> getExampleByQuery(CfRoleAuthQuery cfRoleAuthQuery);
 
     List<CfRoleAuth> getListByQuery(CfRoleAuthQuery cfRoleAuthQuery);
 

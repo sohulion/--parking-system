@@ -11,7 +11,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.MAX_PASSWORD
  * @author 47081
  * @version 1.0
  * @description 门禁基本配置
- * @date 2021/2/7
+ * @date 2026/11/23 17:34
  */
 public class CFG_ACCESS_GENERAL_INFO extends NetSDKLib.SdkStructure {
   /** 开门音频文件路径 */

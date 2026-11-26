@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarPark;
-import com.cf.carpark.domain.CfCarParkExample;
 import com.cf.carpark.domain.CfCarParkFinanceReport;
 import com.cf.carpark.domain.request.CfCarParkQuery;
 import com.cf.carpark.domain.request.CfCarParkUseLogQuery;
@@ -17,7 +18,7 @@ import java.util.Map;
  *
  * @ClassName CfCarParkService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/3/13/013 11:22
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkService {
@@ -106,7 +107,7 @@ public interface CfCarParkService {
      * @param cfCarParkQuery
      * @return
      */
-    CfCarParkExample getExampleByQuery(CfCarParkQuery cfCarParkQuery);
+    QueryWrapper<CfCarPark> getExampleByQuery(CfCarParkQuery cfCarParkQuery);
 
     List<CfCarPark> selectContalDistanceListByQuery(CfCarParkQuery cfCarParkQuery);
 

@@ -10,7 +10,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * \else
  * 太阳能蓄电池信息
  * \endif
- * @date 2020/8/11
+ * @date 2026/11/23 17:34
  */
 public class SOLARCELL_BATTERY_INFO extends NetSDKLib.SdkStructure {
 

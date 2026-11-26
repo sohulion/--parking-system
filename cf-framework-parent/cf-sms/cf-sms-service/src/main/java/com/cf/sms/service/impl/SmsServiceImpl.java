@@ -30,8 +30,8 @@ import com.tencentcloudapi.common.Credential;
 import com.tencentcloudapi.common.profile.ClientProfile;
 import com.tencentcloudapi.common.profile.HttpProfile;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
@@ -43,10 +43,10 @@ import java.util.concurrent.TimeUnit;
  *
  * @ClassName SmsServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/25/025 22:50
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 public class SmsServiceImpl implements SmsService {
 
     @Autowired
@@ -55,7 +55,7 @@ public class SmsServiceImpl implements SmsService {
     private IdWorker idWorker;
     @Autowired
     StringRedisTemplate stringRedisTemplate;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
 
     @Override

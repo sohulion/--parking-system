@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_UPLOAD_FLAG;
  * @author 47081
  * @version 1.0
  * @description 客户端信息
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_UPLOAD_CLIENT_INFO extends NetSDKLib.SdkStructure {
   /** 平台客户端的标识，当前是IPv4地址或者MAC地址 */

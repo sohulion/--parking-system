@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib.NET_POINT;
 /**
  * @author 251823
  * @description 事件类型 DEV_EVENT_STREET_SUNCURE_INFO (沿街晾晒事件)对应的数据块描述信息
- * @date 2020/11/06
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_STREET_SUNCURE_INFO extends NetSDKLib.SdkStructure {
 

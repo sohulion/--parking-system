@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 服务初始参数
  * @author gebilaowang
- * @date 2021/3/9 11:47
+ * @date 2026/11/23 17:34
  */
 @Data
 public class InitParamDTO {

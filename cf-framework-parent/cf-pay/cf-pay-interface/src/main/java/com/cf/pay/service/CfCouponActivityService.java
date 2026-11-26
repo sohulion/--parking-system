@@ -1,5 +1,7 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.*;
 import com.cf.pay.domain.CfCouponActivity;
 import com.cf.pay.domain.request.CfCouponActivityQuery;
@@ -19,7 +21,7 @@ public interface CfCouponActivityService {
      */
     public List<CfCouponActivity> getListByQuery(CfCouponActivityQuery cfCouponActivityQuery);
 
-    public CfCouponActivityExample getExampleByQuery(CfCouponActivityQuery cfCouponActivityQuery);
+    public QueryWrapper<CfCouponActivity> getExampleByQuery(CfCouponActivityQuery cfCouponActivityQuery);
 
     public Integer countByQuery(CfCouponActivityQuery cfCouponActivityQuery);
 

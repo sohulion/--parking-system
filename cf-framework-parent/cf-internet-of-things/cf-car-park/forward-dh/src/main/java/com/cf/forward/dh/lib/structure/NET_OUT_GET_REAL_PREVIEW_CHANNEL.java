@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PREVIEW_CHANNEL_NUM;
  * 获取真实预览通道号 出参 {@link NetSDKLib#CLIENT_GetRealPreviewChannel}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/18 10:00
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_GET_REAL_PREVIEW_CHANNEL extends NetSDKLib.SdkStructure {
     /**

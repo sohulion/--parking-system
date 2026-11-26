@@ -1,11 +1,18 @@
 package com.cf.logistics.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 
+@TableName("cf_logistics_car_type")
 public class CfLogisticsCarType implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
 
     private String carName;

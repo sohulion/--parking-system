@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfAccessTokenManage;
-import com.cf.ucenter.domain.CfAccessTokenManageExample;
 import com.cf.ucenter.domain.CfThirdPartyPlatformApplication;
 import com.cf.ucenter.request.CfAccessTokenManageQuery;
 
@@ -23,7 +24,7 @@ public interface CfAccessTokenManageService {
 
     Integer countByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery);
 
-    CfAccessTokenManageExample getExampleByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery);
+    QueryWrapper<CfAccessTokenManage> getExampleByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery);
 
     /**
      * 获取微信AccessToken

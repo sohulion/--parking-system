@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 车辆种类划分类型
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public enum EM_VEHICLE_TYPE_SPLIT {
 	// 未知

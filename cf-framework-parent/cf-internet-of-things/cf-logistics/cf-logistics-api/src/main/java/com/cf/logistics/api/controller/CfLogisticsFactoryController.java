@@ -11,12 +11,12 @@ import com.cf.logistics.domain.request.CfLogisticsFactoryQuery;
 import com.cf.logistics.service.CfLogisticsFactoryService;
 import com.cf.ucenter.domain.CfUser;
 import com.cf.ucenter.service.CfUserService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
@@ -25,9 +25,9 @@ import java.util.List;
 @CrossOrigin
 public class CfLogisticsFactoryController implements CfLogisticsFactorySwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfLogisticsFactoryService cfLogisticsFactoryService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
     @Autowired
     protected HttpServletRequest request;

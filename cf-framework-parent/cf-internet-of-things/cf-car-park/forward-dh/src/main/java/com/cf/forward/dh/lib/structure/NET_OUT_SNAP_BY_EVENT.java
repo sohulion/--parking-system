@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 入参 {@link NET_IN_SNAP_BY_EVENT}
  *
  * @author 47040
- * @since Created in 2020/11/18 17:29
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_OUT_SNAP_BY_EVENT extends NetSDKLib.SdkStructure {
     /**

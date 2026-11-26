@@ -1,12 +1,19 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.cf.ucenter.domain.CfUser;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 
+@TableName("cf_car_park_visit")
 public class CfCarParkVisit implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long carParkId;
@@ -35,10 +42,13 @@ public class CfCarParkVisit implements Serializable {
 
     private String reason;
 
+    @TableField(exist = false)
     private CfCarPark cfCarPark;
 
+    @TableField(exist = false)
     private CfUser fromUser;
 
+    @TableField(exist = false)
     private CfUser toUser;
 
     private static final long serialVersionUID = 1L;

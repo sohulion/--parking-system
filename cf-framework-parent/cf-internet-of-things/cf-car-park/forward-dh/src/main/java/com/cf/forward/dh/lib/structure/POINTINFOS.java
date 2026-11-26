@@ -10,7 +10,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_MAX_POLYGON_NUM;
  * PTZ景物点信息
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 15:56
+ * @since ： Created in 2026/11/23 17:35
  */
 public class POINTINFOS extends NetSDKLib.SdkStructure {
     /**

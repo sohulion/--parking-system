@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 接口 {@link NetSDKLib#CLIENT_ScenicSpotGetCaps}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 16:30
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_SCENICSPOT_GETCAPS_INFO extends NetSDKLib.SdkStructure {
     /**

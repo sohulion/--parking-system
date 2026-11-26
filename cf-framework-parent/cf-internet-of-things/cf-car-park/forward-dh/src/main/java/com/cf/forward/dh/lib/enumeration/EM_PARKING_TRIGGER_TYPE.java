@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 车位抓拍触发类型
  *
  * @author 47040
- * @since Created in 2020/11/18 15:06
+ * @since Created in 2026/11/23 17:35
  */
 public enum EM_PARKING_TRIGGER_TYPE {
     /**

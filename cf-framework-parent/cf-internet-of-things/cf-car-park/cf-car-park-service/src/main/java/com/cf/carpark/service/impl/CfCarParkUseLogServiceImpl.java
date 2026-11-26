@@ -1,5 +1,9 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -27,12 +31,15 @@ import com.cf.chat.service.CfUserMessageService;
 import com.cf.file.domain.FileSystem;
 import com.cf.file.service.FileSystemService;
 import com.cf.framework.domain.carpark.response.CarParkCode;
+import com.cf.framework.domain.pay.PayCode;
 import com.cf.framework.domain.report.CountByDay;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.*;
+import com.cf.pay.domain.CfCoupon;
 import com.cf.pay.domain.CfOrder;
 import com.cf.pay.domain.request.CfOrderQuery;
+import com.cf.pay.domain.type.CouponScenes;
 import com.cf.pay.domain.type.GoodsType;
 import com.cf.pay.domain.type.PayStatus;
 import com.cf.pay.service.CfCouponService;
@@ -51,8 +58,8 @@ import com.cf.ucenter.service.CfWeixinConfigService;
 import com.cf.ucenter.wxtools.WeiXinConfigUtils;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,23 +71,23 @@ import java.util.*;
  *
  * @ClassName CfCarParkUseLogServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/1/001 15:26
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
     @Autowired
     CfCarParkUseLogMapper cfCarParkUseLogMapper;
     @Autowired
     IdWorker idWorker;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private FileSystemService fileSystemService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfRoleService cfRoleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserRoleService cfUserRoleService;
     @Autowired
     private CfCarParkDeviceService cfCarParkDeviceService;
@@ -105,15 +112,15 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
     @Autowired
     private CfCarParkPackageService cfCarParkPackageService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponService cfCouponService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserMessageService cfUserMessageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfQrCodeService cfQrCodeService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfSystemConfigService cfSystemConfigService;
 
     @Override
@@ -133,7 +140,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
         if(cfCarParkUseLog.getId()==null || cfCarParkUseLog.getId().length()<16){
             cfCarParkUseLog.setId(idWorker.nextId());
         }
-        cfCarParkUseLogMapper.insertSelective(cfCarParkUseLog);
+        cfCarParkUseLogMapper.insert(cfCarParkUseLog);
         CfOrder cfOrder = makeCfOrderData(cfCarParkUseLog);
 
 
@@ -150,7 +157,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
 
     @Override
     public Integer delete(String id) {
-        int delete = cfCarParkUseLogMapper.deleteByPrimaryKey(id);
+        int delete = cfCarParkUseLogMapper.deleteById(id);
         if(delete>0){
             CfOrderQuery cfOrderQuery = new CfOrderQuery();
             cfOrderQuery.setGoodsId(id);
@@ -165,7 +172,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
         if(cfCarParkUseLogList==null || cfCarParkUseLogList.size()==0){
             return 0;
         }
-        int delete= cfCarParkUseLogMapper.deleteByExample(getExampleByQuery(cfCarParkUseLogQuery));
+        int delete= cfCarParkUseLogMapper.delete(getExampleByQuery(cfCarParkUseLogQuery));
         if(delete>0){
             CfOrderQuery cfOrderQuery = new CfOrderQuery();
             cfOrderQuery.setGoodsIds(new ArrayList<>());
@@ -179,12 +186,12 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
 
     @Override
     public CfCarParkUseLog forbidRepeatLog(CfCarParkUseLog cfCarParkUseLog) {
-        CfCarParkUseLogExample cfCarParkUseLogExample = new CfCarParkUseLogExample();
-        CfCarParkUseLogExample.Criteria criteria = cfCarParkUseLogExample.createCriteria();
-        criteria.andNumberPlateEqualTo(cfCarParkUseLog.getNumberPlate())
-                .andInTimeEqualTo(cfCarParkUseLog.getInTime())
-                .andPayTimeEqualTo(0L);
-        int i = cfCarParkUseLogMapper.countByExample(cfCarParkUseLogExample);
+        QueryWrapper<CfCarParkUseLog> cfCarParkUseLogExample = Wrappers.query();
+        QueryWrapper<CfCarParkUseLog> criteria = cfCarParkUseLogExample;
+        criteria.eq("number_plate", cfCarParkUseLog.getNumberPlate())
+                .eq("in_time", cfCarParkUseLog.getInTime())
+                .eq("pay_time", 0L);
+        int i = cfCarParkUseLogMapper.selectCount(cfCarParkUseLogExample).intValue();
         if(i>0){
             //最新的记录直接覆盖旧记录
             ExceptionCast.cast(CommonCode.DUPLICATE_DATA);
@@ -195,13 +202,13 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
 
     @Override
     public List<CfCarParkUseLog> getListByQuery(CfCarParkUseLogQuery cfCarParkUseLogQuery) {
-        return cfCarParkUseLogMapper.selectByExample(getExampleByQuery(cfCarParkUseLogQuery));
+        return cfCarParkUseLogMapper.selectList(getExampleByQuery(cfCarParkUseLogQuery));
     }
 
     @Override
     public Integer getCountByQuery(CfCarParkUseLogQuery cfCarParkUseLogQuery) {
         cfCarParkUseLogQuery.setPage(null);
-        return cfCarParkUseLogMapper.countByExample(getExampleByQuery(cfCarParkUseLogQuery));
+        return cfCarParkUseLogMapper.selectCount(getExampleByQuery(cfCarParkUseLogQuery)).intValue();
     }
 
     @Override
@@ -229,104 +236,104 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
     }
 
     @Override
-    public CfCarParkUseLogExample getExampleByQuery(CfCarParkUseLogQuery cfCarParkUseLogQuery) {
-        CfCarParkUseLogExample cfCarParkUseLogExample = new CfCarParkUseLogExample();
-        CfCarParkUseLogExample.Criteria criteria = cfCarParkUseLogExample.createCriteria();
+    public QueryWrapper<CfCarParkUseLog> getExampleByQuery(CfCarParkUseLogQuery cfCarParkUseLogQuery) {
+        QueryWrapper<CfCarParkUseLog> cfCarParkUseLogExample = Wrappers.query();
+        QueryWrapper<CfCarParkUseLog> criteria = cfCarParkUseLogExample;
         if(cfCarParkUseLogQuery.getIds()!=null && cfCarParkUseLogQuery.getIds().size()>0){
-            criteria.andIdIn(cfCarParkUseLogQuery.getIds());
+            criteria.in("id", cfCarParkUseLogQuery.getIds());
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getNumberPlate())){
-            criteria.andNumberPlateEqualTo(cfCarParkUseLogQuery.getNumberPlate());
+            criteria.eq("number_plate", cfCarParkUseLogQuery.getNumberPlate());
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getNumberPlateLK())){
-            criteria.andNumberPlateLike("%"+cfCarParkUseLogQuery.getNumberPlateLK()+"%");
+            criteria.like("number_plate", "%"+cfCarParkUseLogQuery.getNumberPlateLK()+"%");
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getUid())){
-            criteria.andUidEqualTo(cfCarParkUseLogQuery.getUid());
+            criteria.eq("uid", cfCarParkUseLogQuery.getUid());
         }
         if(cfCarParkUseLogQuery.getNumberPlates()!=null && cfCarParkUseLogQuery.getNumberPlates().size()>0){
-            criteria.andNumberPlateIn(cfCarParkUseLogQuery.getNumberPlates());
+            criteria.in("number_plate", cfCarParkUseLogQuery.getNumberPlates());
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getCarParkId())){
-            criteria.andCarParkIdEqualTo(cfCarParkUseLogQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkUseLogQuery.getCarParkId());
         }
         if(cfCarParkUseLogQuery.getCarParkIds()!=null && cfCarParkUseLogQuery.getCarParkIds().size()>0){
-            criteria.andCarParkIdIn(cfCarParkUseLogQuery.getCarParkIds());
+            criteria.in("car_park_id", cfCarParkUseLogQuery.getCarParkIds());
         }
         if(cfCarParkUseLogQuery.getMinSubscribeTime()!=null){
-            criteria.andSubscribeTimeGreaterThanOrEqualTo(cfCarParkUseLogQuery.getMinSubscribeTime());
+            criteria.ge("subscribe_time", cfCarParkUseLogQuery.getMinSubscribeTime());
         }
         if(cfCarParkUseLogQuery.getMaxSubscribeTime()!=null){
-            criteria.andSubscribeTimeLessThanOrEqualTo(cfCarParkUseLogQuery.getMaxSubscribeTime());
+            criteria.le("subscribe_time", cfCarParkUseLogQuery.getMaxSubscribeTime());
         }
         if(cfCarParkUseLogQuery.getMinCancelSubscribeTime()!=null){
-            criteria.andCancelSubscribeTimeGreaterThanOrEqualTo(cfCarParkUseLogQuery.getMinCancelSubscribeTime());
+            criteria.ge("cancel_subscribe_time", cfCarParkUseLogQuery.getMinCancelSubscribeTime());
         }
         if(cfCarParkUseLogQuery.getMaxCancelSubscribeTime()!=null){
-            criteria.andCancelSubscribeTimeLessThanOrEqualTo(cfCarParkUseLogQuery.getMaxCancelSubscribeTime());
+            criteria.le("cancel_subscribe_time", cfCarParkUseLogQuery.getMaxCancelSubscribeTime());
         }
         if(cfCarParkUseLogQuery.getInTime()!=null && cfCarParkUseLogQuery.getInTime()>0){
-            criteria.andInTimeEqualTo(cfCarParkUseLogQuery.getInTime());
+            criteria.eq("in_time", cfCarParkUseLogQuery.getInTime());
         }
         if(cfCarParkUseLogQuery.getMinInTime()!=null && cfCarParkUseLogQuery.getMinInTime()>0){
-            criteria.andInTimeGreaterThanOrEqualTo(cfCarParkUseLogQuery.getMinInTime());
+            criteria.ge("in_time", cfCarParkUseLogQuery.getMinInTime());
         }
         if(cfCarParkUseLogQuery.getMaxInTime()!=null && cfCarParkUseLogQuery.getMaxInTime()>0){
-            criteria.andInTimeLessThanOrEqualTo(cfCarParkUseLogQuery.getMaxInTime());
+            criteria.le("in_time", cfCarParkUseLogQuery.getMaxInTime());
         }
         if(cfCarParkUseLogQuery.getOutTime()!=null){
-            criteria.andOutTimeEqualTo(cfCarParkUseLogQuery.getOutTime());
+            criteria.eq("out_time", cfCarParkUseLogQuery.getOutTime());
         }
         if(cfCarParkUseLogQuery.getMinOutTime()!=null && cfCarParkUseLogQuery.getMinOutTime()>0){
-            criteria.andOutTimeGreaterThanOrEqualTo(cfCarParkUseLogQuery.getMinOutTime());
+            criteria.ge("out_time", cfCarParkUseLogQuery.getMinOutTime());
         }
         if(cfCarParkUseLogQuery.getMaxOutTime()!=null && cfCarParkUseLogQuery.getMaxOutTime()>0){
-            criteria.andOutTimeLessThanOrEqualTo(cfCarParkUseLogQuery.getMaxOutTime());
+            criteria.le("out_time", cfCarParkUseLogQuery.getMaxOutTime());
         }
         if(cfCarParkUseLogQuery.getInReleaseType()!=null){
-            criteria.andInReleaseTypeEqualTo(cfCarParkUseLogQuery.getInReleaseType());
+            criteria.eq("in_release_type", cfCarParkUseLogQuery.getInReleaseType());
         }
         if(cfCarParkUseLogQuery.getOutReleaseType()!=null){
-            criteria.andOutReleaseTypeEqualTo(cfCarParkUseLogQuery.getOutReleaseType());
+            criteria.eq("out_release_type", cfCarParkUseLogQuery.getOutReleaseType());
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getInCheckPointId())){
-            criteria.andInCheckPointIdEqualTo(cfCarParkUseLogQuery.getInCheckPointId());
+            criteria.eq("in_check_point_id", cfCarParkUseLogQuery.getInCheckPointId());
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getOutCheckPointId())){
-            criteria.andOutCheckPointIdEqualTo(cfCarParkUseLogQuery.getOutCheckPointId());
+            criteria.eq("out_check_point_id", cfCarParkUseLogQuery.getOutCheckPointId());
         }
         if(cfCarParkUseLogQuery.getCreateTime()!=null && cfCarParkUseLogQuery.getCreateTime()>0){
-            criteria.andCreateTimeEqualTo(cfCarParkUseLogQuery.getCreateTime());
+            criteria.eq("create_time", cfCarParkUseLogQuery.getCreateTime());
         }
         if(cfCarParkUseLogQuery.getMinCreateTime()!=null && cfCarParkUseLogQuery.getMinCreateTime()>0){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfCarParkUseLogQuery.getMinCreateTime());
+            criteria.ge("create_time", cfCarParkUseLogQuery.getMinCreateTime());
         }
         if(cfCarParkUseLogQuery.getMaxCreateTime()!=null && cfCarParkUseLogQuery.getMaxCreateTime()>0){
-            criteria.andCreateTimeLessThanOrEqualTo(cfCarParkUseLogQuery.getMaxCreateTime());
+            criteria.le("create_time", cfCarParkUseLogQuery.getMaxCreateTime());
         }
         if(cfCarParkUseLogQuery.getPayTime()!=null){
-            criteria.andPayTimeEqualTo(cfCarParkUseLogQuery.getPayTime());
+            criteria.eq("pay_time", cfCarParkUseLogQuery.getPayTime());
         }
         if(cfCarParkUseLogQuery.getMinPayTime()!=null && cfCarParkUseLogQuery.getMinPayTime()>0){
-            criteria.andPayTimeGreaterThanOrEqualTo(cfCarParkUseLogQuery.getMinPayTime());
+            criteria.ge("pay_time", cfCarParkUseLogQuery.getMinPayTime());
         }
         if(cfCarParkUseLogQuery.getMaxPayTime()!=null && cfCarParkUseLogQuery.getMaxPayTime()>0){
-            criteria.andPayTimeLessThanOrEqualTo(cfCarParkUseLogQuery.getMaxPayTime());
+            criteria.le("pay_time", cfCarParkUseLogQuery.getMaxPayTime());
         }
         if(cfCarParkUseLogQuery.getCreatePosition()!=null){
-            criteria.andCreatePositionEqualTo(cfCarParkUseLogQuery.getCreatePosition());
+            criteria.eq("create_position", cfCarParkUseLogQuery.getCreatePosition());
         }
         if(cfCarParkUseLogQuery.getCountFeeStatus()!=null){
-            criteria.andCountFeeStatusEqualTo(cfCarParkUseLogQuery.getCountFeeStatus());
+            criteria.eq("count_fee_status", cfCarParkUseLogQuery.getCountFeeStatus());
         }
         if(cfCarParkUseLogQuery.getCarNumberPlateColor()!=null){
-            criteria.andCarNumberPlateColorEqualTo(cfCarParkUseLogQuery.getCarNumberPlateColor());
+            criteria.eq("car_number_plate_color", cfCarParkUseLogQuery.getCarNumberPlateColor());
         }
         if(cfCarParkUseLogQuery.getVisitUnit()!=null){
-            criteria.andVisitUnitEqualTo(cfCarParkUseLogQuery.getVisitUnit());
+            criteria.eq("visit_unit", cfCarParkUseLogQuery.getVisitUnit());
         }
         if(StringUtils.isNotEmpty(cfCarParkUseLogQuery.getOrderBy())){
-            cfCarParkUseLogExample.setOrderByClause(cfCarParkUseLogQuery.getOrderBy());
+            cfCarParkUseLogExample.last("order by " + cfCarParkUseLogQuery.getOrderBy());
         }
         if(cfCarParkUseLogQuery.getPage()!=null && cfCarParkUseLogQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkUseLogQuery.getPage(), cfCarParkUseLogQuery.getSize());
@@ -345,7 +352,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
         if(cfCarParkUseLog.getUid()==null){
             cfCarParkUseLog.setUid("");
         }
-        cfCarParkUseLogMapper.updateByPrimaryKey(cfCarParkUseLog);
+        cfCarParkUseLogMapper.updateById(cfCarParkUseLog);
         if(StringUtils.isNotEmpty(cfCarParkUseLog.getOutHandleUid())){
             CfOrder cfOrder = new CfOrder();
             cfOrder.setHandleUid(cfCarParkUseLog.getOutHandleUid());
@@ -358,13 +365,13 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
 
     @Override
     public CfCarParkUseLog updateByPrimaryKeySelective(CfCarParkUseLog cfCarParkUseLog) {
-        cfCarParkUseLogMapper.updateByPrimaryKeySelective(cfCarParkUseLog);
+        cfCarParkUseLogMapper.updateById(cfCarParkUseLog);
         return cfCarParkUseLog;
     }
 
     @Override
     public CfCarParkUseLog findById(String id) {
-        return cfCarParkUseLogMapper.selectByPrimaryKey(id);
+        return cfCarParkUseLogMapper.selectById(id);
     }
 
     @Override
@@ -381,14 +388,160 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
     @Override
     public CfCarParkUseLog checkIsZhenShi911202002050(Map carLogMap) throws Exception
     {
-        //处理臻识相机数据处理解析，自己根据实际情况处理一下
-        return null;
+        CfCarParkUseLog cfCarParkUseLog = new CfCarParkUseLog();
+        String cfCarParkDeviceId = null;
+
+        //判断是否为臻识相机传入的数据
+        ZhenShi911202002050 zhenShi911202002050C = ZhenShi911202002050.class.newInstance();
+        ZhenShi911202002050 zhenShi911202002050 = BeanUtils.deepMapToBean(zhenShi911202002050C.getClass(), carLogMap);
+        String smallImage = "";
+        String bigImage = "";
+        if( StringUtils.isNotEmpty(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getLicense())){
+            if(carLogMap.containsKey("use_base64")){
+                String license = zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getLicense();
+                cfCarParkUseLog.setNumberPlate(new String(Base64.getDecoder().decode(license)));
+            }else{
+                cfCarParkUseLog.setNumberPlate(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getLicense());
+            }
+            cfCarParkUseLog.setCarNumberPlateColor(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getColorType().byteValue());
+//            if(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getCar_brand()!=null){
+//                cfCarParkUseLog.setCarBrand(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getCar_brand().getBrand());
+//            }
+
+            if(StringUtils.isNotEmpty(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImageFragmentFile())){
+                try{
+                    smallImage = uploadNumberPlateImage(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImageFragmentFile(), "Decoder");
+                }catch (Exception e){
+                    //如果图片上传失败，继续执行
+                }
+            }else if(StringUtils.isNotEmpty(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImagePath())){
+                if(carLogMap.containsKey("use_base64")){
+                    smallImage = StringTools.parseURL(new String(Base64.getDecoder().decode(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImageFragmentPath())));
+                }else{
+                    smallImage = zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImagePath().replace(".","_plate.");
+                }
+            }
+            if(StringUtils.isNotEmpty(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImageFile())){
+                try{
+                    bigImage = uploadNumberPlateImage(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImageFile(), "Decoder");
+                }catch (Exception e){
+                    //如果图片上传失败，继续执行
+                }
+            }else if(StringUtils.isNotEmpty(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImagePath())){
+                if(carLogMap.containsKey("use_base64")){
+                    bigImage = StringTools.parseURL(new String(Base64.getDecoder().decode(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImagePath())));
+                }else{
+                    bigImage = zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getImagePath();
+                }
+            }
+        }else{
+            return null;
+        }
+
+        //如果车硬件牌号被加密，进行内部车牌识别算法二次识别
+        if(cfCarParkUseLog.getNumberPlate().length()>15 && StringUtils.isNotEmpty(bigImage)){
+            List<CfWeixinConfig> cfWeixinConfigs = cfWeixinConfigService.getWeiXinLoginConfigragtion("ali_oss");
+            String endpoint = WeiXinConfigUtils.getWeiXinConfigragtionByEnName("endpoint", cfWeixinConfigs);
+            String bucketName = WeiXinConfigUtils.getWeiXinConfigragtionByEnName("bucket_name", cfWeixinConfigs);
+            String numberPlateOcr = cfCarParkOcrService.AliNumberPlateOcr("https://" + bucketName + "." + endpoint + "/" + bigImage);
+            cfCarParkUseLog.setNumberPlate(numberPlateOcr);
+        }
+
+        //获取相机
+        CfCarParkDevice cfCarParkDevice = null;
+        if(carLogMap.containsKey("cfCarParkDeviceId")){
+            cfCarParkDevice = cfCarParkDeviceService.findById(carLogMap.get("cfCarParkDeviceId").toString(), false);
+        }else{
+            cfCarParkDevice = cfCarParkDeviceService.findByCode(zhenShi911202002050.getAlarmInfoPlate().getSerialno(), false);
+        }
+        cfCarParkUseLog.setCfCarParkDevice(cfCarParkDevice);
+        if(cfCarParkDevice.getDirection().equals(CarDirection.IN)){
+            cfCarParkUseLog.setInCheckPointId(cfCarParkDevice.getCheckpointId());
+        }else if(cfCarParkDevice.getDirection().equals(CarDirection.OUT)){
+            cfCarParkUseLog.setOutCheckPointId(cfCarParkDevice.getCheckpointId());
+        }
+
+        CfCarParkUseLog carParkUseLog = checkExistsSubscribeLog(cfCarParkUseLog);
+        if(carParkUseLog!=null){
+            return carParkUseLog;
+        }
+        Long inOrOutTime = System.currentTimeMillis();
+        if(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getTimeStamp()!=null){
+            inOrOutTime = (Integer.valueOf(zhenShi911202002050.getAlarmInfoPlate().getResult().getPlateResult().getTimeStamp().getTimeval().getSec()))*1000L;
+        }
+        return handleUseLogByDevicePushData(cfCarParkUseLog, cfCarParkDevice, inOrOutTime, smallImage, bigImage);
     }
 
     @Override
     public CfCarParkUseLog checkIsHuaXia(Map carLogMap) throws Exception {
-        //处理华夏相机数据处理解析，自己根据实际情况处理一下
-        return null;
+        CfCarParkUseLog cfCarParkUseLog = new CfCarParkUseLog();
+        HuaXia huaXia = BeanUtils.deepMapToBean(HuaXia.class.newInstance().getClass(), carLogMap);
+        cfCarParkUseLog.setParkingSpaceNumber(huaXia.getBerthcode());
+        String smallImage = "";
+        String bigImage = "";
+        if( StringUtils.isNotEmpty(huaXia.getCar_plate()) || StringUtils.isNotEmpty(huaXia.getPlate_num()) ){
+            if(StringUtils.isNotEmpty(huaXia.getCar_plate())){
+                cfCarParkUseLog.setNumberPlate(huaXia.getCar_plate());
+            }else{
+                cfCarParkUseLog.setNumberPlate(huaXia.getPlate_num());
+            }
+            if(StringUtils.isNotEmpty(huaXia.getCloseup_pic())){
+                try{
+                    smallImage = uploadNumberPlateImage(huaXia.getCloseup_pic(), "UrlDecoder");
+                }catch (Exception e){
+                    e.printStackTrace();
+                    //如果图片上传失败，继续执行
+                }
+            }
+            if(StringUtils.isNotEmpty(huaXia.getPicture())){
+                try{
+                    bigImage = uploadNumberPlateImage(huaXia.getPicture(), "UrlDecoder");
+                }catch (Exception e){
+                    e.printStackTrace();
+                    //如果图片上传失败，继续执行
+                }
+            }
+            if(StringUtils.isNotEmpty(huaXia.getSmallImagePath())){
+                smallImage = huaXia.getSmallImagePath();
+            }
+            if(StringUtils.isNotEmpty(huaXia.getBigImagePath())){
+                smallImage = huaXia.getBigImagePath();
+            }
+            if(carLogMap.containsKey("bigImagePath") && StringUtils.isNotEmpty(carLogMap.get("bigImagePath").toString())){
+                bigImage = carLogMap.get("bigImagePath").toString();
+            }
+        }else{
+            return null;
+        }
+
+        //如果车硬件牌号被加密，进行内部车牌识别算法二次识别
+        if(cfCarParkUseLog.getNumberPlate().length()>15 && StringUtils.isNotEmpty(bigImage)){
+            List<CfWeixinConfig> cfWeixinConfigs = cfWeixinConfigService.getWeiXinLoginConfigragtion("ali_oss");
+            String endpoint = WeiXinConfigUtils.getWeiXinConfigragtionByEnName("endpoint", cfWeixinConfigs);
+            String bucketName = WeiXinConfigUtils.getWeiXinConfigragtionByEnName("bucket_name", cfWeixinConfigs);
+            String numberPlateOcr = cfCarParkOcrService.AliNumberPlateOcr("https://" + bucketName + "." + endpoint + "/" + bigImage);
+            cfCarParkUseLog.setNumberPlate(numberPlateOcr);
+        }
+
+        //获取相机
+        String barCode = StringUtils.isNotEmpty(huaXia.getCamera_id()) ? huaXia.getCamera_id() : huaXia.getCam_id();
+
+        CfCarParkDevice cfCarParkDevice = null;
+        if(carLogMap.containsKey("cfCarParkDeviceId")){
+            cfCarParkDevice = cfCarParkDeviceService.findById(carLogMap.get("cfCarParkDeviceId").toString(), false);
+        }else{
+            cfCarParkDevice = cfCarParkDeviceService.findByCode(barCode, false);
+        }
+
+        cfCarParkUseLog.setCfCarParkDevice(cfCarParkDevice);
+        if(cfCarParkDevice.getDirection().equals(CarDirection.IN)){
+            cfCarParkUseLog.setInCheckPointId(cfCarParkDevice.getCheckpointId());
+        }else if(cfCarParkDevice.getDirection().equals(CarDirection.OUT)){
+            cfCarParkUseLog.setOutCheckPointId(cfCarParkDevice.getCheckpointId());
+        }
+
+        Long inOrOutTime = (Integer.valueOf(huaXia.getStart_time()))*1000L;
+        return handleUseLogByDevicePushData(cfCarParkUseLog, cfCarParkDevice, inOrOutTime, smallImage, bigImage);
     }
 
     @Override
@@ -572,11 +725,19 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
                         zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setInfo("fail");
                     }
                 }
-                String model = cfCarParkDevice.getModel();
-                if( model!=null && cfCarParkDevice.getLinkMode().equals("mqtt") && StringUtils.isNumeric(model.substring((model.indexOf("-"))+1)) && new Integer(model.substring((model.indexOf("-"))+1)).intValue()>=202210285 ){
-                    //说明是较新的SDK版本，mqtt要单独做处理
-                    //新版臻识相机下发 mqtt  485数据，请自己根据实际情况处理
-                }
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("id", StringTools.getRandomString(null,16));
+                jsonObject.put("sn", serialno);
+                jsonObject.put("name", "serial_data");
+                jsonObject.put("version", "1.0");
+                jsonObject.put("timestamp", System.currentTimeMillis()/1000);
+                JSONObject payload = new JSONObject();
+                payload.put("type","serial_data");
+                JSONObject body = new JSONObject();
+                body.put("serialData",zhenShiResponse911202002050.getResponse_AlarmInfoPlate().getSerialData());
+                payload.put("body",body);
+                jsonObject.put("payload", payload);
+                zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setIs_pay(jsonObject.toString());
                 return zhenShiResponse911202002050;
             }else if(carLogMap.containsKey("alarm_info") && carLogMap.containsKey("bg_img") && carLogMap.containsKey("device_info")){
                 //路内相机
@@ -860,8 +1021,541 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
 
         CfCarParkCarLimit cfCarParkCarLimit = null;
 
-        //根据甲方需求，处理你获取停车记录之后的业务
+        //判断是否为无牌车
+        if(cfCarParkUseLog.getNumberPlate().equals("无牌车")){
+            CfCarParkCarLimitQuery cfCarParkCarLimitQuery = new CfCarParkCarLimitQuery();
+            cfCarParkCarLimitQuery.setCarTypeKey("unlicensed_car");
+            cfCarParkCarLimitQuery.setCarParkId(cfCarParkUseLog.getCarParkId());
+            List<CfCarParkCarLimit> cfCarParkCarLimits = cfCarParkCarLimitService.getListByQuery(cfCarParkCarLimitQuery);
+            if(cfCarParkCarLimits!=null && cfCarParkCarLimits.size()>0){
+                cfCarParkCarLimit = cfCarParkCarLimits.get(0);
+            }
+        }else{
+            cfCarParkCarLimit = cfCarParkCarLimitService.getCarTypeLimit(cfCarParkUseLog.getNumberPlate(), cfCarParkUseLog.getCarParkId());
+        }
 
+        CfCarPark cfCarPark = cfCarParkService.findById(cfCarParkUseLog.getCarParkId(), false);
+        cfCarParkUseLog.setCfCarPark(cfCarPark);
+
+        cfCarParkUseLog.setCarType("temporary_car");
+        if(cfCarParkCarLimit!=null){
+            //设置车辆类型
+            cfCarParkUseLog.setCarType(cfCarParkCarLimit.getCarTypeKey());
+        }else if(cfCarPark.getNumberPlateColorToCarType()==(byte)1 && cfCarParkUseLog.getCarNumberPlateColor()!=null && cfCarParkUseLog.getCarNumberPlateColor()!=(byte)0){
+            CfCarParkCarLimitQuery cfCarParkCarLimitQuery = new CfCarParkCarLimitQuery();
+            switch (cfCarParkUseLog.getCarNumberPlateColor()){
+                case (byte)1:
+                    cfCarParkCarLimitQuery.setCarTypeKey("blue_number_plate_car");  //蓝牌车
+                    break;
+                case (byte)2:
+                    cfCarParkCarLimitQuery.setCarTypeKey("yellow_number_plate_car");    //黄牌车
+                    break;
+                case (byte)3:
+                    cfCarParkCarLimitQuery.setCarTypeKey("white_number_plate_car"); //白牌车
+                    break;
+                case (byte)4:
+                    cfCarParkCarLimitQuery.setCarTypeKey("block_number_plate_car"); //黑牌车
+                    break;
+                case (byte)5:
+                    cfCarParkCarLimitQuery.setCarTypeKey("green_number_plate_car"); //绿牌车
+                    break;
+            }
+            cfCarParkCarLimitQuery.setCarParkId(cfCarParkUseLog.getCarParkId());
+            cfCarParkCarLimitQuery.setPage(1);
+            cfCarParkCarLimitQuery.setSize(1);
+            List<CfCarParkCarLimit> cfCarParkCarLimits = cfCarParkCarLimitService.getListByQuery(cfCarParkCarLimitQuery);
+            if(cfCarParkCarLimits!=null && cfCarParkCarLimits.size()>0){
+                cfCarParkCarLimit = cfCarParkCarLimits.get(0);
+                cfCarParkUseLog.setCfCarParkCarLimit(cfCarParkCarLimit);
+                cfCarParkUseLog.setCarType(cfCarParkCarLimitQuery.getCarTypeKey());
+            }
+        }
+
+        if(cfCarParkUseLog!=null){
+            //将数据推送到及时通讯消息端
+            CfCarParkCheckpoint cfCarParkCheckpoint = null;
+            if(cfCarParkUseLog.getOutTime()==null){
+                cfCarParkUseLog.setOutTime(0L);
+            }
+            if(cfCarParkUseLog.getOutTime()>0){
+                cfCarParkCheckpoint = cfCarParkCheckpointService.findById(cfCarParkUseLog.getOutCheckPointId(), false);
+                cfCarParkUseLog.setOutHandleUid(cfCarParkCheckpoint.getDutyUid());
+                if(cfCarParkUseLog.getInHandleUid()==null){
+                    cfCarParkUseLog.setInHandleUid("");
+                }
+            }else{
+                cfCarParkCheckpoint = cfCarParkCheckpointService.findById(cfCarParkUseLog.getInCheckPointId(), false);
+                cfCarParkUseLog.setInHandleUid(cfCarParkCheckpoint.getDutyUid());
+                if(cfCarParkUseLog.getOutHandleUid()==null){
+                    cfCarParkUseLog.setOutHandleUid("");
+                }
+            }
+
+
+            Long inTime = cfCarParkUseLog.getInTime();
+            if(inTime==null){
+                cfCarParkUseLog.setInTime(0L);
+            }
+
+            Long outTime = cfCarParkUseLog.getOutTime();
+            if(outTime==null){
+                cfCarParkUseLog.setOutTime(0L);
+            }
+            if(outTime>0){
+                cfCarParkUseLog.setOutTime(System.currentTimeMillis());
+            }
+
+            //判断该车辆是否为月卡车
+            CfCarParkPackageQuery cfCarParkPackageQuery = new CfCarParkPackageQuery();
+            cfCarParkPackageQuery.setNumberPlate(cfCarParkUseLog.getNumberPlate());
+            cfCarParkPackageQuery.setCarParkId(cfCarParkUseLog.getCarParkId());
+            cfCarParkPackageQuery.setOrderBy("end_time desc");
+            String showCarTypeName = "临时车";
+            String voiceCarTypeName = "临时车";
+            List<CfCarParkPackage> cfCarParkPackageList = cfCarParkPackageService.getListByQuery(cfCarParkPackageQuery);
+            //如果套餐为特殊车辆套餐，禁止按正常套餐资格给其使用，该车辆仅享受特殊车辆待遇
+            if(cfCarParkPackageList!=null && cfCarParkPackageList.size()>0){
+                if(StringUtils.isNotEmpty(cfCarParkPackageList.get(0).getSpecialCarId())){
+                    cfCarParkPackageList = null;
+                }
+            }
+            if(cfCarParkPackageList!=null && cfCarParkPackageList.size()>0){
+                //获取车辆类型
+                CfCarParkCarType cfCarParkCarType = cfCarParkCarTypeService.findByKey(cfCarParkPackageList.get(0).getTypeKey());
+                showCarTypeName = cfCarParkCarType!=null ? "月卡车":showCarTypeName;
+                voiceCarTypeName = cfCarParkCarType!=null ? "月卡车":voiceCarTypeName;
+                if(cfCarParkPackageList.get(0).getEndTime()<System.currentTimeMillis()){
+                    showCarTypeName += "-已过期";
+                    cfCarParkUseLog.setCarStatus(cfCarParkPackageList.get(0).getStatus());
+                }
+                cfCarParkUseLog.setCarType(cfCarParkCarType.getFlagKey());
+//                cfCarParkUseLog.setVisitUnit(cfCarParkPackageList.get(0).getCarOwnerName());
+            }
+
+            PlayRule playRule = null;
+            if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI) || cameraBrand.equals(DeviceBrand.HUA_XIA) || cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(cfCarParkUseLog.getCfCarParkDevice().getPlayContents(), SeriaDataUtils.APPROACH, cfCarParkUseLog.getNumberPlate(), "text", "plaintext");
+            }else{
+                ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+            }
+
+            CfCarParkUseLog fixFeeCfCarParkUseLog = null;
+
+            //进场提示
+            if(cfCarParkUseLog.getInTime()>0 && cfCarParkUseLog.getOutTime()==0){
+                playRule = makeCarInNotice(cfCarPark,cfCarParkUseLog,cfCarParkPackageList,cfCarParkCarLimit,cfCarParkPackageQuery,playRule,cfCarParkCheckpoint,showCarTypeName,voiceCarTypeName,cameraBrand,zhenShiResponse911202002050,huaXiaResponse);
+                cfCarParkCarLimit = cfCarParkUseLog.getCfCarParkCarLimit();
+            }
+
+            CfOrder cfOrder = new CfOrder();
+
+            //将数据推送到及时通讯消息端
+            CfUserMessage cfUserMessage = new CfUserMessage();
+            cfUserMessage.setFromUid("0");
+            cfUserMessage.setToUid(cfCarParkCheckpoint.getDutyUid());
+            cfUserMessage.setGroupId("");
+            if((cfCarParkCheckpoint.getAllowTemporaryCar()==(byte)0 && showCarTypeName.equals("临时车")) || (cfCarParkCheckpoint.getAllowExpiredCar()==(byte)0 && cfCarParkPackageList.size()>0 && cfCarParkPackageList.get(0).getEndTime()<=System.currentTimeMillis())
+                    || (cfCarParkCheckpoint.getAllowPackageCar()==(byte)0 && cfCarParkPackageList.size()>0 && cfCarParkPackageList.get(0).getEndTime()>System.currentTimeMillis())){
+                cfCarParkUseLog.setReleaseNotice("该通道已禁止该类车辆通行");
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "off");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "off");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("off");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+
+            }
+            //进场提示
+            else if(cfCarParkUseLog.getInTime()>0 && cfCarParkUseLog.getOutTime()==0){
+                cfCarParkUseLog.setReleaseNotice(cfCarParkUseLog.getNumberPlate()+" 车辆进场");
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("on");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }else if(cfCarParkUseLog.getInTime()==0 && cfCarParkUseLog.getOutTime()>0){
+                String onOrOff = "off";
+                String outShow = "祝您一路顺风";
+                if(cfCarPark.getAbnormalAutoRelease()==(byte)0){
+                    outShow = "请稍等";
+                    if(cfCarParkUseLog.getNumberPlate().length()>=6){
+                        //匹配可能车辆并推送给岗亭人员
+                        CfCarParkUseLogQuery cfCarParkUseLogQuery = new CfCarParkUseLogQuery();
+                        cfCarParkUseLogQuery.setCarParkId(cfCarParkUseLog.getCarParkId());
+                        cfCarParkUseLogQuery.setOutTime(0l);
+                        cfCarParkUseLogQuery.setMinInTime(System.currentTimeMillis()-172800000);
+                        List<CfCarParkUseLog> cfCarParkUseLogs = new ArrayList<>();
+                        //车位进行位移
+                        for(int i=0; i<=1; i++){
+                            cfCarParkUseLogQuery.setNumberPlateLK(cfCarParkUseLog.getNumberPlate().substring(i+2,i+(cfCarParkUseLog.getNumberPlate().length()-2)));
+                            List<CfCarParkUseLog> carParkUseLogList = getListByQuery(cfCarParkUseLogQuery);
+                            if(carParkUseLogList!=null && carParkUseLogList.size()>0){
+                                for(CfCarParkUseLog carParkUseLog: carParkUseLogList){
+                                    cfCarParkUseLogs.add(carParkUseLog);
+                                }
+                            }
+                        }
+                        if(cfCarParkUseLogs!=null && cfCarParkUseLogs.size()>0){
+                            String fileSourceAddress = cfSystemConfigService.getValueByKey("file_source_address", "http://file.cfeng.wang/");
+                            for (CfCarParkUseLog parkUseLog: cfCarParkUseLogs){
+                                FileUtils.handleFileSourcePrefix(parkUseLog, fileSourceAddress, "inSmallImage");
+                                FileUtils.handleFileSourcePrefix(parkUseLog, fileSourceAddress, "outSmallImage");
+                                FileUtils.handleFileSourcePrefix(parkUseLog, fileSourceAddress, "inBigImage");
+                                FileUtils.handleFileSourcePrefix(parkUseLog, fileSourceAddress, "outBigImage");
+                            }
+                            FileUtils.handleFileSourcePrefix(cfCarParkUseLog, fileSourceAddress, "inSmallImage");
+                            FileUtils.handleFileSourcePrefix(cfCarParkUseLog, fileSourceAddress, "outSmallImage");
+                            FileUtils.handleFileSourcePrefix(cfCarParkUseLog, fileSourceAddress, "inBigImage");
+                            FileUtils.handleFileSourcePrefix(cfCarParkUseLog, fileSourceAddress, "outBigImage");
+
+                            Map<String, Object> msgContests = new HashMap<>();
+                            msgContests.put("before",cfCarParkUseLogs);
+                            cfCarParkUseLog.setId(newestCarParkId);
+                            msgContests.put("now",cfCarParkUseLog);
+                            //推送给岗亭人员
+                            if(StringUtils.isNotEmpty(cfCarParkCheckpoint.getDutyUid())){
+                                executeMessage(msgContests, cfCarParkCheckpoint.getDutyUid(), 6);
+                            }
+                            cfCarParkUseLog.setId(null);
+                        }
+                    }
+                }else{
+                    onOrOff = "on";
+                }
+
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, cfCarParkUseLog.getNumberPlate(), "text", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, showCarTypeName, "text", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, "异常放行", "text", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, outShow, "text", "plaintext");
+
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, cfCarParkUseLog.getNumberPlate(), "voice", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, voiceCarTypeName, "voice", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.ABNORMALOUT, outShow, "voice", "plaintext");
+
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    showByDeviceRows(playRule, cfCarParkUseLog.getCfCarParkDevice(), SeriaDataUtils.ABNORMALOUT);
+                    SeriaDataUtils.setSerialDataZhenshiByPlayRule(zhenShiResponse911202002050, playRule, SeriaDataUtils.ABNORMALOUT,"");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    SeriaDataUtils.setSerialDataHuaXiaByPlayRule(huaXiaResponse, playRule, SeriaDataUtils.ABNORMALOUT,"");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    //不做任何操作
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+
+                cfCarParkUseLog.setReleaseNotice(cfCarParkUseLog.getNumberPlate()+" 车辆 无进场记录放行");
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, onOrOff);
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, onOrOff);
+                }else if(cameraBrand.equals(DeviceBrand.HK) ||cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor(onOrOff);
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+
+            }else if(cfCarParkUseLog.getInTime()>0 && cfCarParkUseLog.getOutTime()>0){
+                //车辆正常出场，判断是否有费用，如果有费用不提示
+                //尝试检查和使用自动缴费(银行扣款或者无感支付)
+                playRule = normalOutHandle(cfCarParkUseLog, fixFeeCfCarParkUseLog, cfCarParkCarLimit, cfOrder, cameraBrand, zhenShiResponse911202002050, huaXiaResponse, hkResponse, playRule, showCarTypeName, voiceCarTypeName, cfCarParkPackageList);
+            }else{
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "off");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "off");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("off");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }
+
+            if(cfCarParkUseLog.getPayTime()>0){
+                CfOrderQuery cfOrderQuery = new CfOrderQuery();
+                cfOrderQuery.setGoodsId(cfCarParkUseLog.getId());
+                List<CfOrder> cfOrders = cfOrderService.getListByQuery(cfOrderQuery);
+                cfOrders.get(0).setPayTime(cfCarParkUseLog.getPayTime());
+                cfOrders.get(0).setStatus(PayStatus.PAID);
+                cfOrderService.update(cfOrders.get(0));
+            }
+
+            if(StringUtils.isEmpty(cfCarParkUseLog.getReleaseNotice()) && fixFeeCfCarParkUseLog==null){
+
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, cfCarParkUseLog.getNumberPlate(), "text", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, showCarTypeName, "text", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, cfOrder.getAmountsPayable()+"", "text", "fee");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, DateUtil.getDifferenceByTimeStamp(cfCarParkUseLog.getInTime(),cfCarParkUseLog.getOutTime()), "text", "duration");
+
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, cfCarParkUseLog.getNumberPlate(), "voice", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, voiceCarTypeName, "voice", "plaintext");
+                playRule = SeriaDataUtils.setSerialDataZhenshiMultiple(JSONObject.toJSONString(playRule), SeriaDataUtils.PAYOUT, cfOrder.getAmountsPayable()+"", "voice", "fee");
+
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    showByDeviceRows(playRule, cfCarParkUseLog.getCfCarParkDevice(), SeriaDataUtils.PAYOUT);
+                    SeriaDataUtils.setSerialDataZhenshiByPlayRule(zhenShiResponse911202002050, playRule, SeriaDataUtils.PAYOUT,"");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    SeriaDataUtils.setSerialDataHuaXiaByPlayRule(huaXiaResponse, playRule, SeriaDataUtils.PAYOUT,"");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    //不做任何操作
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+
+            }
+            if(cfCarParkUseLog.getPayTime()>0){
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("on");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }
+
+            if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setPlateid(cfCarParkUseLog.getId());
+            }
+
+            if((cfCarPark.getLimitParkingSpaceNumber()==(byte)1 && cfCarPark.getStatus()==(byte)1) || (cfCarParkCarLimit!=null && cfCarParkCarLimit.getForbidIn()==(byte)1) || cfCarParkCheckpoint.getStatus()==(byte)1 || (cfCarParkCheckpoint.getAllowTemporaryCar()==(byte)0 && showCarTypeName.equals("临时车")) || (cfCarParkCheckpoint.getAllowExpiredCar()==(byte)0 && cfCarParkPackageList.size()>0 && cfCarParkPackageList.get(0).getEndTime()<=System.currentTimeMillis())) {
+                if(cfCarParkUseLog.getOutTime()==0){
+
+                    //预约到访车辆判断
+                    boolean visitStatus = false;
+                    if(cfCarPark.getVisitProcessMode().byteValue()>(byte)0){
+                        //判断车场开启了预约到访功能，查询该车辆是否有预约
+                        CfCarParkVisitQuery cfCarParkVisitQuery = new CfCarParkVisitQuery();
+                        cfCarParkVisitQuery.setCarParkId(new Long(cfCarParkUseLog.getCarParkId()));
+                        cfCarParkVisitQuery.setPlateNumber(cfCarParkUseLog.getNumberPlate());
+                        cfCarParkVisitQuery.setProcessStatus((byte)1);
+                        CfCarParkVisit updateCarParkVisit = new CfCarParkVisit();
+                        updateCarParkVisit.setProcessStatus((byte)2);
+                        Integer updateByQuery = cfCarParkVisitService.updateByQuery(updateCarParkVisit, cfCarParkVisitQuery);
+                        if(updateByQuery.intValue()>0){
+                            visitStatus = true;
+                        }
+                    }
+                    if(!visitStatus){
+                        //禁止临时车和过期车辆自动入场
+                        if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                            setCameraOpenOrClose(zhenShiResponse911202002050, "off");
+                        }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                            setCameraOpenOrClose(huaXiaResponse, "off");
+                        }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                            hkResponse.setOpenDoor("off");
+                        }else{
+                            ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                        }
+                    }else{
+                        //允许预约到访车辆
+                        if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                            setCameraOpenOrClose(zhenShiResponse911202002050, "on");
+                        }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                            setCameraOpenOrClose(huaXiaResponse, "on");
+                        }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                            hkResponse.setOpenDoor("on");
+                        }else{
+                            ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                        }
+                    }
+                }
+                //如果状态为关闭状态，和禁止通行车辆类型，不播报语音
+                if(cfCarParkCheckpoint.getStatus()==(byte)1 || (cfCarParkCarLimit!=null && cfCarParkCarLimit.getForbidIn()==(byte)1)){
+                    if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                        setCameraOpenOrClose(zhenShiResponse911202002050, "off");
+//                        zhenShiResponse911202002050.getResponse_AlarmInfoPlate().setSerialData(null);
+                    }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                        setCameraOpenOrClose(huaXiaResponse, "off");
+//                        huaXiaResponse.setRs485_data(null);
+                    }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                        hkResponse.setOpenDoor("off");
+//                        hkResponse.setPlayRule(null);
+                    }else{
+                        ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                    }
+                }
+            }else if(cfCarParkUseLog.getOutTime()==0 && cfCarParkCheckpoint.getAllowExpiredCar()==(byte)1 && cfCarParkPackageList!=null && cfCarParkPackageList.size()>0 && cfCarParkPackageList.get(0).getEndTime()<=System.currentTimeMillis()){
+                //允许过期车辆自动入场
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("on");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }
+            //产生费用的套餐车辆禁止出场
+            else if(cfCarParkUseLog.getOutTime()>0 && cfCarParkPackageList!=null && cfCarParkPackageList.size()>0 && cfOrder!=null && cfOrder.getAmountsPayable()!=null && cfOrder.getAmountsPayable().doubleValue()>0){
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "off");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "off");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("off");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }
+
+            //判断特殊车辆是否自动入场开闸
+            if(cfCarParkUseLog.getOutTime()==0 && (cfCarParkCheckpoint.getStatus()==(byte)1 || (cfCarParkCheckpoint.getStatus()==(byte)0 && cfCarParkCarLimit!=null))){
+                String onOrOff = null;
+                if(cfCarParkCarLimit==null){
+                    onOrOff = cfCarParkCheckpoint.getStatus()==(byte)1 ? "off" : "on";
+                }else{
+                    onOrOff = cfCarParkCarLimit.getAutoOpenDoor()==(byte)0 ? "off" : "on";
+                }
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, onOrOff);
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, onOrOff);
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor(onOrOff);
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }
+
+            if(cfCarParkCheckpoint.getStatus()==(byte)0 && cfOrder!=null && StringUtils.isNotEmpty(cfOrder.getCollectionShopId())){
+                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                    setCameraOpenOrClose(zhenShiResponse911202002050, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                    setCameraOpenOrClose(huaXiaResponse, "on");
+                }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                    hkResponse.setOpenDoor("on");
+                }else{
+                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+                }
+            }
+
+            if(!(cfCarParkCheckpoint.getAddForbiddenData()==(byte)0 && ((cfCarParkCheckpoint.getAllowTemporaryCar()==(byte)0 && showCarTypeName.equals("临时车")) || (cfCarParkCheckpoint.getAllowExpiredCar()==(byte)0 && cfCarParkPackageList.size()>0 && cfCarParkPackageList.get(0).getEndTime()<=System.currentTimeMillis())))
+                    && !(cfCarParkCarLimit!=null && cfCarParkCarLimit.getForbidIn()==(byte)1) && cfCarPark.getStatus()==(byte)0){
+                if(cfCarParkUseLog.getOutTime()>0 && cfCarParkUseLog.getPayTime()>0){
+                    cfCarParkUseLog.setOutReleaseType(ReleaseType.AUTO);
+                }
+                if((zhenShiResponse911202002050.getResponse_AlarmInfoPlate().getInfo().equals("ok") || huaXiaResponse.getGpio_data().get(0).equals("on") || hkResponse.getOpenDoor().equals("on")) && cfCarParkUseLog.getInTime()>0 && cfCarParkUseLog.getOutTime()==0){
+                    cfCarParkUseLog.setInReleaseType(ReleaseType.AUTO);
+                }
+                if(StringUtils.isNotEmpty(cfCarParkUseLog.getId())){
+                    cfCarParkUseLog = update(cfCarParkUseLog);
+                }else{
+                    cfCarParkUseLog.setId(newestCarParkId);
+                    cfCarParkUseLog = add(cfCarParkUseLog);
+                }
+                if(cfCarParkUseLog.getInTime()>0 && cfCarParkUseLog.getOutTime()==0){
+                    cfCarParkService.updateUsedParkingSpaceNumber(cfCarParkUseLog.getCarParkId(),1);
+                }else if((zhenShiResponse911202002050.getResponse_AlarmInfoPlate().getInfo().equals("ok") || huaXiaResponse.getGpio_data().get(0).equals("on") || hkResponse.getOpenDoor().equals("on")) && cfCarParkUseLog.getOutTime()>0){
+                    cfCarParkService.updateUsedParkingSpaceNumber(cfCarParkUseLog.getCarParkId(),-1);
+                }
+            }
+
+            //如果该停车场允许下发白名单，且当前车牌刚好是状态正常的，且是非家庭组的，禁止下发开闸命令，避免与本地白名单冲突，造成重复开闸命令多次重叠
+//            if(cfCarPark.getAutoIssuedWhitelist()==(byte)1 && (zhenShiResponse911202002050.getResponse_AlarmInfoPlate().getInfo().equals("ok") || huaXiaResponse.getGpio_data().get(0).equals("on") || hkResponse.getOpenDoor().equals("on")) && cfCarParkPackageList.size()>0 && cfCarParkPackageList.get(0).getEndTime()>=System.currentTimeMillis() && StringUtils.isEmpty(cfCarParkPackageList.get(0).getGroupFlag())){
+//                if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+//                    setCameraOpenOrClose(zhenShiResponse911202002050, "off");
+//                }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+//                    setCameraOpenOrClose(huaXiaResponse, "off");
+//                }else if(cameraBrand.equals(DeviceBrand.HK)){
+//                    hkResponse.setOpenDoor("off");
+//                }else{
+//                    ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+//                }
+//            }
+
+            if(StringUtils.isNotEmpty(cfCarParkCheckpoint.getDutyUid())){
+                if(fixFeeCfCarParkUseLog==null){
+                    sendMessage(cfCarParkUseLog, cfCarParkCheckpoint.getDutyUid(), 1);
+                }else{
+                    if(cfCarParkUseLog!=null){
+                        fixFeeCfCarParkUseLog.setOutCheckPointId(cfCarParkUseLog.getOutCheckPointId());
+                        fixFeeCfCarParkUseLog.setOutHandleUid(cfCarParkUseLog.getOutHandleUid());
+                    }
+                    CfCarParkUseLog parkUseLog = new CfCarParkUseLog();
+                    parkUseLog.setId(fixFeeCfCarParkUseLog.getId());
+                    parkUseLog.setOutCheckPointId(cfCarParkUseLog.getOutCheckPointId());
+                    parkUseLog.setOutHandleUid(cfCarParkUseLog.getOutHandleUid());
+                    updateByPrimaryKeySelective(parkUseLog);
+                    sendMessage(fixFeeCfCarParkUseLog, cfCarParkCheckpoint.getDutyUid(), 1);
+                }
+            }
+            //通知超级管理员 大屏数据
+            CfRoleQuery cfRoleQuery = new CfRoleQuery();
+            cfRoleQuery.setFlagKey("admin");
+            cfRoleQuery.setPage(1);
+            cfRoleQuery.setSize(1);
+            List<CfRole> cfRoleList = cfRoleService.getListByQuery(cfRoleQuery);
+            if(cfRoleList!=null && cfRoleList.size()>0){
+                try {
+                    CfUserRoleQuery cfUserRoleQuery = new CfUserRoleQuery();
+                    cfUserRoleQuery.setRoleId(cfRoleList.get(0).getId());
+                    List<CfUserRole> cfUserRoleList = cfUserRoleService.getListByQuery(cfUserRoleQuery);
+                    if(cfUserRoleList!=null && cfUserRoleList.size()>0){
+                        for (CfUserRole cfUserRole: cfUserRoleList){
+                            cfCarParkUseLog.setCfCarPark(cfCarPark);
+                            sendMessage(cfCarParkUseLog, cfUserRole.getUid(), 1);
+                        }
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+
+
+            //推送LCD屏幕消息
+            if(cfCarParkUseLog.getCfCarParkDevice()!=null && StringUtils.isNotEmpty(cfCarParkUseLog.getCfCarParkDevice().getMacAddress())){
+                Map<String, TextPlay> textPlay = null;
+                if(playRule.getApproach().getTextPlay()!=null && playRule.getApproach().getTextPlay().size()>0){
+                    Map<String, Object> stringObjectMap = (Map<String, Object>) JSONObject.toJSON(playRule.getApproach().getTextPlay().get("1"));
+                    int status = Integer.parseInt(stringObjectMap.get("status").toString());
+                    if(status==1){
+                        textPlay = playRule.getApproach().getTextPlay();
+                    }
+                }
+                if(playRule.getAbnormalOut().getTextPlay()!=null && playRule.getAbnormalOut().getTextPlay().size()>0){
+                    Map<String, Object> stringObjectMap = (Map<String, Object>) JSONObject.toJSON(playRule.getAbnormalOut().getTextPlay().get("1"));
+                    int status = Integer.parseInt(stringObjectMap.get("status").toString());
+                    if(status==1){
+                        textPlay = playRule.getAbnormalOut().getTextPlay();
+                    }
+                }
+                if(playRule.getFreeOut().getTextPlay()!=null && playRule.getFreeOut().getTextPlay().size()>0){
+                    Map<String, Object> stringObjectMap = (Map<String, Object>) JSONObject.toJSON(playRule.getFreeOut().getTextPlay().get("1"));
+                    int status = Integer.parseInt(stringObjectMap.get("status").toString());
+                    if(status==1){
+                        textPlay = playRule.getFreeOut().getTextPlay();
+                    }
+                }
+                if(playRule.getPayOut().getTextPlay()!=null && playRule.getPayOut().getTextPlay().size()>0){
+                    Map<String, Object> stringObjectMap = (Map<String, Object>) JSONObject.toJSON(playRule.getPayOut().getTextPlay().get("1"));
+                    int status = Integer.parseInt(stringObjectMap.get("status").toString());
+                    if(status==1){
+                        textPlay = playRule.getPayOut().getTextPlay();
+                    }
+                }
+                sendLcdMessage(cfCarParkUseLog.getCfCarParkDevice().getId(),3, JSONObject.toJSONString(textPlay));
+            }
+
+            if(cameraBrand.equals(DeviceBrand.ZHEN_SHI) || cameraBrand.equals(DeviceBrand.QIAN_YI)){
+                return zhenShiResponse911202002050;
+            }else if(cameraBrand.equals(DeviceBrand.HUA_XIA)){
+                return huaXiaResponse;
+            }else if(cameraBrand.equals(DeviceBrand.HK) || cameraBrand.equals(DeviceBrand.DH)){
+                hkResponse.setPlayRule(playRule);
+                return hkResponse;
+            }else{
+                ExceptionCast.cast(CarParkCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+            }
+        }
         ExceptionCast.cast(CarParkCode.UNABLE_TO_PARSE_DEVICE_DATA);
         return null;
     }
@@ -1715,6 +2409,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
             }else if(cfCarParkDevices.get(0).getType().byteValue()!=(byte)2){
                 ExceptionCast.cast(CarParkCode.MISS_DEVICE_NO);
             }
+            cfCarParkDevice = cfCarParkDevices.get(0);
         }else{
             //说明是扫码地锁之类的设备
             cfCarParkDeviceQuery.setDeviceNo(deviceNo);
@@ -1796,6 +2491,52 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
                 cfCarParkOrder.getCfCarParkUseLog().setPayTime(cfCarParkOrder.getCfOrder().getPayTime());
                 carParkUseLog.setPayTime(cfCarParkOrder.getCfOrder().getPayTime());
                 carParkUseLog.setOutTime(cfCarParkOrder.getCfOrder().getPayTime());
+            }else if(cfCarParkOrder.getCfOrder()!=null && StringUtils.isNotEmpty(cfCarParkOrder.getCfOrder().getId())){
+                List<CfCoupon> cfCouponList = cfCouponService.getAvailableByShopIdAndScenes(System.currentTimeMillis(), cfCarParkOrder.getCfOrder().getShopId(), CouponScenes.CARPARK, cfCarParkOrder.getCfOrder().getEffectObject(), uid);
+                //如果人工设置了优惠金额，电子优惠券不再使用
+                if(cfCouponList!=null && cfCouponList.size()>0 && (cfCarParkOrder.getCfOrder().getManualOfferSetTime()==0 || (System.currentTimeMillis()-cfCarParkOrder.getCfOrder().getManualOfferSetTime()>=900000))){
+                    CfCoupon cfCoupon = cfCouponList.get(0);
+                    if(System.currentTimeMillis()<cfCoupon.getEffectiveTime() || System.currentTimeMillis()>cfCoupon.getExpireTime() || cfCoupon.getStatus()!=1){
+                        return carParkUseLog;
+                    }
+
+                    if(StringUtils.isNotEmpty(cfCoupon.getGoodsId()) && !cfCoupon.getGoodsId().equals(cfCarParkOrder.getCfCarParkUseLog().getNumberPlate())){
+                        return carParkUseLog;
+                    }else if(StringUtils.isEmpty(cfCoupon.getGoodsId()) && StringUtils.isNotEmpty(cfCoupon.getToUid()) && !cfCoupon.getToUid().equals(uid)){
+                        return carParkUseLog;
+                    }
+
+                    if(cfCoupon.getScenes()!=0 && cfCoupon.getScenes()!=1){
+                        return carParkUseLog;
+                    }
+                    if(StringUtils.isNotEmpty(cfCoupon.getGoodsId()) && !cfCoupon.getGoodsId().equals(cfCarParkOrder.getCfCarParkUseLog().getNumberPlate())){
+                        return carParkUseLog;
+                    }
+                    if((cfCoupon.getCouponType()==(byte)1 && cfCoupon.getDenomination().intValue()>0) ||
+                            (cfCoupon.getCouponType()==(byte)2 && cfCoupon.getDenomination().doubleValue()>=cfCarParkOrder.getCfOrder().getAmountsPayable().doubleValue()) ||
+                            (cfCoupon.getCouponType()==(byte)3 && cfCoupon.getDenomination().longValue()+cfCarParkUseLog.getInTime()>=cfCarParkUseLog.getOutTime())
+                    ){
+                        cfCarParkOrder.getCfCarParkUseLog().setPayTime(System.currentTimeMillis());
+                        carParkUseLog.setPayTime(cfCarParkOrder.getCfCarParkUseLog().getPayTime());
+                        //结束其对应的账单
+                        CfOrder updateOrder = new CfOrder();
+                        updateOrder.setId(cfCarParkOrder.getCfOrder().getId());
+                        updateOrder.setAmountActuallyPaid(cfCarParkOrder.getCfOrder().getAmountsPayable());
+                        updateOrder.setPaymentAgencyShortName("coupon");
+                        updateOrder.setStatus((byte)1);
+                        updateOrder.setPayTime(carParkUseLog.getPayTime());
+                        cfOrderService.updateByPrimaryKeySelective(updateOrder);
+                        //将对应的优惠券使用掉
+                        CfCoupon updateCoupon = new CfCoupon();
+                        updateCoupon.setId(cfCoupon.getId());
+                        updateCoupon.setStatus((byte)0);
+                        updateCoupon.setUseTime(updateOrder.getPayTime());
+                        updateCoupon.setAmountUsed(cfCarParkOrder.getCfOrder().getAmountsPayable());
+                        cfCouponService.updateByPrimaryKeySelective(updateCoupon);
+                    }else{
+                        return carParkUseLog;
+                    }
+                }
             }
             cfCarParkUseLog = cfCarParkOrder.getCfCarParkUseLog();
 
@@ -1803,6 +2544,9 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
             carParkUseLog.setOutCheckPointId(checkPointId);
             cfCarParkUseLog.setOutCheckPointId(checkPointId);
             carParkUseLog.setParkingSpaceNumber(deviceNo);
+            carParkUseLog.setOutTime(System.currentTimeMillis());
+            cfCarParkUseLog.setOutReleaseType((byte)1);
+            carParkUseLog.setOutReleaseType((byte)1);
             updateByPrimaryKeySelective(carParkUseLog);
 
             if(cfCarParkUseLog.getPayTime()==0){
@@ -1811,11 +2555,13 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
             cfCarParkUseLog.setCfCarParkDevice(cfCarParkDevice);
             releaseTemporaryCar(cfCarParkUseLog, direction, type);
             cfCarParkService.updateUsedParkingSpaceNumber(cfCarParkUseLog.getCarParkId(),-1);
-            //将地锁状态设置为正常
-            CfCarParkDevice updateCarParkDevice = new CfCarParkDevice();
-            updateCarParkDevice.setId(cfCarParkDevice.getId());
-            updateCarParkDevice.setStatus((byte)1);
-            cfCarParkDeviceService.updateByPrimaryKeySelective(updateCarParkDevice);
+            if(StringUtils.isEmpty(deviceNo)){
+                //将地锁状态设置为正常
+                CfCarParkDevice updateCarParkDevice = new CfCarParkDevice();
+                updateCarParkDevice.setId(cfCarParkDevice.getId());
+                updateCarParkDevice.setStatus((byte)1);
+                cfCarParkDeviceService.updateByPrimaryKeySelective(updateCarParkDevice);
+            }
             return cfCarParkUseLog;
         }
         return null;
@@ -2070,7 +2816,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
             params.put("rand",StringTools.getRandomString("", 12));
             Map<String, String> header = new HashMap<>();
             header.put("Content-Type","application/json");
-            JSONObject result = (JSONObject)HttpClient.doPost(params, "http://127.0.0.1:16007/authority/api/getAuthenticate", header, true);
+            JSONObject result = (JSONObject)HttpClient.doPost(params, "http://202.105.146.194:16007/authority/api/getAuthenticate", header, true);
             if(result.containsKey("code") && result.getString("code").equals("0")){
                 token = ((Map<String, String>)result.get("data")).get("token").toString();
                 CfWeixinConfig cfWeixinConfig = new CfWeixinConfig();
@@ -2091,7 +2837,7 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
             params.put("timeStamp",System.currentTimeMillis());
             params.put("rand",StringTools.getRandomString("", 12));
             Map<String, String> header = new HashMap<>();
-            JSONObject result = (JSONObject)HttpClient.doPost(params, "http://127.0.0.1:16007/authority/api/getAuthenticate", header, true);
+            JSONObject result = (JSONObject)HttpClient.doPost(params, "http://202.105.146.194:16007/authority/api/getAuthenticate", header, true);
             if(result.containsKey("code") && result.getString("code").equals("0")){
                 token = ((Map<String, String>)result.get("data")).get("token").toString();
                 weixinConfigs.get(0).setValue(token);
@@ -2198,5 +2944,16 @@ public class CfCarParkUseLogServiceImpl implements CfCarParkUseLogService {
         System.out.println("请求头："+JSONObject.toJSONString(header));
         System.out.println("提交参数："+JSONObject.toJSONString(params));
         System.out.println("推送结果："+result);
+    }
+
+    @Override
+    public CfCarParkUseLog handleRecovery(CfCarParkUseLog cfCarParkUseLog) throws Exception {
+        String serverUrl = "http://192.168.0.9:8899/artemis/api/v1/getArrears?plate_no=" + cfCarParkUseLog.getNumberPlate() + "&plate_color=" + cfCarParkUseLog.getCarNumberPlateColor();
+        JSONObject result = HttpClient.doGet(serverUrl);
+        if(result==null){
+            return cfCarParkUseLog;
+        }
+        cfCarParkUseLog.setRecoveryOrder(result);
+        return cfCarParkUseLog;
     }
 }

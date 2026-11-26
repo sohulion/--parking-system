@@ -17,7 +17,7 @@ import com.cf.ucenter.request.CfAuthForm;
 import com.cf.ucenter.service.AuthService;
 import com.cf.ucenter.service.CfUserService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,8 +26,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.Pattern;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
 
 /**
@@ -35,7 +35,7 @@ import java.util.List;
  *
  * @ClassName AuthSwaggerController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/10/010 23:10
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -56,12 +56,12 @@ public class AuthSwaggerController implements AuthSwagger {
     @Autowired
     protected HttpServletRequest request;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private AuthService authService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfUserService cfUserService;
-//    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+//    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
 //    private CfCarParkCheckpointService cfCarParkCheckpointService;
 
     @Override

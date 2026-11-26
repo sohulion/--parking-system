@@ -1,25 +1,32 @@
 package com.cf.ad.domain;
 
-import io.swagger.annotations.ApiModelProperty;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.util.List;
 
+@TableName("cf_ad_links")
 public class CfAdLinks implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
-    @ApiModelProperty(value = "广告id", required = false)
+    @Schema(description = "广告id")
     private String adId;
-    @ApiModelProperty(value = "场景(carpark-bind-car 车牌绑定页面/carpark-order 停车账单结算页面/pay-success 支付成功页面)", required = false)
+    @Schema(description = "场景(carpark-bind-car 车牌绑定页面/carpark-order 停车账单结算页面/pay-success 支付成功页面)")
     private String scenes;
-    @ApiModelProperty(value = "平台(web-网页/wxmp-微信小程序/app-手机应用)", required = false)
+    @Schema(description = "平台(web-网页/wxmp-微信小程序/app-手机应用)")
     private String platform;
-    @ApiModelProperty(value = "载体id(例如停车场id，商场id，店铺id等)", required = false)
+    @Schema(description = "载体id(例如停车场id，商场id，店铺id等)")
     private String carrierId;
-    @ApiModelProperty(value = "排序", required = false)
+    @Schema(description = "排序")
     private Short sortIndex;
-    @ApiModelProperty(value = "开始投放时间，单位毫秒", required = false)
+    @Schema(description = "开始投放时间，单位毫秒")
     private Long startTime;
-    @ApiModelProperty(value = "结束投放时间，单位毫秒", required = false)
+    @Schema(description = "结束投放时间，单位毫秒")
     private Long endTime;
 
     private Integer showCounts;
@@ -27,9 +34,11 @@ public class CfAdLinks implements Serializable {
     private Integer clickCounts;
 
     private Long createTime;
-    @ApiModelProperty(value = "载体id串，半角逗号隔开", required = false)
+    @Schema(description = "载体id串，半角逗号隔开")
+    @TableField(exist = false)
     private List<String> carrierIds;
 
+    @TableField(exist = false)
     private CfAd cfAd;
 
     private static final long serialVersionUID = 1L;

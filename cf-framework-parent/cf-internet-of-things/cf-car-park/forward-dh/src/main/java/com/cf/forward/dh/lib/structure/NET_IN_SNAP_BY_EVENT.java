@@ -10,7 +10,7 @@ import com.cf.forward.dh.lib.enumeration.EM_EVENT_IVS_TYPE;
  * 出参 {@link NET_OUT_SNAP_BY_EVENT}
  *
  * @author 47040
- * @since Created in 2020/11/18 17:21
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_IN_SNAP_BY_EVENT extends NetSDKLib.SdkStructure {
     /**

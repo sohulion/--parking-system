@@ -17,7 +17,7 @@ import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
 import com.cf.framework.utils.DateUtil;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -37,7 +37,7 @@ import java.util.Map;
  *
  * @ClassName CarParkController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/3/14/014 9:47
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -45,11 +45,11 @@ import java.util.Map;
 @Validated
 public class CarParkController implements CfCarParkSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkChargingRulesService cfCarParkChargingRulesService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private IMqttDataService iMqttDataService;
     @Autowired
     StringRedisTemplate stringRedisTemplate;

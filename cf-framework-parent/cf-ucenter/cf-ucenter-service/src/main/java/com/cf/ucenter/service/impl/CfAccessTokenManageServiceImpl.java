@@ -1,11 +1,14 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfAccessTokenManageMapper;
 import com.cf.ucenter.domain.CfAccessTokenManage;
-import com.cf.ucenter.domain.CfAccessTokenManageExample;
 import com.cf.ucenter.domain.CfThirdPartyPlatformApplication;
 import com.cf.ucenter.domain.CfWeixinConfig;
 import com.cf.ucenter.request.CfAccessTokenManageQuery;
@@ -17,13 +20,13 @@ import com.cf.ucenter.service.CfWeixinConfigService;
 import com.cf.ucenter.type.ThirdPartyPlatformType;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfAccessTokenManageServiceImpl implements CfAccessTokenManageService {
 
@@ -40,24 +43,24 @@ public class CfAccessTokenManageServiceImpl implements CfAccessTokenManageServic
     @Override
     public CfAccessTokenManage add(CfAccessTokenManage cfAccessTokenManage) {
         cfAccessTokenManage.setId(idWorker.nextLongId());
-        cfAccessTokenManageMapper.insertSelective(cfAccessTokenManage);
+        cfAccessTokenManageMapper.insert(cfAccessTokenManage);
         return cfAccessTokenManage;
     }
 
     @Override
     public CfAccessTokenManage update(CfAccessTokenManage cfAccessTokenManage) {
-        cfAccessTokenManageMapper.updateByPrimaryKeySelective(cfAccessTokenManage);
+        cfAccessTokenManageMapper.updateById(cfAccessTokenManage);
         return cfAccessTokenManage;
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfAccessTokenManageMapper.deleteByPrimaryKey(id);
+        return cfAccessTokenManageMapper.deleteById(id);
     }
 
     @Override
     public CfAccessTokenManage findById(Long id) {
-        return cfAccessTokenManageMapper.selectByPrimaryKey(id);
+        return cfAccessTokenManageMapper.selectById(id);
     }
 
     @Override
@@ -74,27 +77,27 @@ public class CfAccessTokenManageServiceImpl implements CfAccessTokenManageServic
 
     @Override
     public List<CfAccessTokenManage> getListByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery) {
-        return cfAccessTokenManageMapper.selectByExample(getExampleByQuery(cfAccessTokenManageQuery));
+        return cfAccessTokenManageMapper.selectList(getExampleByQuery(cfAccessTokenManageQuery));
     }
 
     @Override
     public Integer countByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery) {
         cfAccessTokenManageQuery.setPage(null);
-        return cfAccessTokenManageMapper.countByExample(getExampleByQuery(cfAccessTokenManageQuery));
+        return cfAccessTokenManageMapper.selectCount(getExampleByQuery(cfAccessTokenManageQuery)).intValue();
     }
 
     @Override
-    public CfAccessTokenManageExample getExampleByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery) {
-        CfAccessTokenManageExample cfAccessTokenManageExample = new CfAccessTokenManageExample();
-        CfAccessTokenManageExample.Criteria criteria = cfAccessTokenManageExample.createCriteria();
+    public QueryWrapper<CfAccessTokenManage> getExampleByQuery(CfAccessTokenManageQuery cfAccessTokenManageQuery) {
+        QueryWrapper<CfAccessTokenManage> cfAccessTokenManageExample = Wrappers.query();
+        QueryWrapper<CfAccessTokenManage> criteria = cfAccessTokenManageExample;
         if(cfAccessTokenManageQuery.getAppid()!=null){
-            criteria.andAppidEqualTo(cfAccessTokenManageQuery.getAppid());
+            criteria.eq("appid", cfAccessTokenManageQuery.getAppid());
         }
         if(cfAccessTokenManageQuery.getApplicationScenes()!=null){
-            criteria.andApplicationScenesEqualTo(cfAccessTokenManageQuery.getApplicationScenes());
+            criteria.eq("application_scenes", cfAccessTokenManageQuery.getApplicationScenes());
         }
         if(StringUtils.isNotEmpty(cfAccessTokenManageQuery.getOrderBy())){
-            cfAccessTokenManageExample.setOrderByClause(cfAccessTokenManageQuery.getOrderBy());
+            cfAccessTokenManageExample.last("order by " + cfAccessTokenManageQuery.getOrderBy());
         }
         if(cfAccessTokenManageQuery.getPage()!=null && cfAccessTokenManageQuery.getSize()!=null){
             PageHelper.startPage(cfAccessTokenManageQuery.getPage(), cfAccessTokenManageQuery.getSize());

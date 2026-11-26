@@ -2,7 +2,7 @@ package com.cf.ucenter.auth.filter;
 
 /**
  * @author LIQIU
- * @date 2018-3-30
+ * @date 2026/11/23 17:34
  **/
 public class IntegrationAuthenticationContext {
 

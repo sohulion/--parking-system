@@ -1,9 +1,12 @@
 package com.cf.charging.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkChargingRules;
 import com.cf.charging.dao.mapper.CfChargingStationRulesMapper;
 import com.cf.charging.domain.CfChargingStationRules;
-import com.cf.charging.domain.CfChargingStationRulesExample;
 import com.cf.charging.domain.request.CfChargingStationRulesQuery;
 import com.cf.charging.service.CfChargingStationRulesService;
 import com.cf.framework.domain.carpark.response.CarParkCode;
@@ -13,13 +16,13 @@ import com.cf.framework.utils.DateUtil;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfChargingStationRulesServiceImpl implements CfChargingStationRulesService {
 
@@ -34,7 +37,7 @@ public class CfChargingStationRulesServiceImpl implements CfChargingStationRules
         cfChargingStationRules.setCreateTime(System.currentTimeMillis());
         cfChargingStationRules.setUpdateTime(cfChargingStationRules.getCreateTime());
         validAndHandleChargingRulesStartEndTime(cfChargingStationRules);
-        cfChargingStationRulesMapper.insertSelective(cfChargingStationRules);
+        cfChargingStationRulesMapper.insert(cfChargingStationRules);
         cfChargingStationRules.setStartTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(cfChargingStationRules.getStartTime()));
         cfChargingStationRules.setEndTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(cfChargingStationRules.getEndTime()));
         return cfChargingStationRules;
@@ -44,7 +47,7 @@ public class CfChargingStationRulesServiceImpl implements CfChargingStationRules
     public CfChargingStationRules update(CfChargingStationRules cfChargingStationRules) throws Exception {
         cfChargingStationRules.setUpdateTime(System.currentTimeMillis());
         validAndHandleChargingRulesStartEndTime(cfChargingStationRules);
-        cfChargingStationRulesMapper.updateByPrimaryKeySelective(cfChargingStationRules);
+        cfChargingStationRulesMapper.updateById(cfChargingStationRules);
         cfChargingStationRules.setStartTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(cfChargingStationRules.getStartTime()));
         cfChargingStationRules.setEndTime(DateUtil.MillisecondBaseOnTheDayToTimestamp(cfChargingStationRules.getEndTime()));
         return cfChargingStationRules;
@@ -52,40 +55,40 @@ public class CfChargingStationRulesServiceImpl implements CfChargingStationRules
 
     @Override
     public Integer delete(String id) {
-        return cfChargingStationRulesMapper.deleteByPrimaryKey(id);
+        return cfChargingStationRulesMapper.deleteById(id);
     }
 
     @Override
-    public CfChargingStationRulesExample getExampleByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery) {
-        CfChargingStationRulesExample cfChargingStationRulesExample = new CfChargingStationRulesExample();
-        CfChargingStationRulesExample.Criteria criteria = cfChargingStationRulesExample.createCriteria();
+    public QueryWrapper<CfChargingStationRules> getExampleByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery) {
+        QueryWrapper<CfChargingStationRules> cfChargingStationRulesExample = Wrappers.query();
+        QueryWrapper<CfChargingStationRules> criteria = cfChargingStationRulesExample;
 
         if(cfChargingStationRulesQuery.getMinStartTime()!=null && cfChargingStationRulesQuery.getMinStartTime()>0){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfChargingStationRulesQuery.getMinStartTime());
+            criteria.ge("start_time", cfChargingStationRulesQuery.getMinStartTime());
         }
         if(cfChargingStationRulesQuery.getMaxStartTime()!=null && cfChargingStationRulesQuery.getMaxStartTime()>0){
-            criteria.andStartTimeLessThanOrEqualTo(cfChargingStationRulesQuery.getMaxStartTime());
+            criteria.le("start_time", cfChargingStationRulesQuery.getMaxStartTime());
         }
         if(cfChargingStationRulesQuery.getMinEndTime()!=null && cfChargingStationRulesQuery.getMinEndTime()>0){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfChargingStationRulesQuery.getMinEndTime());
+            criteria.ge("end_time", cfChargingStationRulesQuery.getMinEndTime());
         }
         if(cfChargingStationRulesQuery.getMaxEndTime()!=null && cfChargingStationRulesQuery.getMaxEndTime()>0){
-            criteria.andEndTimeLessThanOrEqualTo(cfChargingStationRulesQuery.getMaxEndTime());
+            criteria.le("end_time", cfChargingStationRulesQuery.getMaxEndTime());
         }
         if(cfChargingStationRulesQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfChargingStationRulesQuery.getStatus());
+            criteria.eq("status", cfChargingStationRulesQuery.getStatus());
         }
         if(StringUtils.isNotEmpty(cfChargingStationRulesQuery.getChargingStationId())){
-            criteria.andChargingStationIdEqualTo(cfChargingStationRulesQuery.getChargingStationId());
+            criteria.eq("charging_station_id", cfChargingStationRulesQuery.getChargingStationId());
         }
         if(cfChargingStationRulesQuery.getChargingDeviceType()!=null){
-            criteria.andChargingDeviceTypeEqualTo(cfChargingStationRulesQuery.getChargingDeviceType());
+            criteria.eq("charging_device_type", cfChargingStationRulesQuery.getChargingDeviceType());
         }
 
         if(StringUtils.isNotEmpty(cfChargingStationRulesQuery.getOrderBy())){
-            cfChargingStationRulesExample.setOrderByClause(cfChargingStationRulesQuery.getOrderBy());
+            cfChargingStationRulesExample.last("order by " + cfChargingStationRulesQuery.getOrderBy());
         }else{
-            cfChargingStationRulesExample.setOrderByClause("start_time ASC");
+            cfChargingStationRulesExample.orderByAsc("start_time");
         }
         if(cfChargingStationRulesQuery.getPage()!=null && cfChargingStationRulesQuery.getSize()!=null){
             PageHelper.startPage(cfChargingStationRulesQuery.getPage(), cfChargingStationRulesQuery.getSize());
@@ -95,13 +98,13 @@ public class CfChargingStationRulesServiceImpl implements CfChargingStationRules
 
     @Override
     public List<CfChargingStationRules> getListByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery) {
-        return cfChargingStationRulesMapper.selectByExample(getExampleByQuery(cfChargingStationRulesQuery));
+        return cfChargingStationRulesMapper.selectList(getExampleByQuery(cfChargingStationRulesQuery));
     }
 
     @Override
     public Integer countByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery) {
         cfChargingStationRulesQuery.setPage(null);
-        return cfChargingStationRulesMapper.countByExample(getExampleByQuery(cfChargingStationRulesQuery));
+        return cfChargingStationRulesMapper.selectCount(getExampleByQuery(cfChargingStationRulesQuery)).intValue();
     }
 
     @Override

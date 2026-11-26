@@ -1,77 +1,77 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class OrderForm implements Serializable {
 
-    @ApiModelProperty(value = "账单id", required = false)
+    @Schema(description = "账单id")
     private String id;
-    @ApiModelProperty(value = "用户id", required = false)
+    @Schema(description = "用户id")
     private String uid;
-    @ApiModelProperty(value = "商品名称", required = false)
+    @Schema(description = "商品名称")
     private String goodsName;
-    @ApiModelProperty(value = "商品id", required = false)
+    @Schema(description = "商品id")
     private String goodsId;
-    @ApiModelProperty(value = "商品图片", required = false)
+    @Schema(description = "商品图片")
     private String goodsImage;
-    @ApiModelProperty(value = "商品类型(1-停车/2-充值或提现/3-商城/4-转账或收款/5-停车套餐/6-车位预订/7-优惠券活动充值/8-新能源充电)", required = false)
+    @Schema(description = "商品类型(1-停车/2-充值或提现/3-商城/4-转账或收款/5-停车套餐/6-车位预订/7-优惠券活动充值/8-新能源充电)")
     private Byte goodsType;
-    @ApiModelProperty(value = "店铺id", required = false)
+    @Schema(description = "店铺id")
     private String shopId;
-    @ApiModelProperty(value = "应付金额", required = false)
+    @Schema(description = "应付金额")
     private BigDecimal amountsPayable;
-    @ApiModelProperty(value = "实付金额", required = false)
+    @Schema(description = "实付金额")
     private BigDecimal amountActuallyPaid;
-    @ApiModelProperty(value = "退款金额", required = false)
+    @Schema(description = "退款金额")
     private BigDecimal refundAmount;
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String couponId;
-    @ApiModelProperty(value = "状态(0-待支付/1-已支付/2-已发货/3-已取消/4-一退款中/5-已退款/6-退货中/7-已退货/8-交易成功/9-售后中/10-售后已结束)", required = false)
+    @Schema(description = "状态(0-待支付/1-已支付/2-已发货/3-已取消/4-一退款中/5-已退款/6-退货中/7-已退货/8-交易成功/9-售后中/10-售后已结束)")
     private Byte status;
-    @ApiModelProperty(value = "创建时间", required = false)
+    @Schema(description = "创建时间")
     private Long createTime;
-    @ApiModelProperty(value = "更新时间", required = false)
+    @Schema(description = "更新时间")
     private Long updateTime;
-    @ApiModelProperty(value = "支付时间", required = false)
+    @Schema(description = "支付时间")
     private Long payTime;
-    @ApiModelProperty(value = "退款时间", required = false)
+    @Schema(description = "退款时间")
     private Long refundTime;
-    @ApiModelProperty(value = "取消时间", required = false)
+    @Schema(description = "取消时间")
     private Long cancelTime;
-    @ApiModelProperty(value = "支付机构", required = false)
+    @Schema(description = "支付机构")
     private String paymentAgencyShortName;
-    @ApiModelProperty(value = "支付账号id", required = false)
+    @Schema(description = "支付账号id")
     private String userPaymentAgencyId;
-    @ApiModelProperty(value = "第三方账单id", required = false)
+    @Schema(description = "第三方账单id")
     private String thirdPartyOrderId;
-    @ApiModelProperty(value = "作用对象(例如给手机1888**充值花费，改字段为1888**)", required = false)
+    @Schema(description = "作用对象(例如给手机1888**充值花费，改字段为1888**)")
     private String effectObject;
-    @ApiModelProperty(value = "积分抵扣额度", required = false)
+    @Schema(description = "积分抵扣额度")
     private BigDecimal scorePaid;
-    @ApiModelProperty(value = "积分标识符", required = false)
+    @Schema(description = "积分标识符")
     private String scoreKeyFlag;
-    @ApiModelProperty(value = "优惠券抵扣金额", required = false)
+    @Schema(description = "优惠券抵扣金额")
     private BigDecimal couponPaid;
-    @ApiModelProperty(value = "积分抵扣金额", required = false)
+    @Schema(description = "积分抵扣金额")
     private BigDecimal scoreMoney;
-    @ApiModelProperty(value = "退款原因", required = false)
+    @Schema(description = "退款原因")
     private String RefundReason;
-    @ApiModelProperty(value = "手动设置的优惠金额", required = false)
+    @Schema(description = "手动设置的优惠金额")
     private BigDecimal manualOffer;
-    @ApiModelProperty(value = "手动设置优惠金额时间", required = false)
+    @Schema(description = "手动设置优惠金额时间")
     private Long manualOfferSetTime;
-    @ApiModelProperty(value = "购买数量", required = false)
+    @Schema(description = "购买数量")
     private Integer purchaseQuantity;
-    @ApiModelProperty(value = "操作员", required = false)
+    @Schema(description = "操作员")
     private String handleUid;
-    @ApiModelProperty(value = "代收店铺id", required = false)
+    @Schema(description = "代收店铺id")
     private String collectionShopId;
-    @ApiModelProperty(value = "代收账单id", required = false)
+    @Schema(description = "代收账单id")
     private String collectionOrderId;
-    @ApiModelProperty(value = "收到金额", required = false)
+    @Schema(description = "收到金额")
     private BigDecimal collectionAmount;
 
     public String getId() {

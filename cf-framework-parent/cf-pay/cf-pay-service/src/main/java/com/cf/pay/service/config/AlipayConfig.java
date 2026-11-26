@@ -7,7 +7,7 @@ import com.alipay.api.CertAlipayRequest;
  *
  * @ClassName AlipayConfig
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/2/002 6:11
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public class AlipayConfig {

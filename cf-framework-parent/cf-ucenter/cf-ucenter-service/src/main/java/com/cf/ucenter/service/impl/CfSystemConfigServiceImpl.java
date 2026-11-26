@@ -1,22 +1,25 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.ucenter.response.UcenterCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.ucenter.dao.mapper.CfSystemConfigMapper;
 import com.cf.ucenter.domain.CfSystemConfig;
-import com.cf.ucenter.domain.CfSystemConfigExample;
 import com.cf.ucenter.request.CfSystemConfigQuery;
 import com.cf.ucenter.service.CfSystemConfigService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfSystemConfigServiceImpl implements CfSystemConfigService {
 
@@ -36,7 +39,7 @@ public class CfSystemConfigServiceImpl implements CfSystemConfigService {
 
     @Override
     public CfSystemConfig update(CfSystemConfig cfSystemConfig) {
-        int update = cfSystemConfigMapper.updateByPrimaryKey(cfSystemConfig);
+        int update = cfSystemConfigMapper.updateById(cfSystemConfig);
         if(update>0){
             return cfSystemConfig;
         }
@@ -46,7 +49,7 @@ public class CfSystemConfigServiceImpl implements CfSystemConfigService {
 
     @Override
     public Integer delete(String enName) {
-        int delete = cfSystemConfigMapper.deleteByPrimaryKey(enName);
+        int delete = cfSystemConfigMapper.deleteById(enName);
         if(delete>0){
             ExceptionCast.cast(CommonCode.SUCCESS);
         }
@@ -55,23 +58,23 @@ public class CfSystemConfigServiceImpl implements CfSystemConfigService {
     }
 
     @Override
-    public CfSystemConfigExample getExampleByQuery(CfSystemConfigQuery cfSystemConfigQuery) {
-        CfSystemConfigExample cfSystemConfigExample = new CfSystemConfigExample();
-        CfSystemConfigExample.Criteria criteria = cfSystemConfigExample.createCriteria();
+    public QueryWrapper<CfSystemConfig> getExampleByQuery(CfSystemConfigQuery cfSystemConfigQuery) {
+        QueryWrapper<CfSystemConfig> cfSystemConfigExample = Wrappers.query();
+        QueryWrapper<CfSystemConfig> criteria = cfSystemConfigExample;
         if(StringUtils.isNotEmpty(cfSystemConfigQuery.getEnName())){
-            criteria.andEnNameEqualTo(cfSystemConfigQuery.getEnName());
+            criteria.eq("en_name", cfSystemConfigQuery.getEnName());
         }
         return cfSystemConfigExample;
     }
 
     @Override
     public List<CfSystemConfig> getListByQuery(CfSystemConfigQuery cfSystemConfigQuery) {
-        return cfSystemConfigMapper.selectByExample(getExampleByQuery(cfSystemConfigQuery));
+        return cfSystemConfigMapper.selectList(getExampleByQuery(cfSystemConfigQuery));
     }
 
     @Override
     public Integer countByQuery(CfSystemConfigQuery cfSystemConfigQuery) {
-        return cfSystemConfigMapper.countByExample(getExampleByQuery(cfSystemConfigQuery));
+        return cfSystemConfigMapper.selectCount(getExampleByQuery(cfSystemConfigQuery)).intValue();
     }
 
     @Override

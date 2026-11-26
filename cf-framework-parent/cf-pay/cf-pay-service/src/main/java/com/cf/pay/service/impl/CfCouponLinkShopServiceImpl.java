@@ -1,19 +1,22 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfCouponLinkShopMapper;
 import com.cf.pay.domain.CfCouponLinkShop;
-import com.cf.pay.domain.CfCouponLinkShopExample;
 import com.cf.pay.domain.response.CfCouponLinkShopQuery;
 import com.cf.pay.service.CfCouponLinkShopService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCouponLinkShopServiceImpl implements CfCouponLinkShopService {
 
@@ -31,41 +34,41 @@ public class CfCouponLinkShopServiceImpl implements CfCouponLinkShopService {
 
     @Override
     public CfCouponLinkShop update(CfCouponLinkShop cfCouponLinkShop) {
-        int i = cfCouponLinkShopMapper.updateByPrimaryKey(cfCouponLinkShop);
+        int i = cfCouponLinkShopMapper.updateById(cfCouponLinkShop);
         return cfCouponLinkShop;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfCouponLinkShopMapper.deleteByPrimaryKey(id);
+        return cfCouponLinkShopMapper.deleteById(id);
     }
 
     @Override
-    public CfCouponLinkShopExample getExampleByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery) {
-        CfCouponLinkShopExample cfCouponLinkShopExample = new CfCouponLinkShopExample();
-        CfCouponLinkShopExample.Criteria criteria = cfCouponLinkShopExample.createCriteria();
+    public QueryWrapper<CfCouponLinkShop> getExampleByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery) {
+        QueryWrapper<CfCouponLinkShop> cfCouponLinkShopExample = Wrappers.query();
+        QueryWrapper<CfCouponLinkShop> criteria = cfCouponLinkShopExample;
         if(StringUtils.isNotEmpty(cfCouponLinkShopQuery.getCouponId())){
-            criteria.andCouponIdEqualTo(cfCouponLinkShopQuery.getCouponId());
+            criteria.eq("coupon_id", cfCouponLinkShopQuery.getCouponId());
         }
         if(StringUtils.isNotEmpty(cfCouponLinkShopQuery.getShopId())){
-            criteria.andShopIdEqualTo(cfCouponLinkShopQuery.getShopId());
+            criteria.eq("shop_id", cfCouponLinkShopQuery.getShopId());
         }
         return cfCouponLinkShopExample;
     }
 
     @Override
     public List<CfCouponLinkShop> getListByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery) {
-        return cfCouponLinkShopMapper.selectByExample(getExampleByQuery(cfCouponLinkShopQuery));
+        return cfCouponLinkShopMapper.selectList(getExampleByQuery(cfCouponLinkShopQuery));
     }
 
     @Override
     public Integer countByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery) {
-        return cfCouponLinkShopMapper.countByExample(getExampleByQuery(cfCouponLinkShopQuery));
+        return cfCouponLinkShopMapper.selectCount(getExampleByQuery(cfCouponLinkShopQuery)).intValue();
     }
 
     @Override
     public Integer deleteByQuery(CfCouponLinkShopQuery cfCouponLinkShopQuery) {
-        return cfCouponLinkShopMapper.deleteByExample(getExampleByQuery(cfCouponLinkShopQuery));
+        return cfCouponLinkShopMapper.delete(getExampleByQuery(cfCouponLinkShopQuery));
     }
 
     @Override

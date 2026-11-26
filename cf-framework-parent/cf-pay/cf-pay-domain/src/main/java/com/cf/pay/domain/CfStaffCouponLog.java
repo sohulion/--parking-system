@@ -1,9 +1,16 @@
 package com.cf.pay.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_staff_coupon_log")
 public class CfStaffCouponLog implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String couponId;
@@ -18,12 +25,16 @@ public class CfStaffCouponLog implements Serializable {
 
     private Long createTime;
 
+    @TableField(exist = false)
     private String staffName;
 
+    @TableField(exist = false)
     private String staffAvatar;
 
+    @TableField(exist = false)
     private String toUidName;
 
+    @TableField(exist = false)
     private String toUidAvatar;
 
     private String recipientBody;

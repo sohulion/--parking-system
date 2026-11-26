@@ -4,7 +4,7 @@ import com.cf.carpark.service.core.dto.InitParamDTO;
 
 /**
  * @author gebilaowang
- * @date 2021/3/25 16:10
+ * @date 2026/11/23 17:34
  */
 public abstract class AbsServer implements IServer {
     // 服务器参数

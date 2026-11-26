@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 251823
  * @version 1.0
  * @description {@link NetSDKLib#CLIENT_GetCameraCfg}的出参
- * @date 2020/11/06
+ * @date 2026/11/23 17:34
  */
 public class NET_OUT_GET_CAMERA_CFG extends NetSDKLib.SdkStructure {
 

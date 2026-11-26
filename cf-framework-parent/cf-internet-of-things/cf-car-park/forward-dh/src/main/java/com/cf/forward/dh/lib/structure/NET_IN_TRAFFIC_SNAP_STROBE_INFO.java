@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 智能交通外接道闸信息入参
- * @date 2020/12/14
+ * @date 2026/11/23 17:34
  */
 public class NET_IN_TRAFFIC_SNAP_STROBE_INFO extends NetSDKLib.SdkStructure{
 	/**

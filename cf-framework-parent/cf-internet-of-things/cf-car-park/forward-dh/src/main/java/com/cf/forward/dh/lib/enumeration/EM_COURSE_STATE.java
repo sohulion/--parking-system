@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 课程状态
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 16:00
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_COURSE_STATE {
     /**

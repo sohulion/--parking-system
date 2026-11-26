@@ -1,16 +1,16 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class BuyCfCarParkPackage implements Serializable {
 
-    @ApiModelProperty(value = "套餐产品id", required = true)
+    @Schema(description = "套餐产品id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String cfCarParkPackagePriceId;
-    @ApiModelProperty(value = "支付账号id", required = true)
+    @Schema(description = "支付账号id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String payTypeId;
-    @ApiModelProperty(value = "车牌号", required = true)
+    @Schema(description = "车牌号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String numberPlate;
 
     public String getCfCarParkPackagePriceId() {

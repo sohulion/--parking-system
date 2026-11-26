@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 车位状态
  *
  * @author 47040
- * @since Created in 2020/11/18 13:36
+ * @since Created in 2026/11/23 17:35
  */
 public enum EM_PARKINGSPACE_STATE {
     /**

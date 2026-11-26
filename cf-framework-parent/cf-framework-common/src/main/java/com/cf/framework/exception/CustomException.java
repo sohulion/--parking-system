@@ -8,7 +8,7 @@ import java.io.Serializable;
  * 自定义异常类型
  * @author Administrator
  * @version 1.0
- * @create 2018-09-14 17:28
+ * @create 2026-11-23 17:34
  **/
 public class CustomException extends RuntimeException implements Serializable {
 

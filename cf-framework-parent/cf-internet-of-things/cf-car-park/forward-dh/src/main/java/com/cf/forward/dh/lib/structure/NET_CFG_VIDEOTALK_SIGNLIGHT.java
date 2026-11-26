@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 可视对讲签名灯设置
- * @date 2020/11/06
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_VIDEOTALK_SIGNLIGHT extends NetSDKLib.SdkStructure{
 	 /**

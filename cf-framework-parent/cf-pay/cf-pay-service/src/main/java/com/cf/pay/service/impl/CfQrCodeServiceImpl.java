@@ -1,5 +1,9 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.carpark.domain.CfCarPark;
 import com.cf.carpark.domain.request.CfCarParkQuery;
@@ -32,8 +36,8 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +52,7 @@ import java.util.Base64;
 import java.util.Hashtable;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfQrCodeServiceImpl implements CfQrCodeService {
 
@@ -62,15 +66,15 @@ public class CfQrCodeServiceImpl implements CfQrCodeService {
     private CfCouponActivityCouponTypeService cfCouponActivityCouponTypeService;
     @Autowired
     private CfCouponActivityLinkShopService cfCouponActivityLinkShopService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfStaffService cfStaffService;
     @Autowired
     private CfStaffCouponSettingService cfStaffCouponSettingService;
     @Autowired
     private CfStaffCouponLogService cfStaffCouponLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfSystemConfigService cfSystemConfigService;
 
     private void generateQRCodeImage(String text, int width, int height, String filePath) throws WriterException, IOException {
@@ -108,24 +112,24 @@ public class CfQrCodeServiceImpl implements CfQrCodeService {
 
     @Override
     public CfQrCode update(CfQrCode cfQrCode) {
-        cfQrCodeMapper.updateByPrimaryKey(cfQrCode);
+        cfQrCodeMapper.updateById(cfQrCode);
         return cfQrCode;
     }
 
     @Override
     public CfQrCode updateByPrimaryKeySelective(CfQrCode cfQrCode) {
-        cfQrCodeMapper.updateByPrimaryKeySelective(cfQrCode);
+        cfQrCodeMapper.updateById(cfQrCode);
         return cfQrCode;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfQrCodeMapper.deleteByPrimaryKey(id);
+        return cfQrCodeMapper.deleteById(id);
     }
 
     @Override
     public CfQrCode findById(String id) {
-        return cfQrCodeMapper.selectByPrimaryKey(id);
+        return cfQrCodeMapper.selectById(id);
     }
 
     @Override
@@ -141,38 +145,38 @@ public class CfQrCodeServiceImpl implements CfQrCodeService {
     }
 
     @Override
-    public CfQrCodeExample getExampleByQuery(CfQrCodeQuery cfQrCodeQuery) {
-        CfQrCodeExample cfQrCodeExample = new CfQrCodeExample();
-        CfQrCodeExample.Criteria criteria = cfQrCodeExample.createCriteria();
+    public QueryWrapper<CfQrCode> getExampleByQuery(CfQrCodeQuery cfQrCodeQuery) {
+        QueryWrapper<CfQrCode> cfQrCodeExample = Wrappers.query();
+        QueryWrapper<CfQrCode> criteria = cfQrCodeExample;
         if(StringUtils.isNotEmpty(cfQrCodeQuery.getCodeType())){
-            criteria.andCodeTypeEqualTo(cfQrCodeQuery.getCodeType());
+            criteria.eq("code_type", cfQrCodeQuery.getCodeType());
         }
         if(StringUtils.isNotEmpty(cfQrCodeQuery.getSourceId())){
-            criteria.andSourceIdEqualTo(cfQrCodeQuery.getSourceId());
+            criteria.eq("source_id", cfQrCodeQuery.getSourceId());
         }
         if(StringUtils.isNotEmpty(cfQrCodeQuery.getCreaterId())){
-            criteria.andCreaterIdEqualTo(cfQrCodeQuery.getCreaterId());
+            criteria.eq("creater_id", cfQrCodeQuery.getCreaterId());
         }
         if(StringUtils.isNotEmpty(cfQrCodeQuery.getFromUid())){
-            criteria.andFromUidEqualTo(cfQrCodeQuery.getFromUid());
+            criteria.eq("from_uid", cfQrCodeQuery.getFromUid());
         }
         if(StringUtils.isNotEmpty(cfQrCodeQuery.getToUid())){
-            criteria.andToUidEqualTo(cfQrCodeQuery.getToUid());
+            criteria.eq("to_uid", cfQrCodeQuery.getToUid());
         }
         if(cfQrCodeQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfQrCodeQuery.getMinCreateTime());
+            criteria.ge("create_time", cfQrCodeQuery.getMinCreateTime());
         }
         if(cfQrCodeQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfQrCodeQuery.getMaxCreateTime());
+            criteria.le("create_time", cfQrCodeQuery.getMaxCreateTime());
         }
         if(cfQrCodeQuery.getMinEffectiveTime()!=null){
-            criteria.andEffectiveTimeGreaterThanOrEqualTo(cfQrCodeQuery.getMinEffectiveTime());
+            criteria.ge("effective_time", cfQrCodeQuery.getMinEffectiveTime());
         }
         if(cfQrCodeQuery.getMaxEffectiveTime()!=null){
-            criteria.andEffectiveTimeLessThanOrEqualTo(cfQrCodeQuery.getMaxEffectiveTime());
+            criteria.le("effective_time", cfQrCodeQuery.getMaxEffectiveTime());
         }
         if(StringUtils.isNotEmpty(cfQrCodeQuery.getOrderBy())){
-            cfQrCodeExample.setOrderByClause(cfQrCodeQuery.getOrderBy());
+            cfQrCodeExample.last("order by " + cfQrCodeQuery.getOrderBy());
         }
 
         if(cfQrCodeQuery.getPage()!=null && cfQrCodeQuery.getSize()!=null){
@@ -183,13 +187,13 @@ public class CfQrCodeServiceImpl implements CfQrCodeService {
 
     @Override
     public List<CfQrCode> getListByQuery(CfQrCodeQuery cfQrCodeQuery) {
-        return cfQrCodeMapper.selectByExample(getExampleByQuery(cfQrCodeQuery));
+        return cfQrCodeMapper.selectList(getExampleByQuery(cfQrCodeQuery));
     }
 
     @Override
     public Integer countByQuery(CfQrCodeQuery cfQrCodeQuery) {
         cfQrCodeQuery.setPage(null);
-        return cfQrCodeMapper.countByExample(getExampleByQuery(cfQrCodeQuery));
+        return cfQrCodeMapper.selectCount(getExampleByQuery(cfQrCodeQuery)).intValue();
     }
 
     @Override

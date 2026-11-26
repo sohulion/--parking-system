@@ -1,28 +1,28 @@
 package com.cf.carpark.domain.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 
 /**
  * 开闸请求实体
  */
 public class OpenDoor implements Serializable {
-    @ApiModelProperty(value = "备注", required = true)
+    @Schema(description = "备注", requiredMode = Schema.RequiredMode.REQUIRED)
     private String remarks;
-    @ApiModelProperty(value = "停车记录", required = false)
+    @Schema(description = "停车记录")
     private String carParkUseLogId;
-    @ApiModelProperty(value = "通道id", required = true)
+    @Schema(description = "通道id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String checkPointId;
-    @ApiModelProperty(value = "开闸原因", required = true)
+    @Schema(description = "开闸原因", requiredMode = Schema.RequiredMode.REQUIRED)
     private String applicationReason;
-    @ApiModelProperty(value = "开闸前缀", required = true)
+    @Schema(description = "开闸前缀", requiredMode = Schema.RequiredMode.REQUIRED)
     @JsonProperty("RedisPreFix")
     private String RedisPreFix;
-    @ApiModelProperty(value = "类型 1-正常放行/2-异常放行", required = true)
+    @Schema(description = "类型 1-正常放行/2-异常放行", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1)
     @Max(value = 2)
     private byte type;

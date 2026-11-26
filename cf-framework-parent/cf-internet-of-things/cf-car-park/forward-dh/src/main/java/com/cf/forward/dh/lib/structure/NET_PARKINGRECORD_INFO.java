@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 停车位记录信息
  *
  * @author 47040
- * @since Created in 2020/11/18 14:17
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_PARKINGRECORD_INFO extends NetSDKLib.SdkStructure {
     /**

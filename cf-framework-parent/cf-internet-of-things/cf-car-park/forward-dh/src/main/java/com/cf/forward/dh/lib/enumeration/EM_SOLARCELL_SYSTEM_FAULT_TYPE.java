@@ -8,7 +8,7 @@ package com.cf.forward.dh.lib.enumeration;
  * \else
  * 太阳能系统故障信息
  * \endif
- * @date 2020/8/11
+ * @date 2026/11/23 17:34
  */
 public enum EM_SOLARCELL_SYSTEM_FAULT_TYPE {
 

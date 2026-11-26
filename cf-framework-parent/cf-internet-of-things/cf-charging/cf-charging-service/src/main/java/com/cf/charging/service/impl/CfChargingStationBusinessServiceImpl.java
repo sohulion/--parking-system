@@ -5,6 +5,10 @@ import com.cf.charging.domain.*;
 import com.cf.charging.domain.customize.CfChargingState;
 import com.cf.charging.domain.request.*;
 import com.cf.charging.service.*;
+import com.cf.charging.service.handle.EchoClientHandler;
+import com.cf.charging.service.handle.LvChongChongHandle;
+import com.cf.charging.service.socket.CfChargingClient;
+import com.cf.charging.service.socket.DeviceChannelMap;
 import com.cf.chat.domain.CfUserMessage;
 import com.cf.chat.service.CfUserMessageService;
 import com.cf.framework.domain.charging.response.ChargingCode;
@@ -33,8 +37,8 @@ import io.netty.handler.codec.bytes.ByteArrayEncoder;
 import io.netty.handler.codec.string.StringEncoder;
 import io.netty.handler.stream.ChunkedWriteHandler;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +54,7 @@ import java.nio.charset.Charset;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfChargingStationBusinessServiceImpl implements CfChargingStationBusinessService, ApplicationContextAware {
 
@@ -58,9 +62,11 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
     public static Map<String, Channel> channelMap;
     public static Map<String, NioEventLoopGroup> groupMap;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserMessageService cfUserMessageService;
 
+    @Autowired
+    private LvChongChongHandle lvChongChongHandle;
     @Autowired
     private CfChargingStationDeviceService cfChargingStationDeviceService;
     @Autowired
@@ -78,11 +84,11 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
 
     public static ApplicationContext applicationContext;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAccountService cfAccountService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
 
     @Override
@@ -91,8 +97,23 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
         byte[] data = new byte[buf.readableBytes()];
         buf.readBytes(data);
         String bytesToString16 = StringTools.bytesToString16(data).toLowerCase();
-        //判断充电站品牌
 
+        CfChargingClient cfChargingClient = null;
+        //判断充电站品牌
+        if(bytesToString16.indexOf("7e5d7d7f")==0){ //江西驴充充 充电设备
+            cfChargingClient = lvChongChongHandle.getCfChargingClient(ctx, bytesToString16);
+            CfChargingClient chargingClient = DeviceChannelMap.get(cfChargingClient.getDeviceId());
+            if(cfChargingClient.getCommand().equals("0001") || chargingClient==null){
+                DeviceChannelMap.put(cfChargingClient.getDeviceId(), cfChargingClient);
+                //将设备在线设备ip记录到redis中去
+                redisTemplate.boundValueOps(CfChargingStationBusinessServiceImpl.DEVICE_LINK_IP+cfChargingClient.getDeviceId()).set(InetAddress.getLocalHost().getHostAddress());
+                redisTemplate.expire(CfChargingStationBusinessServiceImpl.DEVICE_LINK_IP+cfChargingClient.getDeviceId(),365, TimeUnit.DAYS);
+            }
+
+        }else{
+            System.out.println("指令无法识别："+bytesToString16);
+//            ExceptionCast.cast(ChargingCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
+        }
     }
 
     @Override
@@ -108,17 +129,25 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
         cfChargingStationDeviceForm.setBrand(cfChargingStationDevices.get(0).getBrand());
         cfChargingStationDeviceForm.setBarCode(cfChargingStationDevices.get(0).getBarCode());
 
+        CfChargingClient cfChargingClient = DeviceChannelMap.get(cfChargingStationDeviceForm.getBarCode());
+
         //判断该设备是否在本机
         String deviceLinkIp = checkSameServer(cfChargingStationDeviceForm.getBarCode());
         if(StringUtils.isNotEmpty(deviceLinkIp)){
             String url = "dubbo://"+deviceLinkIp+":28101/com.cf.charging.service.CfChargingStationBusinessService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<CfChargingStationBusinessService>();
+            java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+            referenceParams.put("interface", CfChargingStationBusinessService.class.getName());
+            referenceParams.put("url", url);
+            referenceParams.put("version", "1.0.0");
+            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<>(referenceParams);
             referenceBean.setApplicationContext(applicationContext);
-            referenceBean.setInterface(CfChargingStationBusinessService.class);
-            referenceBean.setUrl(url);
             referenceBean.afterPropertiesSet();
-            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.get();
+            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.getObject();
             return cfChargingStationBusinessService.startCharging(cfChargingStationDeviceForm);
+        }
+
+        if(cfChargingClient==null){
+            ExceptionCast.cast(ChargingCode.DEVICE_OFFLINE);
         }
 
         //检查充电口状态
@@ -137,6 +166,7 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
 
         //新增充电记录
         CfChargingUseLog cfChargingUseLog = new CfChargingUseLog();
+        cfChargingUseLog.setChargingType(cfChargingClient.getDeviceType());
         cfChargingUseLog.setChargingStationId(cfChargingStationDevices.get(0).getChargingStationId());
         cfChargingUseLog.setChargingDeviceId(cfChargingStationDevices.get(0).getId());
         cfChargingUseLog.setChargingPort(cfChargingStationDeviceForm.getChargingPort().toString());
@@ -153,9 +183,8 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
         long currentTime = System.currentTimeMillis();  //当前时间戳
         long earlyMorningTime = DateUtil.minMillisecondBaseOnTheDayToTimestamp(currentTime).longValue(); //当天凌晨时间戳
         Integer chargingAmount = 0;
-        byte b = (byte)4;
-        if(b==(byte)2){
-            //汽车
+
+        if(cfChargingClient.getDeviceType()==(byte)2){
             if(cfChargingStationDeviceForm.getChargingFee().doubleValue()<0){
                 ExceptionCast.cast(CommonCode.INVALID_PARAM,"充电费用不能小于0");
             }
@@ -201,7 +230,7 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
 
         switch (cfChargingStationDeviceForm.getBrand()){
             case "lv_chong_chong":
-                //开始充电
+                lvChongChongHandle.startCharging(cfChargingClient, cfChargingStationDeviceForm.getChargingPort().toString(), chargingAmount, cfChargingUseLog.getId());
                 break;
             default:
                 ExceptionCast.cast(ChargingCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
@@ -240,25 +269,30 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
         }
         cfChargingStationDeviceForm.setBrand(cfChargingStationDevices.get(0).getBrand());
         cfChargingStationDeviceForm.setBarCode(cfChargingStationDevices.get(0).getBarCode());
+        CfChargingClient cfChargingClient = DeviceChannelMap.get(cfChargingStationDeviceForm.getBarCode());
 
         //判断该设备是否在本机
         String deviceLinkIp = checkSameServer(cfChargingStationDeviceForm.getBarCode());
         if(StringUtils.isNotEmpty(deviceLinkIp)){
             String url = "dubbo://"+deviceLinkIp+":28101/com.cf.charging.service.CfChargingStationBusinessService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<CfChargingStationBusinessService>();
+            java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+            referenceParams.put("interface", CfChargingStationBusinessService.class.getName());
+            referenceParams.put("url", url);
+            referenceParams.put("version", "1.0.0");
+            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<>(referenceParams);
             referenceBean.setApplicationContext(applicationContext);
-            referenceBean.setInterface(CfChargingStationBusinessService.class);
-            referenceBean.setUrl(url);
             referenceBean.afterPropertiesSet();
-            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.get();
+            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.getObject();
             return cfChargingStationBusinessService.stopCharging(cfChargingStationDeviceForm);
         }
 
-
+        if(cfChargingClient==null){
+            ExceptionCast.cast(ChargingCode.DEVICE_OFFLINE);
+        }
 
         switch (cfChargingStationDeviceForm.getBrand()){
             case "lv_chong_chong":
-                //停止充电
+                lvChongChongHandle.stopCharging(cfChargingClient, cfChargingStationDeviceForm.getChargingPort().toString());
                 break;
             default:
                 ExceptionCast.cast(ChargingCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
@@ -279,18 +313,25 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
         cfChargingStationDeviceForm.setBrand(cfChargingStationDevice.getBrand());
         cfChargingStationDeviceForm.setBarCode(cfChargingStationDevice.getBarCode());
         cfChargingStationDeviceForm.setChargingPort(new Byte(chargingUseLog.getChargingPort()));
+        CfChargingClient cfChargingClient = DeviceChannelMap.get(cfChargingStationDeviceForm.getBarCode());
 
         //判断该设备是否在本机
         String deviceLinkIp = checkSameServer(cfChargingStationDeviceForm.getBarCode());
         if(StringUtils.isNotEmpty(deviceLinkIp)){
             String url = "dubbo://"+deviceLinkIp+":28101/com.cf.charging.service.CfChargingStationBusinessService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<CfChargingStationBusinessService>();
+            java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+            referenceParams.put("interface", CfChargingStationBusinessService.class.getName());
+            referenceParams.put("url", url);
+            referenceParams.put("version", "1.0.0");
+            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<>(referenceParams);
             referenceBean.setApplicationContext(applicationContext);
-            referenceBean.setInterface(CfChargingStationBusinessService.class);
-            referenceBean.setUrl(url);
             referenceBean.afterPropertiesSet();
-            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.get();
+            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.getObject();
             return cfChargingStationBusinessService.clientStopCharging(cfChargingStationDeviceForm);
+        }
+
+        if(cfChargingClient==null){
+            ExceptionCast.cast(ChargingCode.DEVICE_OFFLINE);
         }
 
         //判断当前用户是否为当前枪口正在充电的用户
@@ -301,7 +342,7 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
 
         switch (cfChargingStationDeviceForm.getBrand()){
             case "lv_chong_chong":
-                //停止充电
+                lvChongChongHandle.stopCharging(cfChargingClient, cfChargingStationDeviceForm.getChargingPort().toString());
                 break;
             default:
                 ExceptionCast.cast(ChargingCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
@@ -320,23 +361,30 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
         }
         cfChargingStationDeviceForm.setBrand(cfChargingStationDevices.get(0).getBrand());
         cfChargingStationDeviceForm.setBarCode(cfChargingStationDevices.get(0).getBarCode());
+        CfChargingClient cfChargingClient = DeviceChannelMap.get(cfChargingStationDeviceForm.getBarCode());
 
         //判断该设备是否在本机
         String deviceLinkIp = checkSameServer(cfChargingStationDeviceForm.getBarCode());
         if(StringUtils.isNotEmpty(deviceLinkIp)){
             String url = "dubbo://"+deviceLinkIp+":28101/com.cf.charging.service.CfChargingStationBusinessService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<CfChargingStationBusinessService>();
+            java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+            referenceParams.put("interface", CfChargingStationBusinessService.class.getName());
+            referenceParams.put("url", url);
+            referenceParams.put("version", "1.0.0");
+            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<>(referenceParams);
             referenceBean.setApplicationContext(applicationContext);
-            referenceBean.setInterface(CfChargingStationBusinessService.class);
-            referenceBean.setUrl(url);
             referenceBean.afterPropertiesSet();
-            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.get();
+            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.getObject();
             return cfChargingStationBusinessService.chargingSettiong(cfChargingStationDeviceForm);
+        }
+
+        if(cfChargingClient==null){
+            ExceptionCast.cast(ChargingCode.DEVICE_OFFLINE);
         }
 
         switch (cfChargingStationDeviceForm.getBrand()){
             case "lv_chong_chong":
-                //设置充电配置
+                lvChongChongHandle.chargingSettiong(cfChargingClient, cfChargingStationDeviceForm.getCfChargingDeviceSetting());
                 break;
             default:
                 ExceptionCast.cast(ChargingCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
@@ -357,23 +405,30 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
             cfChargingStationDeviceForm.setBrand(cfChargingStationDevices.get(0).getBrand());
             cfChargingStationDeviceForm.setBarCode(cfChargingStationDevices.get(0).getBarCode());
         }
+        CfChargingClient cfChargingClient = DeviceChannelMap.get(cfChargingStationDeviceForm.getBarCode());
 
         //判断该设备是否在本机
         String deviceLinkIp = checkSameServer(cfChargingStationDeviceForm.getBarCode());
         if(StringUtils.isNotEmpty(deviceLinkIp)){
             String url = "dubbo://"+deviceLinkIp+":28101/com.cf.charging.service.CfChargingStationBusinessService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
-            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<CfChargingStationBusinessService>();
+            java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+            referenceParams.put("interface", CfChargingStationBusinessService.class.getName());
+            referenceParams.put("url", url);
+            referenceParams.put("version", "1.0.0");
+            ReferenceBean<CfChargingStationBusinessService> referenceBean = new ReferenceBean<>(referenceParams);
             referenceBean.setApplicationContext(applicationContext);
-            referenceBean.setInterface(CfChargingStationBusinessService.class);
-            referenceBean.setUrl(url);
             referenceBean.afterPropertiesSet();
-            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.get();
+            CfChargingStationBusinessService cfChargingStationBusinessService = referenceBean.getObject();
             return cfChargingStationBusinessService.getPortRealTimeData(cfChargingStationDeviceForm);
+        }
+
+        if(cfChargingClient==null){
+            ExceptionCast.cast(ChargingCode.DEVICE_OFFLINE);
         }
 
         switch (cfChargingStationDeviceForm.getBrand()){
             case "lv_chong_chong":
-                //实时上报充电数据
+                lvChongChongHandle.getPortRealTimeData(cfChargingClient, cfChargingStationDeviceForm.getChargingPort().toString());
                 break;
             default:
                 ExceptionCast.cast(ChargingCode.BRAND_DEVICES_THAT_IS_NOT_CURRENTLY_SUPPORTED);
@@ -510,7 +565,11 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
 
     @Override
     public String checkSameServer(String serialNumber) throws Exception {
-
+        CfChargingClient cfChargingClient = DeviceChannelMap.get(serialNumber);
+        if(cfChargingClient!=null){
+            //说明该设备连接在本机
+            return null;
+        }
         String deviceLinkIp = redisTemplate.boundValueOps(CfChargingStationBusinessServiceImpl.DEVICE_LINK_IP + serialNumber).get();
         if(StringUtils.isEmpty(deviceLinkIp)){
             //设备未注册到系统中
@@ -545,7 +604,7 @@ public class CfChargingStationBusinessServiceImpl implements CfChargingStationBu
                             protected void initChannel(Channel ch) throws Exception {
                                 System.out.println("正在连接中...");
                                 ch.pipeline().addLast(new StringEncoder(Charset.forName("GBK")));
-//                                ch.pipeline().addLast(new EchoClientHandler());
+                                ch.pipeline().addLast(new EchoClientHandler());
                                 ch.pipeline().addLast(new ByteArrayEncoder());
                                 ch.pipeline().addLast(new ChunkedWriteHandler());
 

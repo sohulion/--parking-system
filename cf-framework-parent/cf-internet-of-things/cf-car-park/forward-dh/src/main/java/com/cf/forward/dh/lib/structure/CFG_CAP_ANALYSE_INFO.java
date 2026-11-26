@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 视频分析能力集  对应能力集命令  CFG_CAP_CMD_VIDEOANALYSE 
- * @date 2021/01/08
+ * @date 2026/11/23 17:34
  */
 public class CFG_CAP_ANALYSE_INFO extends NetSDKLib.SdkStructure{
 	

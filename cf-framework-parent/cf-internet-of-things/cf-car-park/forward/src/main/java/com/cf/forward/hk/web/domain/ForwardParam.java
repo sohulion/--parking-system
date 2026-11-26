@@ -2,7 +2,7 @@ package com.cf.forward.hk.web.domain;
 
 /**
  * 作者:林国定 邮件:lingguoding@gmail.com
- * 创建时间:2021/2/27 下午5:36
+ * 创建时间:2026/11/23 17:35
  * 描述:
  */
 public class ForwardParam {

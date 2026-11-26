@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.*;
  * className：FACERECOGNITION_PERSON_INFOEX
  * description： 人员信息扩展结构体
  * author：251589
- * createTime：2020/12/28 10:47
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

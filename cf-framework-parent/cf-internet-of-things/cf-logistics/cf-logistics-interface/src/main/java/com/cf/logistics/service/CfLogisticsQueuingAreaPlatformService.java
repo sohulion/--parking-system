@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsQueuingAreaPlatform;
-import com.cf.logistics.domain.CfLogisticsQueuingAreaPlatformExample;
 import com.cf.logistics.domain.request.CfLogisticsQueuingAreaPlatformQuery;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface CfLogisticsQueuingAreaPlatformService {
 
     CfLogisticsQueuingAreaPlatform findById(Long id, boolean expectEmpty);
 
-    CfLogisticsQueuingAreaPlatformExample getExampleByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery);
+    QueryWrapper<CfLogisticsQueuingAreaPlatform> getExampleByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery);
 
     List<CfLogisticsQueuingAreaPlatform> getListByQuery(CfLogisticsQueuingAreaPlatformQuery cfLogisticsQueuingAreaPlatformQuery);
 

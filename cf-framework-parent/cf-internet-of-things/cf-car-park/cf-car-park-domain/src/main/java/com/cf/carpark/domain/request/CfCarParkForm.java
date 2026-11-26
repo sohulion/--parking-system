@@ -1,74 +1,74 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfCarParkForm implements Serializable {
     private String id;
 
-    @ApiModelProperty(value = "停车场名", required = true)
+    @Schema(description = "停车场名", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
-    @ApiModelProperty(value = "图片", required = true)
+    @Schema(description = "图片", requiredMode = Schema.RequiredMode.REQUIRED)
     private String image;
 
-    @ApiModelProperty(value = "经度", example = "123.521457412475", required = true, notes = "保留12位小数")
+    @Schema(description = "经度", example = "123.521457412475", requiredMode = Schema.RequiredMode.REQUIRED)
     @Digits(integer = 4,fraction = 12, message = "经度最多保留12位小数")
     @Min(value = -180, message = "经度最小值-180")
     @Max(value = 180, message = "经度最大值180")
     private BigDecimal positionX;
 
-    @ApiModelProperty(value = "纬度", example = "56.587451245896", required = true, notes = "保留12位小数")
+    @Schema(description = "纬度", example = "56.587451245896", requiredMode = Schema.RequiredMode.REQUIRED)
     @Digits(integer = 3,fraction = 12, message = "纬度最多保留12位小数")
     @Min(value = -90, message = "纬度最小值-90")
     @Max(value = 90, message = "纬度最大值90")
     private BigDecimal positionY;
 
-    @ApiModelProperty(value = "开始营业时间", example = "true", required = true)
+    @Schema(description = "开始营业时间", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 0, message = "开始营业时间>=0")
     private Long startBusinessHours;
 
-    @ApiModelProperty(value = "结束营业时间", example = "true", required = true)
+    @Schema(description = "结束营业时间", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 0, message = "结束营业时间>=0")
     private Long endBusinessHours;
 
-    @ApiModelProperty(value = "总车位数", example = "true", required = true)
+    @Schema(description = "总车位数", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "总车位数>=1")
     private Integer parkingSpaceNumber;
 
-    @ApiModelProperty(value = "已使用车位数", example = "true", required = true)
+    @Schema(description = "已使用车位数", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 0, message = "已使用车位数>=0")
     private Integer usedParkingSpaceNumber;
 
-    @ApiModelProperty(value = "停车场地址", example = "true", required = true)
+    @Schema(description = "停车场地址", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String address;
 
-    @ApiModelProperty(value = "停车场负责人手机号", example = "true", required = true)
+    @Schema(description = "停车场负责人手机号", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "^(1[3-9])[0-9]{9}$", message = "手机号不合法")
     private String phone;
 
-    @ApiModelProperty(value = "停车场座机号码", example = "true", required = true)
+    @Schema(description = "停车场座机号码", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String landline;
 
-    @ApiModelProperty(value = "停车场状态(0-正常/1-车位已满/2-暂停营业)", example = "true", required = true, allowableValues = "0,1,2")
+    @Schema(description = "停车场状态(0-正常/1-车位已满/2-暂停营业)", example = "true", requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = "0,1,2")
     private Byte status;
 
-    @ApiModelProperty(value = "国家id", example = "true", required = true)
+    @Schema(description = "国家id", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String countryId;
 
-    @ApiModelProperty(value = "省id", example = "true", required = true)
+    @Schema(description = "省id", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String provinceId;
 
-    @ApiModelProperty(value = "州或市id", example = "true", required = true)
+    @Schema(description = "州或市id", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String stateOrCityId;
 
-    @ApiModelProperty(value = "区或县id", example = "true", required = true)
+    @Schema(description = "区或县id", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String zoneOrCountyId;
 
-    @ApiModelProperty(value = "乡镇id", example = "true", required = true)
+    @Schema(description = "乡镇id", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     private String townshipId;
 
     private Long freeTime;

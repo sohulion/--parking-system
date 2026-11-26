@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 获取锁定状态入参 {@link NetSDKLib#CLIENT_OperateCourseCompositeChannel}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 19:58
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_COURSECOMPOSITE_GET_LOCKINFO extends NetSDKLib.SdkStructure {
     /**

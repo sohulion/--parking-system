@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 应用场景, 内容与EM_SCENE_CLASS_TYPE一致
- * @date 2021/01/16
+ * @date 2026/11/23 17:34
  */
 public enum EM_SCENE_TYPE {
 

@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.enumeration.CFG_EM_VOICE_ID;
  * @author 47081
  * @version 1.0
  * @description 门禁开门语音信息
- * @date 2021/2/7
+ * @date 2026/11/23 17:34
  */
 public class CFG_ACCESS_VOICE_INFO extends NetSDKLib.SdkStructure {
   /** 语音ID,{@link CFG_EM_VOICE_ID} */

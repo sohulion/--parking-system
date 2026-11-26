@@ -1,19 +1,19 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
 public class CfStaffCouponSettingQuery implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
-    @ApiModelProperty(value = "员工id", required = false)
+    @Schema(description = "员工id")
     private String staffId;
-    @ApiModelProperty(value = "优惠券活动id", required = false)
+    @Schema(description = "优惠券活动id")
     private String couponActivityId;
-    @ApiModelProperty(value = "优惠券活动id串", required = false)
+    @Schema(description = "优惠券活动id串")
     private List<String> couponActivityIds;
 
     private Byte couponType;

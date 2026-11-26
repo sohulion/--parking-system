@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 跟随车辆报警图片类型
- * @date 2021/01/13
+ * @date 2026/11/23 17:34
  */
 public enum EM_FOLLOW_CAR_ALARM_IMAGE_TYPE {
 	// 未知

@@ -12,7 +12,7 @@ import com.cf.pay.domain.CfUserPaymentAgency;
 import com.cf.pay.domain.request.CfUserPaymentAgencyForm;
 import com.cf.pay.domain.request.CfUserPaymentAgencyQuery;
 import com.cf.pay.service.CfUserPaymentAgencyService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +33,7 @@ import java.util.Map;
 @Validated
 public class CfUserPaymentAgencyController implements CfUserPaymentAgencySwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfUserPaymentAgencyService cfUserPaymentAgencyService;
 
     @Autowired

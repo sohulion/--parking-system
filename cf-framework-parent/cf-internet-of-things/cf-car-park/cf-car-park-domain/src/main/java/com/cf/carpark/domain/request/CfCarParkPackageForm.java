@@ -1,8 +1,8 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 
 public class CfCarParkPackageForm implements Serializable {
@@ -22,7 +22,7 @@ public class CfCarParkPackageForm implements Serializable {
 
     private String uid;
 
-    @ApiModelProperty(value = "车牌号", required = true)
+    @Schema(description = "车牌号", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "^[\\u0391-\\uFFE5A-Za-z]{1}[A-Z0-9]{5,6}[\\u0391-\\uFFE5A-Z0-9]{1,2}$", message = "车牌号不合法")
     private String numberPlate;
 

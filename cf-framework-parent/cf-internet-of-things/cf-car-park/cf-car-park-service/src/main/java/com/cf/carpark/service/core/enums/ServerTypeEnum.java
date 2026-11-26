@@ -5,7 +5,7 @@ package com.cf.carpark.service.core.enums;
  * 协议类型
  *
  * @author gebilaowang
- * @date 2021/3/9 11:22
+ * @date 2026/11/23 17:34
  */
 public enum ServerTypeEnum {
     MQTT("MQTT"),

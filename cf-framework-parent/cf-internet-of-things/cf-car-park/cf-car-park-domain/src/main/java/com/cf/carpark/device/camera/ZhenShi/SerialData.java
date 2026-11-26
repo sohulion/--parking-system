@@ -6,7 +6,7 @@ import java.io.Serializable;
  *
  * @ClassName SerialData
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/3/003 10:18
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public class SerialData implements Serializable {

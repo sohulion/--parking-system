@@ -1,7 +1,11 @@
 package com.cf.carpark;
 
+
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import com.alibaba.fastjson.JSONObject;
+import com.cf.carpark.service.impl.MqttMqttDataServiceImplMqtt;
 import com.cf.carpark.service.impl.NettyServerInit;
+import com.cf.carpark.service.socket.SocketServer;
 import com.cf.framework.utils.HttpClient;
 import com.cf.framework.utils.SpringUtil;
 import com.cf.ucenter.domain.CfWeixinConfig;
@@ -20,9 +24,10 @@ import org.springframework.context.annotation.ComponentScan;
  *
  * @ClassName carparkApplication
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/11/21/021 23:17
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
+@EnableDubbo(scanBasePackages = "com.cf.carpark.service.impl")
 @EnableAutoConfiguration()
 @ComponentScan(basePackages = {"com.cf.carpark.service","com.cf.carpark.dao","com.cf.framework"})
 @MapperScan("com.cf.carpark.dao.mapper")
@@ -33,6 +38,8 @@ public class CarParkApplication implements CommandLineRunner {
 
     @Autowired
     private NettyServerInit nettyServerInit;
+    @Autowired
+    private SocketServer socketServer;
 
     @Override
     public void run(String... args) throws Exception {

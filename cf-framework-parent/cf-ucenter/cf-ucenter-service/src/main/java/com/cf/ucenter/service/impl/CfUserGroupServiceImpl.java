@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.response.ResponseResult;
 import com.cf.framework.domain.ucenter.friends.FriendsCode;
@@ -9,14 +13,13 @@ import com.cf.ucenter.dao.mapper.CfUserGroupMapper;
 import com.cf.ucenter.dao.mapper.CfUserGroupMemberMapper;
 import com.cf.ucenter.domain.CfUserGroup;
 import com.cf.ucenter.domain.CfUserGroupMember;
-import com.cf.ucenter.domain.CfUserGroupMemberExample;
 import com.cf.ucenter.service.CfUserGroupService;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 public class CfUserGroupServiceImpl implements CfUserGroupService {
     @Autowired
     private CfUserGroupMapper cfUserGroupMapper;
@@ -41,7 +44,7 @@ public class CfUserGroupServiceImpl implements CfUserGroupService {
 
     @Override
     public CfUserGroup getGroupById(String groupId) {
-        return cfUserGroupMapper.selectByPrimaryKey(groupId);
+        return cfUserGroupMapper.selectById(groupId);
     }
 
     @Override
@@ -77,9 +80,9 @@ public class CfUserGroupServiceImpl implements CfUserGroupService {
 
     @Override
     public CfUserGroupMember getUserGroupMemberByGroupIdAndUid(String groupId, String uid) {
-        CfUserGroupMemberExample cfUserGroupMemberExample = new CfUserGroupMemberExample();
-        cfUserGroupMemberExample.createCriteria().andGroupIdEqualTo(groupId).andUidEqualTo(uid);
-        List<CfUserGroupMember> cfUserGroupMembers = cfUserGroupMemberMapper.selectByExample(cfUserGroupMemberExample);
+        QueryWrapper<CfUserGroupMember> cfUserGroupMemberExample = Wrappers.query();
+        cfUserGroupMemberExample.eq("group_id", groupId).eq("uid", uid);
+        List<CfUserGroupMember> cfUserGroupMembers = cfUserGroupMemberMapper.selectList(cfUserGroupMemberExample);
         if (cfUserGroupMembers != null && cfUserGroupMembers.size() > 0) {
             return cfUserGroupMembers.get(0);
         }
@@ -88,8 +91,8 @@ public class CfUserGroupServiceImpl implements CfUserGroupService {
 
     @Override
     public List<CfUserGroupMember> getUserGroupMemberByGroupId(String groupId) {
-        CfUserGroupMemberExample cfUserGroupMemberExample = new CfUserGroupMemberExample();
-        cfUserGroupMemberExample.createCriteria().andGroupIdEqualTo(groupId);
-        return cfUserGroupMemberMapper.selectByExample(cfUserGroupMemberExample);
+        QueryWrapper<CfUserGroupMember> cfUserGroupMemberExample = Wrappers.query();
+        cfUserGroupMemberExample.eq("group_id", groupId);
+        return cfUserGroupMemberMapper.selectList(cfUserGroupMemberExample);
     }
 }

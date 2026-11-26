@@ -1,7 +1,8 @@
 package com.cf.ad.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ad.domain.CfAd;
-import com.cf.ad.domain.CfAdExample;
 import com.cf.ad.domain.request.AdCounts;
 import com.cf.ad.domain.request.CfAdQuery;
 
@@ -17,7 +18,7 @@ public interface CfAdService {
 
     Integer delete(String id);
 
-    CfAdExample getExampleByQuery(CfAdQuery cfAdQuery);
+    QueryWrapper<CfAd> getExampleByQuery(CfAdQuery cfAdQuery);
 
     List<CfAd> getListByQuery(CfAdQuery cfAdQuery);
 

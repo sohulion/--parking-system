@@ -1,9 +1,12 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkPaymentAgencyMapper;
 import com.cf.carpark.domain.CfCarParkLinkUser;
 import com.cf.carpark.domain.CfCarParkPaymentAgency;
-import com.cf.carpark.domain.CfCarParkPaymentAgencyExample;
 import com.cf.carpark.domain.request.CfCarParkLinkUserQuery;
 import com.cf.carpark.domain.request.CfCarParkPaymentAgencyQuery;
 import com.cf.carpark.service.CfCarParkPaymentAgencyService;
@@ -15,8 +18,8 @@ import com.cf.pay.domain.CfUserPaymentAgency;
 import com.cf.pay.service.CfUserPaymentAgencyService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +30,10 @@ import java.util.List;
  *
  * @ClassName CfCarParkPaymentAgencyServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/10/010 10:03
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkPaymentAgencyServiceImpl implements CfCarParkPaymentAgencyService {
 
@@ -38,15 +41,15 @@ public class CfCarParkPaymentAgencyServiceImpl implements CfCarParkPaymentAgency
     CfCarParkPaymentAgencyMapper cfCarParkPaymentAgencyMapper;
     @Autowired
     private IdWorker idWorker;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserPaymentAgencyService cfUserPaymentAgencyService;
 
     @Override
     public CfCarParkPaymentAgency findByCarParkIdAndUserPaymentAgencyId(String carParkId, String userPaymentAgencyId) {
-        CfCarParkPaymentAgencyExample cfCarParkPaymentAgencyExample = new CfCarParkPaymentAgencyExample();
-        CfCarParkPaymentAgencyExample.Criteria criteria = cfCarParkPaymentAgencyExample.createCriteria();
-        CfCarParkPaymentAgencyExample.Criteria criteria1 = criteria.andCarParkIdEqualTo(carParkId).andUserPaymentAgencyEqualTo(userPaymentAgencyId);
-        List<CfCarParkPaymentAgency> cfCarParkPaymentAgencies = cfCarParkPaymentAgencyMapper.selectByExample(cfCarParkPaymentAgencyExample);
+        QueryWrapper<CfCarParkPaymentAgency> cfCarParkPaymentAgencyExample = Wrappers.query();
+        QueryWrapper<CfCarParkPaymentAgency> criteria = cfCarParkPaymentAgencyExample;
+        QueryWrapper<CfCarParkPaymentAgency> criteria1 = criteria.eq("car_park_id", carParkId).eq("user_payment_agency", userPaymentAgencyId);
+        List<CfCarParkPaymentAgency> cfCarParkPaymentAgencies = cfCarParkPaymentAgencyMapper.selectList(cfCarParkPaymentAgencyExample);
         if(cfCarParkPaymentAgencies==null || cfCarParkPaymentAgencies.size()==0){
             ExceptionCast.cast(PayCode.NO_PARKING_PAYMENT_CONFIGURATION_FOUND);
         }
@@ -64,35 +67,35 @@ public class CfCarParkPaymentAgencyServiceImpl implements CfCarParkPaymentAgency
     @Override
     public CfCarParkPaymentAgency update(CfCarParkPaymentAgency cfCarParkPaymentAgency) {
         checkRepeatData(cfCarParkPaymentAgency);
-        cfCarParkPaymentAgencyMapper.updateByPrimaryKey(cfCarParkPaymentAgency);
+        cfCarParkPaymentAgencyMapper.updateById(cfCarParkPaymentAgency);
         return cfCarParkPaymentAgency;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfCarParkPaymentAgencyMapper.deleteByPrimaryKey(id);
+        return cfCarParkPaymentAgencyMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery) {
-        return cfCarParkPaymentAgencyMapper.deleteByExample(getExampleByQuery(cfCarParkPaymentAgencyQuery));
+        return cfCarParkPaymentAgencyMapper.delete(getExampleByQuery(cfCarParkPaymentAgencyQuery));
     }
 
     @Override
-    public CfCarParkPaymentAgencyExample getExampleByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery) {
-        CfCarParkPaymentAgencyExample cfCarParkPaymentAgencyExample = new CfCarParkPaymentAgencyExample();
-        CfCarParkPaymentAgencyExample.Criteria criteria = cfCarParkPaymentAgencyExample.createCriteria();
+    public QueryWrapper<CfCarParkPaymentAgency> getExampleByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery) {
+        QueryWrapper<CfCarParkPaymentAgency> cfCarParkPaymentAgencyExample = Wrappers.query();
+        QueryWrapper<CfCarParkPaymentAgency> criteria = cfCarParkPaymentAgencyExample;
         if(StringUtils.isNotEmpty(cfCarParkPaymentAgencyQuery.getCarParkId())){
-            criteria.andCarParkIdEqualTo(cfCarParkPaymentAgencyQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkPaymentAgencyQuery.getCarParkId());
         }
         if(cfCarParkPaymentAgencyQuery.getCarParkIdList()!=null && cfCarParkPaymentAgencyQuery.getCarParkIdList().size()>0){
-            criteria.andCarParkIdIn(cfCarParkPaymentAgencyQuery.getCarParkIdList());
+            criteria.in("car_park_id", cfCarParkPaymentAgencyQuery.getCarParkIdList());
         }
         if(StringUtils.isNotEmpty(cfCarParkPaymentAgencyQuery.getUserPaymentAgency())){
-            criteria.andUserPaymentAgencyEqualTo(cfCarParkPaymentAgencyQuery.getUserPaymentAgency());
+            criteria.eq("user_payment_agency", cfCarParkPaymentAgencyQuery.getUserPaymentAgency());
         }
         if(StringUtils.isNotEmpty(cfCarParkPaymentAgencyQuery.getOrderBy())){
-            cfCarParkPaymentAgencyExample.setOrderByClause(cfCarParkPaymentAgencyQuery.getOrderBy());
+            cfCarParkPaymentAgencyExample.last("order by " + cfCarParkPaymentAgencyQuery.getOrderBy());
         }
         if(cfCarParkPaymentAgencyQuery.getPage()!=null && cfCarParkPaymentAgencyQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkPaymentAgencyQuery.getPage(), cfCarParkPaymentAgencyQuery.getSize());
@@ -102,18 +105,18 @@ public class CfCarParkPaymentAgencyServiceImpl implements CfCarParkPaymentAgency
 
     @Override
     public List<CfCarParkPaymentAgency> getListByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery) {
-        return cfCarParkPaymentAgencyMapper.selectByExample(getExampleByQuery(cfCarParkPaymentAgencyQuery));
+        return cfCarParkPaymentAgencyMapper.selectList(getExampleByQuery(cfCarParkPaymentAgencyQuery));
     }
 
     @Override
     public Integer countByQuery(CfCarParkPaymentAgencyQuery cfCarParkPaymentAgencyQuery) {
         cfCarParkPaymentAgencyQuery.setPage(null);
-        return cfCarParkPaymentAgencyMapper.countByExample(getExampleByQuery(cfCarParkPaymentAgencyQuery));
+        return cfCarParkPaymentAgencyMapper.selectCount(getExampleByQuery(cfCarParkPaymentAgencyQuery)).intValue();
     }
 
     @Override
     public CfCarParkPaymentAgency findById(String id) {
-        return cfCarParkPaymentAgencyMapper.selectByPrimaryKey(id);
+        return cfCarParkPaymentAgencyMapper.selectById(id);
     }
 
     @Override

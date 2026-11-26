@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkCheckpoint;
-import com.cf.carpark.domain.CfCarParkCheckpointExample;
 import com.cf.carpark.domain.request.CfCarParkCheckpointQuery;
 import com.cf.framework.domain.ucenter.ext.UserBasicInfo;
 
@@ -12,7 +13,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkCheckpointService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/7/007 7:53
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkCheckpointService {
@@ -28,7 +29,7 @@ public interface CfCarParkCheckpointService {
      */
     public List<CfCarParkCheckpoint> getListByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery);
 
-    CfCarParkCheckpointExample getExampleByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery);
+    QueryWrapper<CfCarParkCheckpoint> getExampleByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery);
 
     /**
      * 原生sql条件查询

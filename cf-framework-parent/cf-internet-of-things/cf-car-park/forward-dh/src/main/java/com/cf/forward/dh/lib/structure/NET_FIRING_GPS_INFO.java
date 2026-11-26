@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 着火点的GPS坐标
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class NET_FIRING_GPS_INFO extends NetSDKLib.SdkStructure {
   /** 经度(单位是百万分之度,范围0-360度)如东经120.178274度表示为300178274 */

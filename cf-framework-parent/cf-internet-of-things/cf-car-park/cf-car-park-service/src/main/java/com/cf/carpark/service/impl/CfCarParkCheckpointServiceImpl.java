@@ -1,8 +1,11 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkCheckpointMapper;
 import com.cf.carpark.domain.CfCarParkCheckpoint;
-import com.cf.carpark.domain.CfCarParkCheckpointExample;
 import com.cf.carpark.domain.CfCarParkLinkUser;
 import com.cf.carpark.domain.request.CfCarParkCheckpointQuery;
 import com.cf.carpark.domain.request.CfCarParkLinkUserQuery;
@@ -16,7 +19,7 @@ import com.cf.framework.utils.IdWorker;
 import com.cf.framework.utils.StringTools;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +30,10 @@ import java.util.List;
  *
  * @ClassName CfCarParkCheckpointServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/7/007 7:53
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkCheckpointServiceImpl implements CfCarParkCheckpointService {
 
@@ -43,7 +46,7 @@ public class CfCarParkCheckpointServiceImpl implements CfCarParkCheckpointServic
 
     @Override
     public CfCarParkCheckpoint findById(String id) {
-        return cfCarParkCheckpointMapper.selectByPrimaryKey(id);
+        return cfCarParkCheckpointMapper.selectById(id);
     }
 
     @Override
@@ -59,48 +62,48 @@ public class CfCarParkCheckpointServiceImpl implements CfCarParkCheckpointServic
 
     @Override
     public List<CfCarParkCheckpoint> getListByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery) {
-        return cfCarParkCheckpointMapper.selectByExample(getExampleByQuery(cfCarParkCheckpointQuery));
+        return cfCarParkCheckpointMapper.selectList(getExampleByQuery(cfCarParkCheckpointQuery));
     }
 
     @Override
-    public CfCarParkCheckpointExample getExampleByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery) {
-        CfCarParkCheckpointExample cfCarParkCheckpointExample = new CfCarParkCheckpointExample();
-        CfCarParkCheckpointExample.Criteria criteria = cfCarParkCheckpointExample.createCriteria();
+    public QueryWrapper<CfCarParkCheckpoint> getExampleByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery) {
+        QueryWrapper<CfCarParkCheckpoint> cfCarParkCheckpointExample = Wrappers.query();
+        QueryWrapper<CfCarParkCheckpoint> criteria = cfCarParkCheckpointExample;
         if(StringUtils.isNotEmpty(cfCarParkCheckpointQuery.getId())){
-            criteria.andIdEqualTo(cfCarParkCheckpointQuery.getId());
+            criteria.eq("id", cfCarParkCheckpointQuery.getId());
         }
         if(cfCarParkCheckpointQuery.getIds()!=null && cfCarParkCheckpointQuery.getIds().size()>0){
-            criteria.andIdIn(cfCarParkCheckpointQuery.getIds());
+            criteria.in("id", cfCarParkCheckpointQuery.getIds());
         }
         if(StringUtils.isNotEmpty(cfCarParkCheckpointQuery.getName())){
-            criteria.andNameLike("%"+cfCarParkCheckpointQuery.getName()+"%");
+            criteria.like("name", "%"+cfCarParkCheckpointQuery.getName()+"%");
         }
         if(StringUtils.isNotEmpty(cfCarParkCheckpointQuery.getCarParkId())){
-            criteria.andCarParkIdEqualTo(cfCarParkCheckpointQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkCheckpointQuery.getCarParkId());
         }
         if(cfCarParkCheckpointQuery.getDutyUid()!=null){
-            criteria.andDutyUidEqualTo(cfCarParkCheckpointQuery.getDutyUid());
+            criteria.eq("duty_uid", cfCarParkCheckpointQuery.getDutyUid());
         }
         if(StringUtils.isNotEmpty(cfCarParkCheckpointQuery.getDirection())){
-            criteria.andDirectionEqualTo(cfCarParkCheckpointQuery.getDirection());
+            criteria.eq("direction", cfCarParkCheckpointQuery.getDirection());
         }
         if(cfCarParkCheckpointQuery.getFloor()!=null){
-            criteria.andFloorEqualTo(cfCarParkCheckpointQuery.getFloor());
+            criteria.eq("floor", cfCarParkCheckpointQuery.getFloor());
         }
         if(cfCarParkCheckpointQuery.getMode()!=null){
-            criteria.andModeEqualTo(cfCarParkCheckpointQuery.getMode());
+            criteria.eq("mode", cfCarParkCheckpointQuery.getMode());
         }
         if(cfCarParkCheckpointQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCarParkCheckpointQuery.getStatus());
+            criteria.eq("status", cfCarParkCheckpointQuery.getStatus());
         }
         if(cfCarParkCheckpointQuery.getAllowTemporaryCar()!=null){
-            criteria.andAllowTemporaryCarEqualTo(cfCarParkCheckpointQuery.getAllowTemporaryCar());
+            criteria.eq("allow_temporary_car", cfCarParkCheckpointQuery.getAllowTemporaryCar());
         }
         if(cfCarParkCheckpointQuery.getAllowUnconditionalOpen()!=null){
-            criteria.andAllowUnconditionalOpenEqualTo(cfCarParkCheckpointQuery.getAllowUnconditionalOpen());
+            criteria.eq("allow_unconditional_open", cfCarParkCheckpointQuery.getAllowUnconditionalOpen());
         }
         if(StringUtils.isNotEmpty(cfCarParkCheckpointQuery.getOrderBy())){
-            cfCarParkCheckpointExample.setOrderByClause(cfCarParkCheckpointQuery.getOrderBy());
+            cfCarParkCheckpointExample.last("order by " + cfCarParkCheckpointQuery.getOrderBy());
         }
         if(cfCarParkCheckpointQuery.getPage()!=null && cfCarParkCheckpointQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkCheckpointQuery.getPage(), cfCarParkCheckpointQuery.getSize());
@@ -116,31 +119,31 @@ public class CfCarParkCheckpointServiceImpl implements CfCarParkCheckpointServic
     @Override
     public CfCarParkCheckpoint add(CfCarParkCheckpoint cfCarParkCheckpoint) {
         cfCarParkCheckpoint.setId(idWorker.nextId());
-        cfCarParkCheckpointMapper.insertSelective(cfCarParkCheckpoint);
+        cfCarParkCheckpointMapper.insert(cfCarParkCheckpoint);
         return cfCarParkCheckpoint;
     }
 
     @Override
     public CfCarParkCheckpoint update(CfCarParkCheckpoint cfCarParkCheckpoint) {
         findById(cfCarParkCheckpoint.getId(), false);
-        cfCarParkCheckpointMapper.updateByPrimaryKeySelective(cfCarParkCheckpoint);
+        cfCarParkCheckpointMapper.updateById(cfCarParkCheckpoint);
         return cfCarParkCheckpoint;
     }
 
     @Override
     public Integer updateByQuery(CfCarParkCheckpoint cfCarParkCheckpoint, CfCarParkCheckpointQuery cfCarParkCheckpointQuery) {
-        CfCarParkCheckpointExample cfCarParkCheckpointExample = getExampleByQuery(cfCarParkCheckpointQuery);
-        return cfCarParkCheckpointMapper.updateByExampleSelective(cfCarParkCheckpoint, cfCarParkCheckpointExample);
+        QueryWrapper<CfCarParkCheckpoint> cfCarParkCheckpointExample = getExampleByQuery(cfCarParkCheckpointQuery);
+        return cfCarParkCheckpointMapper.update(cfCarParkCheckpoint, cfCarParkCheckpointExample);
     }
 
     @Override
     public Integer delete(String id) {
-        return cfCarParkCheckpointMapper.deleteByPrimaryKey(id);
+        return cfCarParkCheckpointMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkCheckpointQuery cfCarParkCheckpointQuery) {
-        return cfCarParkCheckpointMapper.deleteByExample(getExampleByQuery(cfCarParkCheckpointQuery));
+        return cfCarParkCheckpointMapper.delete(getExampleByQuery(cfCarParkCheckpointQuery));
     }
 
     @Override
@@ -155,13 +158,13 @@ public class CfCarParkCheckpointServiceImpl implements CfCarParkCheckpointServic
 
     @Override
     public Integer removeCheckPointDutyByUid(String uid) {
-        CfCarParkCheckpointExample cfCarParkCheckpointExample = new CfCarParkCheckpointExample();
-        CfCarParkCheckpointExample.Criteria criteria = cfCarParkCheckpointExample.createCriteria();
-        criteria.andDutyUidEqualTo(uid);
+        QueryWrapper<CfCarParkCheckpoint> cfCarParkCheckpointExample = Wrappers.query();
+        QueryWrapper<CfCarParkCheckpoint> criteria = cfCarParkCheckpointExample;
+        criteria.eq("duty_uid", uid);
 
         CfCarParkCheckpoint cfCarParkCheckpoint = new CfCarParkCheckpoint();
         cfCarParkCheckpoint.setDutyUid("");
-        return cfCarParkCheckpointMapper.updateByExampleSelective(cfCarParkCheckpoint, cfCarParkCheckpointExample);
+        return cfCarParkCheckpointMapper.update(cfCarParkCheckpoint, cfCarParkCheckpointExample);
     }
 
     @Override

@@ -1,5 +1,9 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.service.CfCarParkCarService;
 import com.cf.framework.domain.pay.AccountCode;
 import com.cf.framework.domain.response.CommonCode;
@@ -7,7 +11,6 @@ import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfAccountMapper;
 import com.cf.pay.domain.CfAccount;
-import com.cf.pay.domain.CfAccountExample;
 import com.cf.pay.domain.CfOrder;
 import com.cf.pay.domain.CfScoreType;
 import com.cf.pay.domain.request.CfAccountQuery;
@@ -23,8 +26,8 @@ import com.cf.ucenter.domain.CfUser;
 import com.cf.ucenter.service.CfUserService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +35,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfAccountServiceImpl implements CfAccountService {
 
@@ -45,7 +48,7 @@ public class CfAccountServiceImpl implements CfAccountService {
     @Autowired
     private CfOrderService cfOrderService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
 
 
@@ -63,7 +66,7 @@ public class CfAccountServiceImpl implements CfAccountService {
 
     @Override
     public CfAccount update(CfAccount cfAccount) {
-        cfAccountMapper.updateByPrimaryKey(cfAccount);
+        cfAccountMapper.updateById(cfAccount);
         return cfAccount;
     }
 
@@ -80,43 +83,43 @@ public class CfAccountServiceImpl implements CfAccountService {
     }
 
     @Override
-    public CfAccountExample getExampleByQuery(CfAccountQuery cfAccountQuery) {
-        CfAccountExample cfAccountExample = new CfAccountExample();
-        CfAccountExample.Criteria criteria = cfAccountExample.createCriteria();
+    public QueryWrapper<CfAccount> getExampleByQuery(CfAccountQuery cfAccountQuery) {
+        QueryWrapper<CfAccount> cfAccountExample = Wrappers.query();
+        QueryWrapper<CfAccount> criteria = cfAccountExample;
         if(cfAccountQuery.getId()!=null){
-            criteria.andIdEqualTo(cfAccountQuery.getId());
+            criteria.eq("id", cfAccountQuery.getId());
         }
         if(StringUtils.isNotEmpty(cfAccountQuery.getUid())){
-            criteria.andUidEqualTo(cfAccountQuery.getUid());
+            criteria.eq("uid", cfAccountQuery.getUid());
         }
         if(StringUtils.isNotEmpty(cfAccountQuery.getScoreType())){
-            criteria.andScoreTypeEqualTo(cfAccountQuery.getScoreType());
+            criteria.eq("score_type", cfAccountQuery.getScoreType());
         }
         if(cfAccountQuery.getType()!=null){
-            criteria.andTypeEqualTo(cfAccountQuery.getType());
+            criteria.eq("type", cfAccountQuery.getType());
         }
 
         if(cfAccountQuery.getMinBalance()!=null){
-            criteria.andBalanceGreaterThanOrEqualTo(cfAccountQuery.getMinBalance());
+            criteria.ge("balance", cfAccountQuery.getMinBalance());
         }
         if(cfAccountQuery.getMaxBalance()!=null){
-            criteria.andBalanceLessThanOrEqualTo(cfAccountQuery.getMaxBalance());
+            criteria.le("balance", cfAccountQuery.getMaxBalance());
         }
         if(cfAccountQuery.getMinFreeze()!=null){
-            criteria.andFreezeGreaterThanOrEqualTo(cfAccountQuery.getMinFreeze());
+            criteria.ge("freeze", cfAccountQuery.getMinFreeze());
         }
         if(cfAccountQuery.getMaxFreeze()!=null){
-            criteria.andFreezeLessThanOrEqualTo(cfAccountQuery.getMaxFreeze());
+            criteria.le("freeze", cfAccountQuery.getMaxFreeze());
         }
         if(cfAccountQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfAccountQuery.getMinCreateTime());
+            criteria.ge("create_time", cfAccountQuery.getMinCreateTime());
         }
         if(cfAccountQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfAccountQuery.getMaxCreateTime());
+            criteria.le("create_time", cfAccountQuery.getMaxCreateTime());
         }
 
         if(StringUtils.isNotEmpty(cfAccountQuery.getOrderBy())){
-            cfAccountExample.setOrderByClause(cfAccountQuery.getOrderBy());
+            cfAccountExample.last("order by " + cfAccountQuery.getOrderBy());
         }
 
         if(cfAccountQuery.getPage()!=null && cfAccountQuery.getSize()!=null){
@@ -128,12 +131,12 @@ public class CfAccountServiceImpl implements CfAccountService {
 
     @Override
     public List<CfAccount> getListByQuery(CfAccountQuery cfAccountQuery) {
-        return cfAccountMapper.selectByExample(getExampleByQuery(cfAccountQuery));
+        return cfAccountMapper.selectList(getExampleByQuery(cfAccountQuery));
     }
 
     @Override
     public List<CfAccount> myAccountList(CfAccountQuery cfAccountQuery) {
-        List<CfAccount> cfAccountList = cfAccountMapper.selectByExample(getExampleByQuery(cfAccountQuery));
+        List<CfAccount> cfAccountList = cfAccountMapper.selectList(getExampleByQuery(cfAccountQuery));
         if(cfAccountList==null || cfAccountList.size()==0){
             //创建新的账户
             CfAccount cfAccount = new CfAccount();
@@ -152,7 +155,7 @@ public class CfAccountServiceImpl implements CfAccountService {
     @Override
     public Integer countByQuery(CfAccountQuery cfAccountQuery) {
         cfAccountQuery.setPage(null);
-        return cfAccountMapper.countByExample(getExampleByQuery(cfAccountQuery));
+        return cfAccountMapper.selectCount(getExampleByQuery(cfAccountQuery)).intValue();
     }
 
     @Override
@@ -172,7 +175,7 @@ public class CfAccountServiceImpl implements CfAccountService {
         if(cfAccountQuery.getChangeValue().doubleValue()>=0){
             ExceptionCast.cast(CommonCode.INVALID_PARAM, "当前操作只能扣除资金账户余额");
         }
-        List<CfAccount> cfAccounts = cfAccountMapper.selectByExample(getExampleByQuery(cfAccountQuery));
+        List<CfAccount> cfAccounts = cfAccountMapper.selectList(getExampleByQuery(cfAccountQuery));
         if(cfAccounts==null || cfAccounts.size()==0){
             ExceptionCast.cast(AccountCode.ACCOUNT_NOT_EXIST);
         }
@@ -268,7 +271,7 @@ public class CfAccountServiceImpl implements CfAccountService {
 
         CfAccount account = null;
         Integer integer = 0;
-        List<CfAccount> cfAccounts = cfAccountMapper.selectByExample(getExampleByQuery(cfAccountQuery));
+        List<CfAccount> cfAccounts = cfAccountMapper.selectList(getExampleByQuery(cfAccountQuery));
         if(cfAccounts==null || cfAccounts.size()==0){
             //创建新的账户
             CfAccount cfAccount = new CfAccount();
@@ -302,7 +305,7 @@ public class CfAccountServiceImpl implements CfAccountService {
         CfUser cfUser = cfUserService.checkUserExistByUid(cfAccountQuery.getUid(), false);
 
         CfAccount account = null;
-        List<CfAccount> cfAccounts = cfAccountMapper.selectByExample(getExampleByQuery(cfAccountQuery));
+        List<CfAccount> cfAccounts = cfAccountMapper.selectList(getExampleByQuery(cfAccountQuery));
         if(cfAccounts==null || cfAccounts.size()==0){
             //创建新的账户
             CfAccount cfAccount = new CfAccount();

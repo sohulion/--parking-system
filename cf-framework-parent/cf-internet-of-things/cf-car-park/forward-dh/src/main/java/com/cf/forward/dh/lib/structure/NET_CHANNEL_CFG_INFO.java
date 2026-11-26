@@ -9,7 +9,7 @@ import com.sun.jna.Pointer;
  * @author 251823
  * @version 1.0
  * @description 通道信息
- * @date 2020/11/06
+ * @date 2026/11/23 17:34
  */
 public class NET_CHANNEL_CFG_INFO extends NetSDKLib.SdkStructure {
   /** 上报的相机编号 */

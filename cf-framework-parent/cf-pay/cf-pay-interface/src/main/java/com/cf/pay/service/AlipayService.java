@@ -11,7 +11,7 @@ import java.util.Map;
  *
  * @ClassName AlipayService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/2/002 5:57
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface AlipayService {
@@ -22,10 +22,10 @@ public interface AlipayService {
      * 调用支付宝进行支付
      * @param cfOrder
      * @param buyerId   支付宝自己的用户id
-     * @param buyerId   alipayConfig
+     * @param cfUserPaymentAgency   支付账户
      * @return
      */
-    ResultMap doPay(CfOrder cfOrder, String buyerId, Object alipayConfig) throws Exception;
+    ResultMap doPay(CfOrder cfOrder, String buyerId, CfUserPaymentAgency cfUserPaymentAgency) throws Exception;
 
     /**
      * 校验支付宝支付结果

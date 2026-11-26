@@ -1,10 +1,17 @@
 package com.cf.position.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+@TableName("cf_areas")
 public class CfAreas implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String name;
@@ -27,6 +34,7 @@ public class CfAreas implements Serializable {
 
     private String pinYin;
 
+    @TableField(exist = false)
     private List<CfAreas> children;
 
     private static final long serialVersionUID = 1L;

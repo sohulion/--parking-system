@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 云台不支持的转动方向
- * @date 2021/02/05
+ * @date 2026/11/23 17:34
  */
 public enum EM_PTZ_UNSUPPORT_DIRECTION {
 

@@ -1,9 +1,16 @@
 package com.cf.ucenter.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.util.List;
 
+@TableName("cf_auth")
 public class CfAuth implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String name;
@@ -34,10 +41,13 @@ public class CfAuth implements Serializable {
 
     private Byte breadcrumbHidden;
 
+    @TableField(exist = false)
     private String gained;
 
+    @TableField(exist = false)
     private List<CfAuth> children;
 
+    @TableField(exist = false)
     private CfAuthMeta meta;
 
     private static final long serialVersionUID = 1L;

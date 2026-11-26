@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfThirdPartyLogin;
-import com.cf.ucenter.domain.CfThirdPartyLoginExample;
 import com.cf.ucenter.request.CfThirdPartyLoginQuery;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface CfThirdPartyLoginService {
 
     CfThirdPartyLogin findById(String id, boolean expectEmpty);
 
-    CfThirdPartyLoginExample getExampleByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery);
+    QueryWrapper<CfThirdPartyLogin> getExampleByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery);
 
     List<CfThirdPartyLogin> getListByQuery(CfThirdPartyLoginQuery cfThirdPartyLoginQuery);
 

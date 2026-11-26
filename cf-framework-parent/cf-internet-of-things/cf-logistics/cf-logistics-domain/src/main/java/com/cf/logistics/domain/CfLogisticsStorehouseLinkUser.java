@@ -1,11 +1,18 @@
 package com.cf.logistics.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 
+@TableName("cf_logistics_storehouse_link_user")
 public class CfLogisticsStorehouseLinkUser implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long logisticsStorehouseId;
@@ -20,6 +27,7 @@ public class CfLogisticsStorehouseLinkUser implements Serializable {
 
     private String checkPointIds;
 
+    @TableField(exist = false)
     private CfLogisticsStorehouse cfLogisticsStorehouse;
 
     private static final long serialVersionUID = 1L;

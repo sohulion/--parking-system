@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 灯光类型
- * @date 2020/11/19
+ * @date 2026/11/23 17:34
  */
 public enum EM_SIGNLIGHT_TYPE {
 	// 未知

@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfUserDriverLicense;
-import com.cf.ucenter.domain.CfUserDriverLicenseExample;
 import com.cf.ucenter.request.CfUserDriverLicenseQuery;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public interface CfUserDriverLicenseService {
      */
     void checkRepeatByLicenseNumber(CfUserDriverLicense cfUserDriverLicense);
 
-    CfUserDriverLicenseExample getExampleByQuery(CfUserDriverLicenseQuery cfUserIdCardQuery);
+    QueryWrapper<CfUserDriverLicense> getExampleByQuery(CfUserDriverLicenseQuery cfUserIdCardQuery);
 
     /**
      * 同步TMS物流系统司机信息

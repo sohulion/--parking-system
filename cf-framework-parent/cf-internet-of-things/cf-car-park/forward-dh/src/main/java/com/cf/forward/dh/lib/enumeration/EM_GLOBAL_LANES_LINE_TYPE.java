@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @description 车道线属性
  * @author 119178
- * @date 2021/3/16
+ * @date 2026/11/23 17:34
  */
 public enum EM_GLOBAL_LANES_LINE_TYPE {
 	/**

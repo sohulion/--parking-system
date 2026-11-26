@@ -1,9 +1,12 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfDailyParkingStatistcsMapper;
 import com.cf.carpark.domain.CfCarPark;
 import com.cf.carpark.domain.CfDailyParkingStatistcs;
-import com.cf.carpark.domain.CfDailyParkingStatistcsExample;
 import com.cf.carpark.domain.request.CfCarParkQuery;
 import com.cf.carpark.domain.request.CfCarParkReleaseLogQuery;
 import com.cf.carpark.domain.request.CfCarParkUseLogQuery;
@@ -22,14 +25,14 @@ import com.cf.pay.domain.type.PayStatus;
 import com.cf.pay.service.CfOrderService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfDailyParkingStatistcsServiceImpl implements CfDailyParkingStatistcsService {
 
@@ -43,42 +46,42 @@ public class CfDailyParkingStatistcsServiceImpl implements CfDailyParkingStatist
     private CfCarParkService cfCarParkService;
     @Autowired
     private CfCarParkReleaseLogService cfCarParkReleaseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
 
     @Override
     public CfDailyParkingStatistcs add(CfDailyParkingStatistcs cfDailyParkingStatistcs) {
         cfDailyParkingStatistcs.setId(idWorker.nextId());
         cfDailyParkingStatistcs.setCountsTime(System.currentTimeMillis());
-        cfDailyParkingStatistcsMapper.insertSelective(cfDailyParkingStatistcs);
+        cfDailyParkingStatistcsMapper.insert(cfDailyParkingStatistcs);
         return cfDailyParkingStatistcs;
     }
 
     @Override
     public CfDailyParkingStatistcs update(CfDailyParkingStatistcs cfDailyParkingStatistcs) {
         cfDailyParkingStatistcs.setCountsTime(System.currentTimeMillis());
-        cfDailyParkingStatistcsMapper.updateByPrimaryKeySelective(cfDailyParkingStatistcs);
+        cfDailyParkingStatistcsMapper.updateById(cfDailyParkingStatistcs);
         return cfDailyParkingStatistcs;
     }
 
     @Override
     public Integer updateByQuery(CfDailyParkingStatistcs cfDailyParkingStatistcs, CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery) {
-        return cfDailyParkingStatistcsMapper.updateByExampleSelective(cfDailyParkingStatistcs, getExampleByQuery(cfDailyParkingStatistcsQuery));
+        return cfDailyParkingStatistcsMapper.update(cfDailyParkingStatistcs, getExampleByQuery(cfDailyParkingStatistcsQuery));
     }
 
     @Override
     public Integer delete(String id) {
-        return cfDailyParkingStatistcsMapper.deleteByPrimaryKey(id);
+        return cfDailyParkingStatistcsMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery) {
-        return cfDailyParkingStatistcsMapper.deleteByExample(getExampleByQuery(cfDailyParkingStatistcsQuery));
+        return cfDailyParkingStatistcsMapper.delete(getExampleByQuery(cfDailyParkingStatistcsQuery));
     }
 
     @Override
     public CfDailyParkingStatistcs findById(String id) {
-        return cfDailyParkingStatistcsMapper.selectByPrimaryKey(id);
+        return cfDailyParkingStatistcsMapper.selectById(id);
     }
 
     @Override
@@ -94,53 +97,53 @@ public class CfDailyParkingStatistcsServiceImpl implements CfDailyParkingStatist
     }
 
     @Override
-    public CfDailyParkingStatistcsExample getExampleByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery) {
-        CfDailyParkingStatistcsExample cfDailyParkingStatistcsExample = new CfDailyParkingStatistcsExample();
-        CfDailyParkingStatistcsExample.Criteria criteria = cfDailyParkingStatistcsExample.createCriteria();
+    public QueryWrapper<CfDailyParkingStatistcs> getExampleByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery) {
+        QueryWrapper<CfDailyParkingStatistcs> cfDailyParkingStatistcsExample = Wrappers.query();
+        QueryWrapper<CfDailyParkingStatistcs> criteria = cfDailyParkingStatistcsExample;
         if(cfDailyParkingStatistcsQuery.getCarparkId()!=null){
-            criteria.andCarparkIdEqualTo(cfDailyParkingStatistcsQuery.getCarparkId());
+            criteria.eq("carpark_id", cfDailyParkingStatistcsQuery.getCarparkId());
         }
         if(cfDailyParkingStatistcsQuery.getMinStartTime()!=null){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfDailyParkingStatistcsQuery.getMinStartTime());
+            criteria.ge("start_time", cfDailyParkingStatistcsQuery.getMinStartTime());
         }
         if(cfDailyParkingStatistcsQuery.getMaxStartTime()!=null){
-            criteria.andStartTimeLessThanOrEqualTo(cfDailyParkingStatistcsQuery.getMaxStartTime());
+            criteria.le("start_time", cfDailyParkingStatistcsQuery.getMaxStartTime());
         }
         if(cfDailyParkingStatistcsQuery.getMinEndTime()!=null){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfDailyParkingStatistcsQuery.getMinEndTime());
+            criteria.ge("end_time", cfDailyParkingStatistcsQuery.getMinEndTime());
         }
         if(cfDailyParkingStatistcsQuery.getMaxEndTime()!=null){
-            criteria.andEndTimeLessThanOrEqualTo(cfDailyParkingStatistcsQuery.getMaxEndTime());
+            criteria.le("end_time", cfDailyParkingStatistcsQuery.getMaxEndTime());
         }
         if(cfDailyParkingStatistcsQuery.getYear()!=null){
-            criteria.andYearEqualTo(cfDailyParkingStatistcsQuery.getYear());
+            criteria.eq("year", cfDailyParkingStatistcsQuery.getYear());
         }
         if(cfDailyParkingStatistcsQuery.getMinYear()!=null){
-            criteria.andYearGreaterThanOrEqualTo(cfDailyParkingStatistcsQuery.getMinYear());
+            criteria.ge("year", cfDailyParkingStatistcsQuery.getMinYear());
         }
         if(cfDailyParkingStatistcsQuery.getMaxYear()!=null){
-            criteria.andYearLessThanOrEqualTo(cfDailyParkingStatistcsQuery.getMaxYear());
+            criteria.le("year", cfDailyParkingStatistcsQuery.getMaxYear());
         }
         if(cfDailyParkingStatistcsQuery.getMonth()!=null){
-            criteria.andMonthEqualTo(cfDailyParkingStatistcsQuery.getMonth());
+            criteria.eq("month", cfDailyParkingStatistcsQuery.getMonth());
         }
         if(cfDailyParkingStatistcsQuery.getMinMonth()!=null){
-            criteria.andMonthGreaterThanOrEqualTo(cfDailyParkingStatistcsQuery.getMinMonth());
+            criteria.ge("month", cfDailyParkingStatistcsQuery.getMinMonth());
         }
         if(cfDailyParkingStatistcsQuery.getMaxMonth()!=null){
-            criteria.andMonthLessThanOrEqualTo(cfDailyParkingStatistcsQuery.getMaxMonth());
+            criteria.le("month", cfDailyParkingStatistcsQuery.getMaxMonth());
         }
         if(cfDailyParkingStatistcsQuery.getDate()!=null){
-            criteria.andDateEqualTo(cfDailyParkingStatistcsQuery.getDate());
+            criteria.eq("date", cfDailyParkingStatistcsQuery.getDate());
         }
         if(cfDailyParkingStatistcsQuery.getMinDate()!=null){
-            criteria.andDateGreaterThanOrEqualTo(cfDailyParkingStatistcsQuery.getMinDate());
+            criteria.ge("date", cfDailyParkingStatistcsQuery.getMinDate());
         }
         if(cfDailyParkingStatistcsQuery.getMaxDate()!=null){
-            criteria.andDateLessThanOrEqualTo(cfDailyParkingStatistcsQuery.getMaxDate());
+            criteria.le("date", cfDailyParkingStatistcsQuery.getMaxDate());
         }
         if(StringUtils.isNotEmpty(cfDailyParkingStatistcsQuery.getOrderBy())){
-            cfDailyParkingStatistcsExample.setOrderByClause(cfDailyParkingStatistcsQuery.getOrderBy());
+            cfDailyParkingStatistcsExample.last("order by " + cfDailyParkingStatistcsQuery.getOrderBy());
         }
         if(cfDailyParkingStatistcsQuery.getPage()!=null && cfDailyParkingStatistcsQuery.getSize()!=null){
             PageHelper.startPage(cfDailyParkingStatistcsQuery.getPage(), cfDailyParkingStatistcsQuery.getSize());
@@ -150,13 +153,13 @@ public class CfDailyParkingStatistcsServiceImpl implements CfDailyParkingStatist
 
     @Override
     public List<CfDailyParkingStatistcs> getListByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery) {
-        return cfDailyParkingStatistcsMapper.selectByExample(getExampleByQuery(cfDailyParkingStatistcsQuery));
+        return cfDailyParkingStatistcsMapper.selectList(getExampleByQuery(cfDailyParkingStatistcsQuery));
     }
 
     @Override
     public Integer countByQuery(CfDailyParkingStatistcsQuery cfDailyParkingStatistcsQuery) {
         cfDailyParkingStatistcsQuery.setPage(null);
-        return cfDailyParkingStatistcsMapper.countByExample(getExampleByQuery(cfDailyParkingStatistcsQuery));
+        return cfDailyParkingStatistcsMapper.selectCount(getExampleByQuery(cfDailyParkingStatistcsQuery)).intValue();
     }
 
     @Override

@@ -13,17 +13,17 @@ import com.cf.ucenter.request.CfCountUserQuery;
 import com.cf.ucenter.request.CfUserForm;
 import com.cf.ucenter.request.CfUserQuery;
 import com.cf.ucenter.service.CfUserService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,14 +34,14 @@ import java.util.Map;
  *
  * @ClassName UcenterController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/21/021 15:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("ucenterAdmin/")
 @Validated
 public class UcenterController implements UcenterSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfUserService cfUserService;
     @Autowired
     protected HttpServletRequest request;

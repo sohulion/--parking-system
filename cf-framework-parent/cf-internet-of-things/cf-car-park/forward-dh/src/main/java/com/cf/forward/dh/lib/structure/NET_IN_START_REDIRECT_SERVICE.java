@@ -9,7 +9,7 @@ import com.sun.jna.Pointer;
  * @version 1.0
  * @description CLIENT_StartRedirectServiceEx接口输入参数, {@link
  *     com.cf.forward.dh.lib.NetSDKLib#CLIENT_StartRedirectServiceEx(Pointer, Pointer)}
- * @date 2021/3/13
+ * @date 2026/11/23 17:34
  */
 public class NET_IN_START_REDIRECT_SERVICE extends NetSDKLib.SdkStructure {
   /** 结构体大小, 需要赋值为当前结构体所在大小 */

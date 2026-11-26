@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.CFG_MAX_LOWE
  * @author 47081
  * @version 1.0
  * @description 语音激励联动项
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public class CFG_AUDIO_SPIRIT_LINKAGE extends NetSDKLib.SdkStructure {
     /**

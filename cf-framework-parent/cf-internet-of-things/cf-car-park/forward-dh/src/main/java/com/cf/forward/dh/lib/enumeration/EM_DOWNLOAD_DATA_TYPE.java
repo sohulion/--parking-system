@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 下载数据类型
  *
  * @author ： 47040
- * @since ： Created in 2020/12/28 16:03
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_DOWNLOAD_DATA_TYPE {
 

@@ -1,33 +1,34 @@
 package com.cf.file.api.swagger;
 
 import com.cf.framework.domain.response.ResponseResult;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 
-@Api(tags = {"文件模块"})
+@Tag(name = "文件模块")
 public interface FileSwagger {
-    @ApiOperation(value = "文件上传")
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(name="file",value = "文件",required=true,paramType="formData",dataType="file"),
-//            @ApiImplicitParam(name="filetag",value = "文件标签",required=false,paramType="query",dataType="string",defaultValue = ""),
-//            @ApiImplicitParam(name="businesskey",value = "文件业务key",required=true,paramType="query",dataType="string"),
-//            @ApiImplicitParam(name="metadata",value = "文件元数据",required=false,paramType="query",dataType="string",defaultValue = ""),
+    @Operation(summary = "文件上传")
+//    @Parameters({
+//            @Parameter(name = "file", description = "文件", required = true, in = ParameterIn.QUERY),
+//            @Parameter(name = "filetag", description = "文件标签", required = false, in = ParameterIn.QUERY),
+//            @Parameter(name = "businesskey", description = "文件业务key", required = true, in = ParameterIn.QUERY),
+//            @Parameter(name = "metadata", description = "文件元数据", required = false, in = ParameterIn.QUERY),
 //    })
     public ResponseResult upload(MultipartFile file,String filetag,String businesskey,String metadata,String platform) throws Exception;
 
-    @ApiOperation(value = "测试")
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(name="file",value = "文件",required=true,paramType="formData",dataType="file"),
-//            @ApiImplicitParam(name="filetag",value = "文件标签",required=false,paramType="query",dataType="string",defaultValue = ""),
-//            @ApiImplicitParam(name="businesskey",value = "文件业务key",required=true,paramType="query",dataType="string"),
-//            @ApiImplicitParam(name="metadata",value = "文件元数据",required=false,paramType="query",dataType="string",defaultValue = ""),
+    @Operation(summary = "测试")
+//    @Parameters({
+//            @Parameter(name = "file", description = "文件", required = true, in = ParameterIn.QUERY),
+//            @Parameter(name = "filetag", description = "文件标签", required = false, in = ParameterIn.QUERY),
+//            @Parameter(name = "businesskey", description = "文件业务key", required = true, in = ParameterIn.QUERY),
+//            @Parameter(name = "metadata", description = "文件元数据", required = false, in = ParameterIn.QUERY),
 //    })
     public ResponseResult test() throws Exception;
 }

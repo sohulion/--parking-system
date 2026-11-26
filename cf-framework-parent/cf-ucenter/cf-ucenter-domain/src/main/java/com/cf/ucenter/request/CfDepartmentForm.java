@@ -1,13 +1,13 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfDepartmentForm implements Serializable {
     private String id;
 
-    @ApiModelProperty(value = "名称", required = true)
+    @Schema(description = "名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
     private String icon;

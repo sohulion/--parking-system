@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.ucenter.response.RoleCode;
 import com.cf.framework.exception.ExceptionCast;
@@ -14,7 +18,7 @@ import com.cf.ucenter.service.CfRoleService;
 import com.cf.ucenter.service.CfUserRoleService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +31,10 @@ import java.util.List;
  *
  * @ClassName CfUserRoleServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/6/006 15:15
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserRoleServiceImpl implements CfUserRoleService {
 
@@ -43,35 +47,35 @@ public class CfUserRoleServiceImpl implements CfUserRoleService {
 
     @Override
     public Integer deleteUserRoles(String uid) {
-        CfUserRoleExample cfUserRoleExample = new CfUserRoleExample();
-        CfUserRoleExample.Criteria criteria = cfUserRoleExample.createCriteria();
-        criteria.andUidEqualTo(uid);
-        return cfUserRoleMapper.deleteByExample(cfUserRoleExample);
+        QueryWrapper<CfUserRole> cfUserRoleExample = Wrappers.query();
+        QueryWrapper<CfUserRole> criteria = cfUserRoleExample;
+        criteria.eq("uid", uid);
+        return cfUserRoleMapper.delete(cfUserRoleExample);
     }
 
     @Override
     public Integer deleteUserRoleByRoleId(String roleId) {
-        CfUserRoleExample cfUserRoleExample = new CfUserRoleExample();
-        CfUserRoleExample.Criteria criteria = cfUserRoleExample.createCriteria();
-        criteria.andRoleIdEqualTo(roleId);
-        return cfUserRoleMapper.deleteByExample(cfUserRoleExample);
+        QueryWrapper<CfUserRole> cfUserRoleExample = Wrappers.query();
+        QueryWrapper<CfUserRole> criteria = cfUserRoleExample;
+        criteria.eq("role_id", roleId);
+        return cfUserRoleMapper.delete(cfUserRoleExample);
     }
 
     @Override
     public Integer deleteUserRoleByRoleFlagKey(String uid, String roleFlagKey) {
-        CfRoleExample cfRoleExample = new CfRoleExample();
-        CfRoleExample.Criteria criteria1 = cfRoleExample.createCriteria();
-        criteria1.andFlagKeyEqualTo(roleFlagKey);
-        List<CfRole> cfRoles = cfRoleMapper.selectByExample(cfRoleExample);
+        QueryWrapper<CfRole> cfRoleExample = Wrappers.query();
+        QueryWrapper<CfRole> criteria1 = cfRoleExample;
+        criteria1.eq("flag_key", roleFlagKey);
+        List<CfRole> cfRoles = cfRoleMapper.selectList(cfRoleExample);
         if(cfRoles==null || cfRoles.size()==0){
             return null;
         }
 
-        CfUserRoleExample cfUserRoleExample = new CfUserRoleExample();
-        CfUserRoleExample.Criteria criteria = cfUserRoleExample.createCriteria();
-        criteria.andRoleIdEqualTo(cfRoles.get(0).getId());
-        criteria.andUidEqualTo(uid);
-        return cfUserRoleMapper.deleteByExample(cfUserRoleExample);
+        QueryWrapper<CfUserRole> cfUserRoleExample = Wrappers.query();
+        QueryWrapper<CfUserRole> criteria = cfUserRoleExample;
+        criteria.eq("role_id", cfRoles.get(0).getId());
+        criteria.eq("uid", uid);
+        return cfUserRoleMapper.delete(cfUserRoleExample);
     }
 
     @Override
@@ -92,27 +96,27 @@ public class CfUserRoleServiceImpl implements CfUserRoleService {
     @Override
     public List<CfUserRole> selectByUidAndRoleKey(List<CfUserRole> cfUserRoles, String uid, String flagKey) {
 
-        CfRoleExample cfRoleExample = new CfRoleExample();
-        CfRoleExample.Criteria criteria1 = cfRoleExample.createCriteria();
-        criteria1.andFlagKeyEqualTo(flagKey);
-        List<CfRole> cfRoles = cfRoleMapper.selectByExample(cfRoleExample);
+        QueryWrapper<CfRole> cfRoleExample = Wrappers.query();
+        QueryWrapper<CfRole> criteria1 = cfRoleExample;
+        criteria1.eq("flag_key", flagKey);
+        List<CfRole> cfRoles = cfRoleMapper.selectList(cfRoleExample);
         if(cfRoles==null || cfRoles.size()==0){
             return null;
         }
 
-        CfUserRoleExample cfUserRoleExample = new CfUserRoleExample();
-        CfUserRoleExample.Criteria criteria = cfUserRoleExample.createCriteria();
-        criteria.andRoleIdEqualTo(cfRoles.get(0).getId());
-        criteria.andUidEqualTo(uid);
-        return cfUserRoleMapper.selectByExample(cfUserRoleExample);
+        QueryWrapper<CfUserRole> cfUserRoleExample = Wrappers.query();
+        QueryWrapper<CfUserRole> criteria = cfUserRoleExample;
+        criteria.eq("role_id", cfRoles.get(0).getId());
+        criteria.eq("uid", uid);
+        return cfUserRoleMapper.selectList(cfUserRoleExample);
     }
 
     @Override
     public CfUserRole addByUidAndRoleKey(String uid, String flagKey) {
-        CfRoleExample cfRoleExample = new CfRoleExample();
-        CfRoleExample.Criteria criteria1 = cfRoleExample.createCriteria();
-        criteria1.andFlagKeyEqualTo(flagKey);
-        List<CfRole> cfRoles = cfRoleMapper.selectByExample(cfRoleExample);
+        QueryWrapper<CfRole> cfRoleExample = Wrappers.query();
+        QueryWrapper<CfRole> criteria1 = cfRoleExample;
+        criteria1.eq("flag_key", flagKey);
+        List<CfRole> cfRoles = cfRoleMapper.selectList(cfRoleExample);
         if(cfRoles==null && cfRoles.size()==0){
             return null;
         }
@@ -127,17 +131,17 @@ public class CfUserRoleServiceImpl implements CfUserRoleService {
     }
 
     @Override
-    public CfUserRoleExample getExampleByQuery(CfUserRoleQuery cfUserRoleQuery) {
-        CfUserRoleExample cfUserRoleExample = new CfUserRoleExample();
-        CfUserRoleExample.Criteria criteria = cfUserRoleExample.createCriteria();
+    public QueryWrapper<CfUserRole> getExampleByQuery(CfUserRoleQuery cfUserRoleQuery) {
+        QueryWrapper<CfUserRole> cfUserRoleExample = Wrappers.query();
+        QueryWrapper<CfUserRole> criteria = cfUserRoleExample;
         if(cfUserRoleQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfUserRoleQuery.getUid());
+            criteria.eq("uid", cfUserRoleQuery.getUid());
         }
         if(cfUserRoleQuery.getRoleId()!=null){
-            criteria.andRoleIdEqualTo(cfUserRoleQuery.getRoleId());
+            criteria.eq("role_id", cfUserRoleQuery.getRoleId());
         }
         if(StringUtils.isNotEmpty(cfUserRoleQuery.getOrderBy())){
-            cfUserRoleExample.setOrderByClause(cfUserRoleQuery.getOrderBy());
+            cfUserRoleExample.last("order by " + cfUserRoleQuery.getOrderBy());
         }
         if(cfUserRoleQuery.getPage()!=null && cfUserRoleQuery.getSize()!=null){
             PageHelper.startPage(cfUserRoleQuery.getPage(), cfUserRoleQuery.getSize());
@@ -147,17 +151,17 @@ public class CfUserRoleServiceImpl implements CfUserRoleService {
 
     @Override
     public List<CfUserRole> getListByQuery(CfUserRoleQuery cfUserRoleQuery) {
-        return cfUserRoleMapper.selectByExample(getExampleByQuery(cfUserRoleQuery));
+        return cfUserRoleMapper.selectList(getExampleByQuery(cfUserRoleQuery));
     }
 
     @Override
     public Integer countByQuery(CfUserRoleQuery cfUserRoleQuery) {
         cfUserRoleQuery.setPage(null);
-        return cfUserRoleMapper.countByExample(getExampleByQuery(cfUserRoleQuery));
+        return cfUserRoleMapper.selectCount(getExampleByQuery(cfUserRoleQuery)).intValue();
     }
 
     @Override
     public Integer deleteByQuery(CfUserRoleQuery cfUserRoleQuery) {
-        return cfUserRoleMapper.deleteByExample(getExampleByQuery(cfUserRoleQuery));
+        return cfUserRoleMapper.delete(getExampleByQuery(cfUserRoleQuery));
     }
 }

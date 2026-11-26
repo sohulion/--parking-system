@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 标定基本信息
- * @date 2021/02/02
+ * @date 2026/11/23 17:34
  */
 public class CFG_CALIBRATE_INFO extends NetSDKLib.SdkStructure{
 	

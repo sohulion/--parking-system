@@ -1,47 +1,47 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Digits;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
 public class CfOrderQuery implements Serializable {
 
-    @ApiModelProperty(value = "随机id", required = false)
+    @Schema(description = "随机id")
     private String randomId;
 
-    @ApiModelProperty(value = "用户id(不需要传)", required = false)
+    @Schema(description = "用户id(不需要传)")
     private String uid;
 
-    @ApiModelProperty(value = "商品名称", required = false)
+    @Schema(description = "商品名称")
     private String goodsName;
 
-    @ApiModelProperty(value = "商品id", required = false)
+    @Schema(description = "商品id")
     private String goodsId;
 
-    @ApiModelProperty(value = "商品id串", required = false)
+    @Schema(description = "商品id串")
     private List<String> goodsIds;
 
-    @ApiModelProperty(value = "商品类型(1-停车/2-充值或提现/3-商城/4-转账或收款)", required = false)
+    @Schema(description = "商品类型(1-停车/2-充值或提现/3-商城/4-转账或收款)")
     private Byte goodsType;
 
-    @ApiModelProperty(value = "店铺id", required = false)
+    @Schema(description = "店铺id")
     private String shopId;
 
-    @ApiModelProperty(value = "店铺id串(英文逗号隔开)", required = false)
+    @Schema(description = "店铺id串(英文逗号隔开)")
     private List<String> shopIds;
 
-    @ApiModelProperty(value = "应付金额", example = "56.58", required = false, notes = "保留12位小数")
+    @Schema(description = "应付金额", example = "56.58")
     @Digits(integer = 8,fraction = 2, message = "最多保留12位小数")
     @Min(value = 0, message = "最小值为0")
     @Max(value = 10000000, message = "最小值为10000000")
     private BigDecimal amountsPayable;
 
-    @ApiModelProperty(value = "实付金额", example = "56.58", required = false, notes = "保留12位小数")
+    @Schema(description = "实付金额", example = "56.58")
     @Digits(integer = 8,fraction = 2, message = "最多保留12位小数")
     @Min(value = 0, message = "最小值为0")
     @Max(value = 10000000, message = "最小值为10000000")
@@ -51,67 +51,67 @@ public class CfOrderQuery implements Serializable {
 
     private BigDecimal maxAmountActuallyPaid;
 
-    @ApiModelProperty(value = "退款金额", example = "56.58", required = false, notes = "保留12位小数")
+    @Schema(description = "退款金额", example = "56.58")
     @Digits(integer = 8,fraction = 2, message = "最多保留12位小数")
     @Min(value = 0, message = "最小值为0")
     @Max(value = 10000000, message = "最小值为10000000")
     private BigDecimal refundAmount;
 
-    @ApiModelProperty(value = "优惠券id", required = false)
+    @Schema(description = "优惠券id")
     private String couponId;
 
-    @ApiModelProperty(value = "订单状态(0-待支付/1-已支付/2-已发货/3-已取消/4-一退款中/5-已退款/6-退货中/7-已退货/8-交易成功/9-售后中/10-售后已结束)", required = false)
+    @Schema(description = "订单状态(0-待支付/1-已支付/2-已发货/3-已取消/4-一退款中/5-已退款/6-退货中/7-已退货/8-交易成功/9-售后中/10-售后已结束)")
     private Byte status;
 
-    @ApiModelProperty(value = "创建时间", required = false)
+    @Schema(description = "创建时间")
     private Long createTime;
 
-    @ApiModelProperty(value = "创建时间(开始)", required = false)
+    @Schema(description = "创建时间(开始)")
     private Long minCreateTime;
 
-    @ApiModelProperty(value = "创建时间(结束)", required = false)
+    @Schema(description = "创建时间(结束)")
     private Long maxCreateTime;
 
-    @ApiModelProperty(value = "更新时间", required = false)
+    @Schema(description = "更新时间")
     private Long updateTime;
 
-    @ApiModelProperty(value = "更新时间(开始)", required = false)
+    @Schema(description = "更新时间(开始)")
     private Long minUpdateTime;
 
-    @ApiModelProperty(value = "更新时间(结束)", required = false)
+    @Schema(description = "更新时间(结束)")
     private Long maxUpdateTime;
 
-    @ApiModelProperty(value = "年(年报)", required = false)
+    @Schema(description = "年(年报)")
     private Long yearReportTime;
 
-    @ApiModelProperty(value = "年月(月报)", required = false)
+    @Schema(description = "年月(月报)")
     private Long monthReportTime;
 
-    @ApiModelProperty(value = "年月日(日报)", required = false)
+    @Schema(description = "年月日(日报)")
     private Long dayReportTime;
 
-    @ApiModelProperty(value = "支付时间=", required = false)
+    @Schema(description = "支付时间=")
     private Long payTime;
 
-    @ApiModelProperty(value = "支付时间>=", required = false)
+    @Schema(description = "支付时间>=")
     private Long minPayTime;
 
-    @ApiModelProperty(value = "支付时间<=", required = false)
+    @Schema(description = "支付时间<=")
     private Long maxPayTime;
 
-    @ApiModelProperty(value = "退款时间", required = false)
+    @Schema(description = "退款时间")
     private Long refundTime;
 
-    @ApiModelProperty(value = "取消时间", required = false)
+    @Schema(description = "取消时间")
     private Long cancelTime;
 
-    @ApiModelProperty(value = "支付方式", required = false)
+    @Schema(description = "支付方式")
     private String paymentAgencyShortName;
 
-    @ApiModelProperty(value = "第三方支付订单id", required = false)
+    @Schema(description = "第三方支付订单id")
     private String thirdPartyOrderId;
 
-    @ApiModelProperty(value = "作用对象(例如给某个手机号充值)", required = false)
+    @Schema(description = "作用对象(例如给某个手机号充值)")
     private String effectObject;
 
     private String orderBy;
@@ -135,7 +135,7 @@ public class CfOrderQuery implements Serializable {
     private String collectionShopId;
 
     private String collectionOrderId;
-    @ApiModelProperty(value = "报表模式(total-各项收入总统计/channel-每个渠道收入统计)", required = false)
+    @Schema(description = "报表模式(total-各项收入总统计/channel-每个渠道收入统计)")
     private String reportMode;
 
     private static final long serialVersionUID = 1L;

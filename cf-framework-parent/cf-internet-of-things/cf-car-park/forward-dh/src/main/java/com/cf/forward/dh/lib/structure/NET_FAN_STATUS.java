@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_MAX_FAN_NUM;
  * className：NET_FAN_STATUS
  * description：风扇状态
  * author：251589
- * createTime：2021/2/25 14:05
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

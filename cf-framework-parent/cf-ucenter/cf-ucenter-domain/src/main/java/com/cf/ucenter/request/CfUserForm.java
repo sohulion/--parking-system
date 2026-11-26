@@ -1,14 +1,14 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 
 public class CfUserForm implements Serializable {
     private String id;
 
-    @ApiModelProperty(value = "用户名", required = true)
+    @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED)
     private String userName;
 
     private String password;
@@ -37,7 +37,7 @@ public class CfUserForm implements Serializable {
 
     private Byte driverLicenseStatus;
 
-    @ApiModelProperty(value = "用户角色id串", example = "true", required = true)
+    @Schema(description = "用户角色id串", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "^([\\,]{0,1}[a-zA-Z0-9_\\.\\*\\s]{1,}[\\,]{0,1}){1,}$", message = "提供用户角色id串格式不合法")
     private String cfRoles;
 

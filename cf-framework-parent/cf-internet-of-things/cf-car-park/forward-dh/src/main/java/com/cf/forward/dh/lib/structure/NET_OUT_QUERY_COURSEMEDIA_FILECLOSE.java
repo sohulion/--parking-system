@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 关闭课程视频查询出参 {@link NetSDKLib#CLIENT_CloseQueryCourseMediaFile}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 19:06
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_QUERY_COURSEMEDIA_FILECLOSE extends NetSDKLib.SdkStructure {
     /**

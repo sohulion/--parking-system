@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfUserIdCard;
-import com.cf.ucenter.domain.CfUserIdCardExample;
 import com.cf.ucenter.request.CfUserIdCardQuery;
 
 import java.util.List;
@@ -28,5 +29,5 @@ public interface CfUserIdCardService {
      */
     void checkRepeatByLicenseNumber(CfUserIdCard cfUserIdCard);
 
-    CfUserIdCardExample getExampleByQuery(CfUserIdCardQuery cfUserIdCardQuery);
+    QueryWrapper<CfUserIdCard> getExampleByQuery(CfUserIdCardQuery cfUserIdCardQuery);
 }

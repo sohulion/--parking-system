@@ -1,7 +1,8 @@
 package com.cf.charging.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.domain.CfChargingStationRules;
-import com.cf.charging.domain.CfChargingStationRulesExample;
 import com.cf.charging.domain.request.CfChargingStationRulesQuery;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface CfChargingStationRulesService {
 
     Integer delete(String id);
 
-    CfChargingStationRulesExample getExampleByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery);
+    QueryWrapper<CfChargingStationRules> getExampleByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery);
 
     List<CfChargingStationRules> getListByQuery(CfChargingStationRulesQuery cfChargingStationRulesQuery);
 

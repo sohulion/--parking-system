@@ -1,5 +1,9 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.DateUtil;
@@ -7,7 +11,6 @@ import com.cf.framework.utils.IdWorker;
 import com.cf.framework.utils.StringTools;
 import com.cf.logistics.dao.mapper.CfLogisticsLedDeviceMapper;
 import com.cf.logistics.domain.CfLogisticsLedDevice;
-import com.cf.logistics.domain.CfLogisticsLedDeviceExample;
 import com.cf.logistics.domain.device.CfLinXinLed;
 import com.cf.logistics.domain.device.CfLinXinLedArea;
 import com.cf.logistics.domain.device.CfLinXinLedProgram;
@@ -19,7 +22,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsLedDeviceServiceImpl implements CfLogisticsLedDeviceService {
     // 用户保存用户id与通道的Map对象
@@ -48,24 +51,24 @@ public class CfLogisticsLedDeviceServiceImpl implements CfLogisticsLedDeviceServ
     @Override
     public CfLogisticsLedDevice add(CfLogisticsLedDevice cfLogisticsLedDevice) {
         cfLogisticsLedDevice.setId(idWorker.nextLongId());
-        cfLogisticsLedDeviceMapper.insertSelective(cfLogisticsLedDevice);
+        cfLogisticsLedDeviceMapper.insert(cfLogisticsLedDevice);
         return cfLogisticsLedDevice;
     }
 
     @Override
     public CfLogisticsLedDevice update(CfLogisticsLedDevice cfLogisticsLedDevice) {
-        cfLogisticsLedDeviceMapper.updateByPrimaryKeySelective(cfLogisticsLedDevice);
+        cfLogisticsLedDeviceMapper.updateById(cfLogisticsLedDevice);
         return cfLogisticsLedDevice;
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfLogisticsLedDeviceMapper.deleteByPrimaryKey(id);
+        return cfLogisticsLedDeviceMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsLedDevice findById(Long id) {
-        return cfLogisticsLedDeviceMapper.selectByPrimaryKey(id);
+        return cfLogisticsLedDeviceMapper.selectById(id);
     }
 
     @Override
@@ -81,18 +84,18 @@ public class CfLogisticsLedDeviceServiceImpl implements CfLogisticsLedDeviceServ
     }
 
     @Override
-    public CfLogisticsLedDeviceExample getExampleByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery) {
-        CfLogisticsLedDeviceExample cfLogisticsLedDeviceExample = new CfLogisticsLedDeviceExample();
-        CfLogisticsLedDeviceExample.Criteria criteria = cfLogisticsLedDeviceExample.createCriteria();
+    public QueryWrapper<CfLogisticsLedDevice> getExampleByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery) {
+        QueryWrapper<CfLogisticsLedDevice> cfLogisticsLedDeviceExample = Wrappers.query();
+        QueryWrapper<CfLogisticsLedDevice> criteria = cfLogisticsLedDeviceExample;
         if(cfLogisticsLedDeviceQuery.getQueuingAreaId()!=null){
-            criteria.andQueuingAreaIdEqualTo(cfLogisticsLedDeviceQuery.getQueuingAreaId());
+            criteria.eq("queuing_area_id", cfLogisticsLedDeviceQuery.getQueuingAreaId());
         }
         if(cfLogisticsLedDeviceQuery.getSerialNumber()!=null){
-            criteria.andSerialNumberEqualTo(cfLogisticsLedDeviceQuery.getSerialNumber());
+            criteria.eq("serial_number", cfLogisticsLedDeviceQuery.getSerialNumber());
         }
 
         if(StringUtils.isNotEmpty(cfLogisticsLedDeviceQuery.getOrderBy())){
-            cfLogisticsLedDeviceExample.setOrderByClause(cfLogisticsLedDeviceQuery.getOrderBy());
+            cfLogisticsLedDeviceExample.last("order by " + cfLogisticsLedDeviceQuery.getOrderBy());
         }
         if(cfLogisticsLedDeviceQuery.getPage()!=null && cfLogisticsLedDeviceQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsLedDeviceQuery.getPage(), cfLogisticsLedDeviceQuery.getSize());
@@ -102,14 +105,14 @@ public class CfLogisticsLedDeviceServiceImpl implements CfLogisticsLedDeviceServ
 
     @Override
     public List<CfLogisticsLedDevice> getListByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery) {
-        return cfLogisticsLedDeviceMapper.selectByExample(getExampleByQuery(cfLogisticsLedDeviceQuery));
+        return cfLogisticsLedDeviceMapper.selectList(getExampleByQuery(cfLogisticsLedDeviceQuery));
     }
 
     @Override
     public Integer countByQuery(CfLogisticsLedDeviceQuery cfLogisticsLedDeviceQuery) {
         cfLogisticsLedDeviceQuery.setPage(null);
         cfLogisticsLedDeviceQuery.setOrderBy(null);
-        return cfLogisticsLedDeviceMapper.countByExample(getExampleByQuery(cfLogisticsLedDeviceQuery));
+        return cfLogisticsLedDeviceMapper.selectCount(getExampleByQuery(cfLogisticsLedDeviceQuery)).intValue();
     }
 
     @Override

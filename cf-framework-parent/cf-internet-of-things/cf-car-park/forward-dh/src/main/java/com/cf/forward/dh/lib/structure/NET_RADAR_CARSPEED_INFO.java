@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_RADAR_CARSPEED_INFO
  * description： 雷达配置——车速
  * author：251589
- * createTime：2020/12/29 11:05
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

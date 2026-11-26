@@ -1,5 +1,7 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.report.CountByDay;
 import com.cf.ucenter.domain.*;
 import com.cf.ucenter.request.CfCountUserQuery;
@@ -13,7 +15,7 @@ import java.util.Map;
  *
  * @ClassName CfUserService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/18/018 23:01
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfUserService {
@@ -247,7 +249,7 @@ public interface CfUserService {
      */
     public List<CountByDay> yearCountByMonth(CfCountUserQuery cfCountUserQuery);
 
-    public CfUserExample getExampleByQuery(CfUserQuery cfUserQuery);
+    public QueryWrapper<CfUser> getExampleByQuery(CfUserQuery cfUserQuery);
 
     public List<CfUser> getListByQuery(CfUserQuery cfUserQuery);
 

@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_COURSE_LOGIC_CHANNEL;
  * 设置指定教室的录像信息入参  {@link NetSDKLib#CLIENT_OperateCourseRecordManager}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 19:28
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_COURSERECORD_SETINFO extends NetSDKLib.SdkStructure {
     /**

@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.enumeration;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/8/13 9:54
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_CUSTOM_DEV_PROTOCOL_TYPE {
 

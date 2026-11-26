@@ -1,8 +1,15 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_daily_parking_statistcs")
 public class CfDailyParkingStatistcs implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String title;

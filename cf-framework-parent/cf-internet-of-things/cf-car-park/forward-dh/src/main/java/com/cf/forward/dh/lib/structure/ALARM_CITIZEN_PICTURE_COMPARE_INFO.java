@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.*;
  * 普通报警事件 -> 人证比对事件
  *
  * @author ： 47040
- * @since ： Created in 2020/8/27 10:58
+ * @since ： Created in 2026/11/23 17:35
  */
 public class ALARM_CITIZEN_PICTURE_COMPARE_INFO extends NetSDKLib.SdkStructure {
 

@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * {@link NET_IN_CAMERASTATE} 对应接口入参
  *
  * @author ： 47040
- * @since ： Created in 2021/1/15 14:08
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_CAMERASTATE extends NetSDKLib.SdkStructure {
     /**

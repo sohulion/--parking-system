@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.NET_EM_RECORD_MODE;
  * 获取录像模式出参，对应接口{@link NetSDKLib#CLIENT_GetCourseRecordMode}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 15:50
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_GET_COURSE_RECORD_MODE extends NetSDKLib.SdkStructure {
     /**

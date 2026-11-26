@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 删除课程记录 出参指针 {@link NetSDKLib#CLIENT_DeleteCourse}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 20:33
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_DELETE_COURSE extends NetSDKLib.SdkStructure {
     /**

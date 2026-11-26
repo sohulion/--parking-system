@@ -1,10 +1,13 @@
 package com.cf.ad.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ad.dao.mapper.CfAdLinksMapper;
 import com.cf.ad.dao.mapper.CfAdMapper;
 import com.cf.ad.domain.CfAd;
 import com.cf.ad.domain.CfAdLinks;
-import com.cf.ad.domain.CfAdLinksExample;
 import com.cf.ad.domain.request.AdCounts;
 import com.cf.ad.domain.request.CfAdLinksQuery;
 import com.cf.ad.domain.request.CfAdQuery;
@@ -16,7 +19,7 @@ import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfAdLinksServiceImpl implements CfAdLinksService {
 
@@ -90,62 +93,62 @@ public class CfAdLinksServiceImpl implements CfAdLinksService {
 
     @Override
     public CfAdLinks update(CfAdLinks cfAdLinks) {
-        cfAdLinksMapper.updateByPrimaryKeySelective(cfAdLinks);
+        cfAdLinksMapper.updateById(cfAdLinks);
         return cfAdLinks;
     }
 
     @Override
     public Integer updateByQuery(CfAdLinks cfAdLinks, CfAdLinksQuery cfAdLinksQuery) {
-        return cfAdLinksMapper.updateByExampleSelective(cfAdLinks, getExampleByQuery(cfAdLinksQuery));
+        return cfAdLinksMapper.update(cfAdLinks, getExampleByQuery(cfAdLinksQuery));
     }
 
     @Override
     public Integer delete(String id) {
-        return cfAdLinksMapper.deleteByPrimaryKey(id);
+        return cfAdLinksMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfAdLinksQuery cfAdLinksQuery) {
-        return cfAdLinksMapper.deleteByExample(getExampleByQuery(cfAdLinksQuery));
+        return cfAdLinksMapper.delete(getExampleByQuery(cfAdLinksQuery));
     }
 
     @Override
-    public CfAdLinksExample getExampleByQuery(CfAdLinksQuery cfAdLinksQuery) {
-        CfAdLinksExample cfAdLinksExample = new CfAdLinksExample();
-        CfAdLinksExample.Criteria criteria = cfAdLinksExample.createCriteria();
+    public QueryWrapper<CfAdLinks> getExampleByQuery(CfAdLinksQuery cfAdLinksQuery) {
+        QueryWrapper<CfAdLinks> cfAdLinksExample = Wrappers.query();
+        QueryWrapper<CfAdLinks> criteria = cfAdLinksExample;
         if(cfAdLinksQuery.getId()!=null){
-            criteria.andIdEqualTo(cfAdLinksQuery.getId());
+            criteria.eq("id", cfAdLinksQuery.getId());
         }
         if(cfAdLinksQuery.getAdId()!=null){
-            criteria.andAdIdEqualTo(cfAdLinksQuery.getAdId());
+            criteria.eq("ad_id", cfAdLinksQuery.getAdId());
         }
         if(cfAdLinksQuery.getScenes()!=null){
-            criteria.andScenesEqualTo(cfAdLinksQuery.getScenes());
+            criteria.eq("scenes", cfAdLinksQuery.getScenes());
         }
         if(cfAdLinksQuery.getPlatform()!=null){
-            criteria.andPlatformEqualTo(cfAdLinksQuery.getPlatform());
+            criteria.eq("platform", cfAdLinksQuery.getPlatform());
         }
         if(cfAdLinksQuery.getCarrierId()!=null){
-            criteria.andCarrierIdEqualTo(cfAdLinksQuery.getCarrierId());
+            criteria.eq("carrier_id", cfAdLinksQuery.getCarrierId());
         }
         if(cfAdLinksQuery.getCarrierIds()!=null){
-            criteria.andCarrierIdIn(cfAdLinksQuery.getCarrierIds());
+            criteria.in("carrier_id", cfAdLinksQuery.getCarrierIds());
         }
         if(cfAdLinksQuery.getMinStartTime()!=null){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfAdLinksQuery.getMinStartTime());
+            criteria.ge("start_time", cfAdLinksQuery.getMinStartTime());
         }
         if(cfAdLinksQuery.getMaxStartTime()!=null){
-            criteria.andStartTimeLessThanOrEqualTo(cfAdLinksQuery.getMaxStartTime());
+            criteria.le("start_time", cfAdLinksQuery.getMaxStartTime());
         }
         if(cfAdLinksQuery.getMinEndTime()!=null){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfAdLinksQuery.getMinEndTime());
+            criteria.ge("end_time", cfAdLinksQuery.getMinEndTime());
         }
         if(cfAdLinksQuery.getMaxEndTime()!=null){
-            criteria.andEndTimeLessThanOrEqualTo(cfAdLinksQuery.getMaxEndTime());
+            criteria.le("end_time", cfAdLinksQuery.getMaxEndTime());
         }
 
         if(StringUtils.isNotEmpty(cfAdLinksQuery.getOrderBy())){
-            cfAdLinksExample.setOrderByClause(cfAdLinksQuery.getOrderBy());
+            cfAdLinksExample.last("order by " + cfAdLinksQuery.getOrderBy());
         }
         if(cfAdLinksQuery.getPage()!=null && cfAdLinksQuery.getSize()!=null){
             PageHelper.startPage(cfAdLinksQuery.getPage(), cfAdLinksQuery.getSize());
@@ -155,7 +158,7 @@ public class CfAdLinksServiceImpl implements CfAdLinksService {
 
     @Override
     public List<CfAdLinks> getListByQuery(CfAdLinksQuery cfAdLinksQuery) {
-        return cfAdLinksMapper.selectByExample(getExampleByQuery(cfAdLinksQuery));
+        return cfAdLinksMapper.selectList(getExampleByQuery(cfAdLinksQuery));
     }
 
     @Override
@@ -166,7 +169,7 @@ public class CfAdLinksServiceImpl implements CfAdLinksService {
     @Override
     public Integer countByQuery(CfAdLinksQuery cfAdLinksQuery) {
         cfAdLinksQuery.setPage(null);
-        return cfAdLinksMapper.countByExample(getExampleByQuery(cfAdLinksQuery));
+        return cfAdLinksMapper.selectCount(getExampleByQuery(cfAdLinksQuery)).intValue();
     }
 
     @Override
@@ -176,7 +179,7 @@ public class CfAdLinksServiceImpl implements CfAdLinksService {
         }
         Integer integer = cfAdLinksMapper.adCounts(adCounts);
         if(integer>0){
-            CfAdLinks cfAdLinks = cfAdLinksMapper.selectByPrimaryKey(adCounts.getId());
+            CfAdLinks cfAdLinks = cfAdLinksMapper.selectById(adCounts.getId());
             adCounts.setId(cfAdLinks.getAdId());
             return cfAdMapper.adCounts(adCounts);
         }

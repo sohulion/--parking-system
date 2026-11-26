@@ -15,7 +15,7 @@ import com.cf.framework.utils.DateUtil;
 import com.cf.framework.utils.HttpHearderUtils;
 import com.cf.framework.utils.StringTools;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 
 /**
@@ -32,7 +32,7 @@ import java.util.*;
  *
  * @ClassName CfCarParkPackageController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/31/031 10:06
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -40,17 +40,17 @@ import java.util.*;
 @Validated
 public class CfCarParkPackageController implements CfCarParkPackageSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkPackagePriceService cfCarParkPackagePriceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkPackageService cfCarParkPackageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkCarTypeService cfCarParkCarTypeService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkLinkUserService cfCarParkLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkSpecialCarService cfCarParkSpecialCarService;
     @Autowired
     protected HttpServletRequest request;

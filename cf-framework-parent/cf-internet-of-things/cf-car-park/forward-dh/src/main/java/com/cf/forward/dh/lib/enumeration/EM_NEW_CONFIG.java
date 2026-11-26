@@ -9,7 +9,7 @@ import com.sun.jna.ptr.IntByReference;
  * @description 配置命令 对应接口{@link NetSDKLib#CLIENT_GetNewDevConfig(NetSDKLib.LLong, String, int,
  *     byte[], int, IntByReference, int)} {@link NetSDKLib#CLIENT_SetNewDevConfig(NetSDKLib.LLong,
  *     String, int, byte[], int, IntByReference, IntByReference, int)}
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public enum EM_NEW_CONFIG {
   /** 视频编码物件配置(对应 {@link NetSDKLib.NET_CFG_VideoWidget} ) */

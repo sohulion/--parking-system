@@ -9,7 +9,7 @@ import java.util.Arrays;
  * @version 1.0
  * @description 门禁假日计划配置
  * 对应枚举类型{@link com.cf.forward.dh.lib.enumeration.NET_EM_CFG_OPERATE_TYPE#NET_EM_CFG_ACCESSCTL_SPECIALDAYS_SCHEDULE}
- * @date 2020/10/19
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_ACCESSCTL_SPECIALDAYS_SCHEDULE_INFO extends NetSDKLib.SdkStructure {
     public int dwSize;

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_VIDEOIN_DEFOG_INFO
  * description： 透雾配置
  * author：251589
- * createTime：2020/12/28 14:37
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

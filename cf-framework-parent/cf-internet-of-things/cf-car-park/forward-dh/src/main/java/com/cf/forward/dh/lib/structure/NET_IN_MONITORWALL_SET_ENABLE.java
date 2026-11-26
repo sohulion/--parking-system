@@ -12,7 +12,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_MAX_MONITORWALL_NUM;
  * 对应接口 {@link NetSDKLib#CLIENT_OperateMonitorWall}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 11:25
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_MONITORWALL_SET_ENABLE extends NetSDKLib.SdkStructure {
     /**

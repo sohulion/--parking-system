@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_MAX_TEMPERATURE_NUM;
  * className：NET_TEMPERATURE_STATUS
  * description：温度状态
  * author：251589
- * createTime：2021/2/25 14:34
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

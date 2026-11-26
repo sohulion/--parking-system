@@ -10,34 +10,28 @@ import com.cf.ucenter.service.AuthService;
 import com.cf.ucenter.service.CfRoleService;
 import com.cf.ucenter.service.CfUserService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.oauth2.provider.ClientDetails;
-import org.springframework.security.oauth2.provider.ClientDetailsService;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 public class UserDetailsServiceImpl implements UserDetailsService {
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
 
     @Autowired
-    ClientDetailsService clientDetailsService;
-    @Autowired
     AuthService authService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     CfRoleService cfRoleService;
 
     private List<IntegrationAuthenticator> authenticators;
@@ -51,15 +45,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         //取出身份，如果身份为空说明没有认证
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        //没有认证统一采用httpbasic认证，httpbasic中存储了client_id和client_secret，开始认证client_id和client_secret
-        if(authentication==null){
-            ClientDetails clientDetails = clientDetailsService.loadClientByClientId(username);
-            if(clientDetails!=null){
-                //密码
-                String clientSecret = clientDetails.getClientSecret();
-                return new User(username,clientSecret, AuthorityUtils.commaSeparatedStringToAuthorityList(""));
-            }
-        }
 
         IntegrationAuthentication integrationAuthentication = IntegrationAuthenticationContext.get();
         //判断是否是集成登录
@@ -90,7 +75,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return getUserDetails(cfUser);
     }
 
-    UserJwt getUserDetails(CfUser cfUser)
+    public UserJwt getUserDetails(CfUser cfUser)
     {
         List<CfAuth> cfAuths = authService.selectByUidAndLevel(cfUser.getId(), (byte) 2, false);
         String authorityString = "";

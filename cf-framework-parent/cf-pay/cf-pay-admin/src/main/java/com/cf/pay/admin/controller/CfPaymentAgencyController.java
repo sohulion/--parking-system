@@ -8,7 +8,7 @@ import com.cf.pay.domain.CfPaymentAgency;
 import com.cf.pay.domain.request.CfPaymentAgencyForm;
 import com.cf.pay.domain.request.CfPaymentAgencyQuery;
 import com.cf.pay.service.CfPaymentAgencyService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -27,7 +27,7 @@ import java.util.Map;
  *
  * @ClassName CfPaymentAgencyController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/5/005 7:54
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -35,7 +35,7 @@ import java.util.Map;
 @Validated
 public class CfPaymentAgencyController implements CfPaymentAgencySwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfPaymentAgencyService cfPaymentAgencyService;
 
     @PreAuthorize("hasAuthority('pay-CfPaymentAgencyController-selectListByCondition')")

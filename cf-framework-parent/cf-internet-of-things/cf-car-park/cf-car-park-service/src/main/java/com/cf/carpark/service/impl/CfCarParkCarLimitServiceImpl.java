@@ -1,8 +1,11 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.dao.mapper.CfCarParkCarLimitMapper;
 import com.cf.carpark.domain.CfCarParkCarLimit;
-import com.cf.carpark.domain.CfCarParkCarLimitExample;
 import com.cf.carpark.domain.CfCarParkSpecialCar;
 import com.cf.carpark.domain.request.CfCarParkCarLimitQuery;
 import com.cf.carpark.domain.request.CfCarParkSpecialCarQuery;
@@ -10,13 +13,13 @@ import com.cf.carpark.service.CfCarParkCarLimitService;
 import com.cf.carpark.service.CfCarParkSpecialCarService;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkCarLimitServiceImpl implements CfCarParkCarLimitService {
 
@@ -36,32 +39,32 @@ public class CfCarParkCarLimitServiceImpl implements CfCarParkCarLimitService {
 
     @Override
     public Integer delete(String id) {
-        return cfCarParkCarLimitMapper.deleteByPrimaryKey(id);
+        return cfCarParkCarLimitMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery) {
-        return cfCarParkCarLimitMapper.deleteByExample(getExampleByQuery(cfCarParkCarLimitQuery));
+        return cfCarParkCarLimitMapper.delete(getExampleByQuery(cfCarParkCarLimitQuery));
     }
 
     @Override
     public CfCarParkCarLimit update(CfCarParkCarLimit cfCarParkCarLimit) {
-        cfCarParkCarLimitMapper.updateByPrimaryKey(cfCarParkCarLimit);
+        cfCarParkCarLimitMapper.updateById(cfCarParkCarLimit);
         return cfCarParkCarLimit;
     }
 
     @Override
-    public CfCarParkCarLimitExample getExampleByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery) {
-        CfCarParkCarLimitExample cfCarParkCarLimitExample = new CfCarParkCarLimitExample();
-        CfCarParkCarLimitExample.Criteria criteria = cfCarParkCarLimitExample.createCriteria();
+    public QueryWrapper<CfCarParkCarLimit> getExampleByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery) {
+        QueryWrapper<CfCarParkCarLimit> cfCarParkCarLimitExample = Wrappers.query();
+        QueryWrapper<CfCarParkCarLimit> criteria = cfCarParkCarLimitExample;
         if(cfCarParkCarLimitQuery.getId()!=null){
-            criteria.andIdEqualTo(cfCarParkCarLimitQuery.getId());
+            criteria.eq("id", cfCarParkCarLimitQuery.getId());
         }
         if(cfCarParkCarLimitQuery.getCarParkId()!=null){
-            criteria.andCarParkIdEqualTo(cfCarParkCarLimitQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkCarLimitQuery.getCarParkId());
         }
         if(cfCarParkCarLimitQuery.getCarTypeKey()!=null){
-            criteria.andCarTypeKeyEqualTo(cfCarParkCarLimitQuery.getCarTypeKey());
+            criteria.eq("car_type_key", cfCarParkCarLimitQuery.getCarTypeKey());
         }
 
         if(cfCarParkCarLimitQuery.getPage()!=null && cfCarParkCarLimitQuery.getSize()!=null){
@@ -72,7 +75,7 @@ public class CfCarParkCarLimitServiceImpl implements CfCarParkCarLimitService {
 
     @Override
     public List<CfCarParkCarLimit> getListByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery) {
-        return cfCarParkCarLimitMapper.selectByExample(getExampleByQuery(cfCarParkCarLimitQuery));
+        return cfCarParkCarLimitMapper.selectList(getExampleByQuery(cfCarParkCarLimitQuery));
     }
 
     @Override
@@ -83,7 +86,7 @@ public class CfCarParkCarLimitServiceImpl implements CfCarParkCarLimitService {
     @Override
     public Integer countByQuery(CfCarParkCarLimitQuery cfCarParkCarLimitQuery) {
         cfCarParkCarLimitQuery.setPage(null);
-        return cfCarParkCarLimitMapper.countByExample(getExampleByQuery(cfCarParkCarLimitQuery));
+        return cfCarParkCarLimitMapper.selectCount(getExampleByQuery(cfCarParkCarLimitQuery)).intValue();
     }
 
     public CfCarParkCarLimit getCarTypeLimit(String numberPlate, String carParkId)

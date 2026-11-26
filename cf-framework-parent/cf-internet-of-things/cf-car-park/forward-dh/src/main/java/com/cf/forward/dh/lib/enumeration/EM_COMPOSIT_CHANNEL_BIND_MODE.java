@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 默认组合通道绑定模式
  *
  * @author ： 47040
- * @since ： Created in 2020/9/27 15:32
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_COMPOSIT_CHANNEL_BIND_MODE {
     /**

@@ -2,14 +2,14 @@ package com.cf.framework.utils;
 
 import org.apache.commons.lang3.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 请在此填写描述
  *
  * @ClassName HttpHearderUtils
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/21/021 15:11
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public class HttpHearderUtils {

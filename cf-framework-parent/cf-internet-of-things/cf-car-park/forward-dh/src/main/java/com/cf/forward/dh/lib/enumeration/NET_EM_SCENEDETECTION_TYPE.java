@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @description 烟雾/火焰检测场景
  * @author 119178
- * @date 2021/3/11
+ * @date 2026/11/23 17:34
  */
 public enum NET_EM_SCENEDETECTION_TYPE {
 	/**

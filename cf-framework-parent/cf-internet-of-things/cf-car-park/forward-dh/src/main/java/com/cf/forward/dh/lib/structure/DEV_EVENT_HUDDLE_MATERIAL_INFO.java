@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib.NET_POINT;
 /**
  * @author 251823
  * @description 事件类型 EVENT_IVS_HUDDLE_MATERIAL (乱放物料检测事件)对应的数据块描述信息
- * @date 2020/11/19
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_HUDDLE_MATERIAL_INFO extends NetSDKLib.SdkStructure{
 	

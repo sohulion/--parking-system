@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 智能交通道闸故障代码
- * @date 2020/12/14
+ * @date 2026/11/23 17:34
  */
 public enum EM_TRAFFIC_SNAP_STROBE_FAULT_CODE_TYPE {
 	// 未知

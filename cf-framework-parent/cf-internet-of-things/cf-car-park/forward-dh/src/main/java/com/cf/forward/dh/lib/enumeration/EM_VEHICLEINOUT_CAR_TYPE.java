@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 车辆类型
  *
  * @author ： 47040
- * @since ： Created in 2020/12/17 13:50
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_VEHICLEINOUT_CAR_TYPE {
     /**

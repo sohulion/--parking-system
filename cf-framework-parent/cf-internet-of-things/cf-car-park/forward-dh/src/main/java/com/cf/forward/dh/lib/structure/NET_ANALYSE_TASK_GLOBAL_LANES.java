@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.enumeration.EM_GLOBAL_LANES_LINE_TYPE;
 /**
  * @description 车道信息，每个车道两条边界线
  * @author 119178
- * @date 2021/3/16
+ * @date 2026/11/23 17:34
  */
 public class NET_ANALYSE_TASK_GLOBAL_LANES extends SdkStructure{
 	/**

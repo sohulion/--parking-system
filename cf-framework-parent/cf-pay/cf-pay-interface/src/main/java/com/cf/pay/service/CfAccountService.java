@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfAccount;
-import com.cf.pay.domain.CfAccountExample;
 import com.cf.pay.domain.request.CfAccountQuery;
 import com.cf.pay.domain.response.ResultMap;
 
@@ -24,7 +25,7 @@ public interface CfAccountService {
      */
     CfAccount autoCheckExistAndAddByUidAndScoreType(CfAccount cfAccount);
 
-    CfAccountExample getExampleByQuery(CfAccountQuery cfAccountQuery);
+    QueryWrapper<CfAccount> getExampleByQuery(CfAccountQuery cfAccountQuery);
 
     List<CfAccount> getListByQuery(CfAccountQuery cfAccountQuery);
 

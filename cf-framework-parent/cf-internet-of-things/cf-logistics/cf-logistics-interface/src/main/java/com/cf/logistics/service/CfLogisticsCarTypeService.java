@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsCarType;
-import com.cf.logistics.domain.CfLogisticsCarTypeExample;
 import com.cf.logistics.domain.request.CfLogisticsCarTypeQuery;
 
 import java.util.List;
@@ -24,6 +25,6 @@ public interface CfLogisticsCarTypeService {
 
     Integer countByQuery(CfLogisticsCarTypeQuery CfLogisticsCarTypeQuery);
 
-    CfLogisticsCarTypeExample getExampleByQuery(CfLogisticsCarTypeQuery CfLogisticsCarTypeQuery);
+    QueryWrapper<CfLogisticsCarType> getExampleByQuery(CfLogisticsCarTypeQuery CfLogisticsCarTypeQuery);
     
 }

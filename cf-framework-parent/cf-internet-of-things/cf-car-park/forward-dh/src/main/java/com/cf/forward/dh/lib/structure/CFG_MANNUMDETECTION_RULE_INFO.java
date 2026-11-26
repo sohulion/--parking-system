@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 区域内人数统计
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public class CFG_MANNUMDETECTION_RULE_INFO extends NetSDKLib.SdkStructure{
 	/**

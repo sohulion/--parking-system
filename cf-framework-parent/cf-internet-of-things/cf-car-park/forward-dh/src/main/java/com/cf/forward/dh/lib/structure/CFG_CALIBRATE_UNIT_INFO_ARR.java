@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 标定信息单元数组
- * @date 2021/02/02
+ * @date 2026/11/23 17:34
  */
 public class CFG_CALIBRATE_UNIT_INFO_ARR extends NetSDKLib.SdkStructure{
 	

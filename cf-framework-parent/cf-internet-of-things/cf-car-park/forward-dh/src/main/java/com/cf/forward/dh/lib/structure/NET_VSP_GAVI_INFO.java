@@ -5,7 +5,7 @@ import com.sun.jna.Pointer;
 /**
  * @author 119178
  * @description 注册平台信息
- * @date 2021/4/19
+ * @date 2026/11/23 17:34
  */
 public class NET_VSP_GAVI_INFO extends SdkStructure{
 	/**

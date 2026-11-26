@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 算法sdk信息
- * @date 2021/2/20
+ * @date 2026/11/23 17:34
  */
 public class NET_ALGORITHM_SDK_INFO extends NetSDKLib.SdkStructure {
   /** 算法 api 头文件版本 */

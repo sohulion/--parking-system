@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 手动抓拍参数
  *
  * @author ： 47040
- * @since ： Created in 2020/9/29 19:53
+ * @since ： Created in 2026/11/23 17:35
  */
 public class MANUAL_SNAP_PARAMETER extends NetSDKLib.SdkStructure {
     /**

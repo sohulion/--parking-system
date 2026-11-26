@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 对应枚举 {@link NetSDKLib.NET_EXTPTZ_ControlType#NET_EXTPTZ_BASE_SET_FOCUS_MAP_VALUE}
  *
  * @author ： 47040
- * @since ： Created in 2021/3/26 17:04
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_PTZBASE_SET_FOCUS_MAP_VALUE_INFO extends NetSDKLib.SdkStructure {
 

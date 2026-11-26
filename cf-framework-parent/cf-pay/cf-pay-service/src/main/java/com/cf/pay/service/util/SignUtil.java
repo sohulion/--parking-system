@@ -4,7 +4,7 @@
  * @Package: com.example.down   
  * @Description: 
  * @author: wangtao 
- * @date: 2019年10月15日 下午3:06:54
+ * @date: 2026/11/23 17:34
  */
 package com.cf.pay.service.util;
 
@@ -25,7 +25,7 @@ import com.alibaba.fastjson.JSONObject;
  * @ClassName: SignUtil
  * @Description:
  * @author: wangtao
- * @date: 2019年10月15日 下午3:06:54
+ * @date: 2026/11/23 17:34
  */
 public class SignUtil {
 	// 获取sign

@@ -1,12 +1,20 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_car_park_package")
 public class CfCarParkPackage implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String carParkId;
 
+    @TableField(exist = false)
     private String carParkIds;
 
     private String typeKey;
@@ -31,18 +39,22 @@ public class CfCarParkPackage implements Serializable {
 
     private String phone;
 
+    @TableField(exist = false)
     private String carParkName;
 
     private String parentId;
 
+    @TableField(exist = false)
     private String userName;
 
+    @TableField(exist = false)
     private String name;
 
     private String remarks;
 
     private String carOwnerName;
 
+    @TableField(exist = false)
     private CfCarParkCarType cfCarParkCarType;
 
     private String groupFlag;
@@ -59,8 +71,10 @@ public class CfCarParkPackage implements Serializable {
 
     private String specialCarId;
 
+    @TableField(exist = false)
     private CfCarParkPackagePrice cfCarParkPackagePrice;
 
+    @TableField(exist = false)
     private Integer quantity;   //数量，并非真实数据库字段,方便后台现金续费时按月计费
 
     private static final long serialVersionUID = 1L;

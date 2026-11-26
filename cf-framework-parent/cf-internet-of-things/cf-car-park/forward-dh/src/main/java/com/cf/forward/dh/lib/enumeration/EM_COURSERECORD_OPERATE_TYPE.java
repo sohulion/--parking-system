@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.structure.*;
  * 录播主机录像信息操作
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 19:17
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_COURSERECORD_OPERATE_TYPE {
     /**

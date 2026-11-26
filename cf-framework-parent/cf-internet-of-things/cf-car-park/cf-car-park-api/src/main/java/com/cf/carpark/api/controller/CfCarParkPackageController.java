@@ -16,7 +16,7 @@ import com.cf.framework.domain.ucenter.ext.UserBasicInfo;
 import com.cf.framework.utils.HttpClient;
 import com.cf.framework.utils.HttpHearderUtils;
 import com.cf.pay.domain.response.ResultMap;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -32,7 +32,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkPackageController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/23/023 20:35
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -40,9 +40,9 @@ import java.util.List;
 @Validated
 public class CfCarParkPackageController implements CfCarParkPackageSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackageService cfCarParkPackageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackagePriceService cfCarParkPackagePriceService;
     @Autowired
     protected HttpServletRequest request;

@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 活跃度统计规则
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public class CFG_ACTIVITY_ANALYSE_CAPS extends NetSDKLib.SdkStructure{
 	

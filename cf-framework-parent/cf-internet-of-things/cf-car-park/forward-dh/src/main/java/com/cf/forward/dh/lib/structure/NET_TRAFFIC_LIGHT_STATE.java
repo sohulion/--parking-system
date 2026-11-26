@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.NET_TRAFFIC_LIGHT_STATUS;
  * 信号灯指示灯状态
  *
  * @author ： 47040
- * @since ： Created in 2020/8/29 17:01
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_TRAFFIC_LIGHT_STATE extends NetSDKLib.SdkStructure {
     /**

@@ -20,14 +20,14 @@ import com.cf.framework.utils.HttpHearderUtils;
 import com.cf.framework.utils.StringTools;
 import com.cf.pay.domain.request.CfOrderQuery;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,7 +39,7 @@ import java.util.Map;
  *
  * @ClassName CarParkController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/3/14/014 9:47
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
@@ -48,13 +48,13 @@ import java.util.Map;
 @CrossOrigin
 public class CarParkController implements CfCarParkSwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 60000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 60000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkLinkUserService cfCarParkLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfCarParkChargingRulesService cfCarParkChargingRulesService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfDailyParkingStatistcsService cfDailyParkingStatistcsService;
     @Autowired
     protected HttpServletRequest request;

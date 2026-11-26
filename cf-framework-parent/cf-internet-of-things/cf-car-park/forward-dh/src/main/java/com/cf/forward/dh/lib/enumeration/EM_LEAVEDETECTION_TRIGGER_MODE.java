@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 离岗的触发模式
- * @date 2021/03/15
+ * @date 2026/11/23 17:34
  */
 public enum EM_LEAVEDETECTION_TRIGGER_MODE {
 	// 未知

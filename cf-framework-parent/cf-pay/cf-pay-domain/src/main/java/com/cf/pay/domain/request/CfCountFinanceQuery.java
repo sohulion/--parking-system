@@ -1,51 +1,51 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 public class CfCountFinanceQuery implements Serializable {
-    @ApiModelProperty(value = "字符串日期", required = false)
+    @Schema(description = "字符串日期")
     private String date;
-    @ApiModelProperty(value = "字符串结束日期", required = false)
+    @Schema(description = "字符串结束日期")
     private String endDate;
-    @ApiModelProperty(value = "年份", required = false)
+    @Schema(description = "年份")
     private Integer year;
-    @ApiModelProperty(value = "月份", required = false)
+    @Schema(description = "月份")
     private Integer month;
-    @ApiModelProperty(value = "前N天", required = false)
+    @Schema(description = "前N天")
     private Integer day;
-    @ApiModelProperty(value = "商品类型(1-停车/2-充值或提现/3-商城/4-转账或收款/5-停车套餐/6-车位预订/7-优惠券活动充值)", required = false)
+    @Schema(description = "商品类型(1-停车/2-充值或提现/3-商城/4-转账或收款/5-停车套餐/6-车位预订/7-优惠券活动充值)")
     private Byte goodsType;
-    @ApiModelProperty(value = "订单状态(0-待支付/1-已支付/2-已发货/3-已取消/4-一退款中/5-已退款/6-退货中/7-已退货/8-交易成功/9-售后中/10-售后已结束)", required = false)
+    @Schema(description = "订单状态(0-待支付/1-已支付/2-已发货/3-已取消/4-一退款中/5-已退款/6-退货中/7-已退货/8-交易成功/9-售后中/10-售后已结束)")
     private Byte status;
-    @ApiModelProperty(value = "支付时间", required = false)
+    @Schema(description = "支付时间")
     private Long payTime;
 
-    @ApiModelProperty(value = "退款时间", required = false)
+    @Schema(description = "退款时间")
     private Long refundTime;
 
-    @ApiModelProperty(value = "取消时间", required = false)
+    @Schema(description = "取消时间")
     private Long cancelTime;
 
-    @ApiModelProperty(value = "支付方式", required = false)
+    @Schema(description = "支付方式")
     private String paymentAgencyShortName;
 
-    @ApiModelProperty(value = "支付方式", required = false)
+    @Schema(description = "支付方式")
     private ArrayList<String> paymentAgencyShortNames;
 
-    @ApiModelProperty(value = "店铺id", required = false)
+    @Schema(description = "店铺id")
     private String shopId;
 
     private List<String> shopIds;
 
-    @ApiModelProperty(value = "统计方式(before_day_count_by_day-前N天每天统计数,month_count_by_day-某年月每天统计数,year_count_by_month-某年每月的统计数)", required = false)
+    @Schema(description = "统计方式(before_day_count_by_day-前N天每天统计数,month_count_by_day-某年月每天统计数,year_count_by_month-某年每月的统计数)")
     private String countType;
-    @ApiModelProperty(value = "统计字段", required = true)
+    @Schema(description = "统计字段", requiredMode = Schema.RequiredMode.REQUIRED)
     private String countField;
-    @ApiModelProperty(value = "是否统计所有总数", required = false)
+    @Schema(description = "是否统计所有总数")
     private Boolean countAll;
 
     public String getDate() {

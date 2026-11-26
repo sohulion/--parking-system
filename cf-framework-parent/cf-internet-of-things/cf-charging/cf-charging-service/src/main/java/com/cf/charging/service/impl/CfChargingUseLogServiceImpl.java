@@ -1,9 +1,12 @@
 package com.cf.charging.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.dao.mapper.CfChargingUseLogMapper;
 import com.cf.charging.domain.CfChargingStationDevice;
 import com.cf.charging.domain.CfChargingUseLog;
-import com.cf.charging.domain.CfChargingUseLogExample;
 import com.cf.charging.domain.request.CfChargingStationDeviceQuery;
 import com.cf.charging.domain.request.CfChargingUseLogQuery;
 import com.cf.charging.service.CfChargingStationDeviceService;
@@ -18,8 +21,8 @@ import com.cf.pay.domain.type.GoodsType;
 import com.cf.pay.service.CfOrderService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +30,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
 
@@ -35,7 +38,7 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
     private CfChargingUseLogMapper cfChargingUseLogMapper;
     @Autowired
     private CfChargingStationDeviceService cfChargingStationDeviceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfOrderService cfOrderService;
     @Autowired
     private IdWorker idWorker;
@@ -44,7 +47,7 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
     public CfChargingUseLog add(CfChargingUseLog cfChargingUseLog) {
         cfChargingUseLog.setId(idWorker.nextId());
         cfChargingUseLog.setStartTime(System.currentTimeMillis());
-        cfChargingUseLogMapper.insertSelective(cfChargingUseLog);
+        cfChargingUseLogMapper.insert(cfChargingUseLog);
         //新增充电账单
         CfOrder cfOrder = new CfOrder();
         cfOrder.setRandomId("");
@@ -61,13 +64,13 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
 
     @Override
     public CfChargingUseLog update(CfChargingUseLog cfChargingUseLog) {
-        cfChargingUseLogMapper.updateByPrimaryKeySelective(cfChargingUseLog);
+        cfChargingUseLogMapper.updateById(cfChargingUseLog);
         return cfChargingUseLog;
     }
 
     @Override
     public Integer delete(String id) {
-        int i = cfChargingUseLogMapper.deleteByPrimaryKey(id);
+        int i = cfChargingUseLogMapper.deleteById(id);
         if(i>0){
             //同时删除账单
             CfOrderQuery cfOrderQuery = new CfOrderQuery();
@@ -79,51 +82,51 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
     }
 
     @Override
-    public CfChargingUseLogExample getExampleByQuery(CfChargingUseLogQuery cfChargingUseLogQuery) {
-        CfChargingUseLogExample cfChargingUseLogExample = new CfChargingUseLogExample();
-        CfChargingUseLogExample.Criteria criteria = cfChargingUseLogExample.createCriteria();
+    public QueryWrapper<CfChargingUseLog> getExampleByQuery(CfChargingUseLogQuery cfChargingUseLogQuery) {
+        QueryWrapper<CfChargingUseLog> cfChargingUseLogExample = Wrappers.query();
+        QueryWrapper<CfChargingUseLog> criteria = cfChargingUseLogExample;
 
         if(cfChargingUseLogQuery.getId()!=null){
-            criteria.andIdEqualTo(cfChargingUseLogQuery.getId());
+            criteria.eq("id", cfChargingUseLogQuery.getId());
         }
         if(cfChargingUseLogQuery.getChargingStationId()!=null){
-            criteria.andChargingStationIdEqualTo(cfChargingUseLogQuery.getChargingStationId());
+            criteria.eq("charging_station_id", cfChargingUseLogQuery.getChargingStationId());
         }
         if(cfChargingUseLogQuery.getChargingDeviceId()!=null){
-            criteria.andChargingDeviceIdEqualTo(cfChargingUseLogQuery.getChargingDeviceId());
+            criteria.eq("charging_device_id", cfChargingUseLogQuery.getChargingDeviceId());
         }
         if(cfChargingUseLogQuery.getChargingPort()!=null){
-            criteria.andChargingPortEqualTo(cfChargingUseLogQuery.getChargingPort());
+            criteria.eq("charging_port", cfChargingUseLogQuery.getChargingPort());
         }
         if(cfChargingUseLogQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfChargingUseLogQuery.getUid());
+            criteria.eq("uid", cfChargingUseLogQuery.getUid());
         }
         if(cfChargingUseLogQuery.getStartTime()!=null){
-            criteria.andStartTimeEqualTo(cfChargingUseLogQuery.getStartTime());
+            criteria.eq("start_time", cfChargingUseLogQuery.getStartTime());
         }
         if(cfChargingUseLogQuery.getEndTime()!=null){
-            criteria.andEndTimeEqualTo(cfChargingUseLogQuery.getEndTime());
+            criteria.eq("end_time", cfChargingUseLogQuery.getEndTime());
         }
         if(cfChargingUseLogQuery.getMinStartTime()!=null){
-            criteria.andStartTimeGreaterThanOrEqualTo(cfChargingUseLogQuery.getStartTime());
+            criteria.ge("start_time", cfChargingUseLogQuery.getStartTime());
         }
         if(cfChargingUseLogQuery.getMaxStartTime()!=null){
-            criteria.andStartTimeLessThanOrEqualTo(cfChargingUseLogQuery.getMaxStartTime());
+            criteria.le("start_time", cfChargingUseLogQuery.getMaxStartTime());
         }
         if(cfChargingUseLogQuery.getMinEndTime()!=null){
-            criteria.andEndTimeGreaterThanOrEqualTo(cfChargingUseLogQuery.getEndTime());
+            criteria.ge("end_time", cfChargingUseLogQuery.getEndTime());
         }
         if(cfChargingUseLogQuery.getMaxEndTime()!=null){
-            criteria.andEndTimeLessThanOrEqualTo(cfChargingUseLogQuery.getMaxEndTime());
+            criteria.le("end_time", cfChargingUseLogQuery.getMaxEndTime());
         }
         if(cfChargingUseLogQuery.getChargingStatus()!=null){
-            criteria.andChargingStatusEqualTo(cfChargingUseLogQuery.getChargingStatus());
+            criteria.eq("charging_status", cfChargingUseLogQuery.getChargingStatus());
         }
         if(cfChargingUseLogQuery.getChargingType()!=null){
-            criteria.andChargingTypeEqualTo(cfChargingUseLogQuery.getChargingType());
+            criteria.eq("charging_type", cfChargingUseLogQuery.getChargingType());
         }
         if(StringUtils.isNotEmpty(cfChargingUseLogQuery.getOrderBy())){
-            cfChargingUseLogExample.setOrderByClause(cfChargingUseLogQuery.getOrderBy());
+            cfChargingUseLogExample.last("order by " + cfChargingUseLogQuery.getOrderBy());
         }
         if(cfChargingUseLogQuery.getPage()!=null && cfChargingUseLogQuery.getSize()!=null){
             PageHelper.startPage(cfChargingUseLogQuery.getPage(), cfChargingUseLogQuery.getSize());
@@ -133,7 +136,7 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
 
     @Override
     public List<CfChargingUseLog> getListByQuery(CfChargingUseLogQuery cfChargingUseLogQuery) {
-        return cfChargingUseLogMapper.selectByExample(getExampleByQuery(cfChargingUseLogQuery));
+        return cfChargingUseLogMapper.selectList(getExampleByQuery(cfChargingUseLogQuery));
     }
 
     @Override
@@ -143,7 +146,7 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
 
     @Override
     public CfChargingUseLog findById(String id) {
-        return cfChargingUseLogMapper.selectByPrimaryKey(id);
+        return cfChargingUseLogMapper.selectById(id);
     }
 
     @Override
@@ -161,7 +164,7 @@ public class CfChargingUseLogServiceImpl implements CfChargingUseLogService {
     @Override
     public Integer countByQuery(CfChargingUseLogQuery cfChargingUseLogQuery) {
         cfChargingUseLogQuery.setPage(null);
-        return cfChargingUseLogMapper.countByExample(getExampleByQuery(cfChargingUseLogQuery));
+        return cfChargingUseLogMapper.selectCount(getExampleByQuery(cfChargingUseLogQuery)).intValue();
     }
 
     @Override

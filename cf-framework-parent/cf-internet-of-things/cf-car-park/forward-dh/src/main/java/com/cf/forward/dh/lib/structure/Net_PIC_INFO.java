@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PATH;
  * className：Net_PIC_INFO
  * description：图片文件信息
  * author：251589
- * createTime：2020/12/28 10:57
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

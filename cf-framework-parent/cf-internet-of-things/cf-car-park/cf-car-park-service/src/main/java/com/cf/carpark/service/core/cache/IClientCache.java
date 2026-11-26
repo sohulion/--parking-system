@@ -10,7 +10,7 @@ import java.util.Collection;
 /**
  * 客户端缓存
  * @author gebilaowang
- * @date 2021/3/11 10:41
+ * @date 2026/11/23 17:34
  */
 public interface IClientCache {
     Collection<ClientDTO> getAllList();

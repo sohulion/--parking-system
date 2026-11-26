@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 探测物体的传感器类型
  *
  * @author ： 47040
- * @since ： Created in 2020/12/17 13:45
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_DETECT_SENSOR_TYPE {
     /**

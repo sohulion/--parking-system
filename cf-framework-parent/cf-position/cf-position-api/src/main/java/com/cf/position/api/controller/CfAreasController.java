@@ -6,7 +6,7 @@ import com.cf.framework.domain.response.ResponseResult;
 import com.cf.position.api.swagger.CfAreasSwagger;
 import com.cf.position.service.CfAreasService;
 import com.cf.ucenter.service.AuthService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -18,9 +18,9 @@ import java.util.List;
 @RequestMapping("areas/")
 @Validated
 public class CfAreasController implements CfAreasSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfAreasService cfAreasService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private AuthService authService;
 
     @Override

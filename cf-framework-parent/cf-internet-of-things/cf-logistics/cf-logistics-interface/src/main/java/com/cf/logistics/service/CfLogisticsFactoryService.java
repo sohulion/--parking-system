@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsFactory;
-import com.cf.logistics.domain.CfLogisticsFactoryExample;
 import com.cf.logistics.domain.request.CfLogisticsFactoryQuery;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface CfLogisticsFactoryService {
 
     CfLogisticsFactory findById(Long id, boolean expectEmpty);
 
-    CfLogisticsFactoryExample getExampleByQuery(CfLogisticsFactoryQuery cfLogisticsFactoryQuery);
+    QueryWrapper<CfLogisticsFactory> getExampleByQuery(CfLogisticsFactoryQuery cfLogisticsFactoryQuery);
 
     List<CfLogisticsFactory> getListByQuery(CfLogisticsFactoryQuery cfLogisticsFactoryQuery);
 

@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * {@link NetSDKLib.fCameraStateCallBack}
  *
  * @author ： 47040
- * @since ： Created in 2021/1/15 14:14
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_CB_CAMERASTATE extends NetSDKLib.SdkStructure {
     /**

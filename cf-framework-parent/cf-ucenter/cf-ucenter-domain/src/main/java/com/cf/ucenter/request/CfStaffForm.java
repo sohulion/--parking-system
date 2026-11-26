@@ -1,19 +1,19 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfStaffForm implements Serializable {
-    @ApiModelProperty(value = "员工记录id", required = false)
+    @Schema(description = "员工记录id")
     private String id;
-    @ApiModelProperty(value = "雇主id", required = false)
+    @Schema(description = "雇主id")
     private String employerId;
-    @ApiModelProperty(value = "员工id", required = false)
+    @Schema(description = "员工id")
     private String staffId;
-    @ApiModelProperty(value = "备注", required = false)
+    @Schema(description = "备注")
     private String note;
-    @ApiModelProperty(value = "创建时间", required = false)
+    @Schema(description = "创建时间")
     private Long createTime;
 
     private static final long serialVersionUID = 1L;

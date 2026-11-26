@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 获取音频解码能力集入参
- * @date 2021/01/06
+ * @date 2026/11/23 17:34
  */
 public class NET_IN_AUDIO_DECODE_CAPS extends NetSDKLib.SdkStructure{
 	

@@ -1,5 +1,9 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.framework.domain.response.CommonCode;
@@ -8,12 +12,11 @@ import com.cf.framework.utils.HttpClient;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.dao.mapper.CfLogisticsVehicleMapper;
 import com.cf.logistics.domain.CfLogisticsVehicle;
-import com.cf.logistics.domain.CfLogisticsVehicleExample;
 import com.cf.logistics.domain.request.CfLogisticsVehicleQuery;
 import com.cf.logistics.service.CfLogisticsVehicleService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsVehicleServiceImpl implements CfLogisticsVehicleService {
 
@@ -39,25 +42,25 @@ public class CfLogisticsVehicleServiceImpl implements CfLogisticsVehicleService 
         cfLogisticsVehicle.setId(idWorker.nextLongId());
         cfLogisticsVehicle.setCreateTime(System.currentTimeMillis());
         cfLogisticsVehicle.setUpdateTime(System.currentTimeMillis());
-        cfLogisticsVehicleMapper.insertSelective(cfLogisticsVehicle);
+        cfLogisticsVehicleMapper.insert(cfLogisticsVehicle);
         return cfLogisticsVehicle;
     }
 
     @Override
     public CfLogisticsVehicle update(CfLogisticsVehicle cfLogisticsVehicle) {
         cfLogisticsVehicle.setUpdateTime(System.currentTimeMillis());
-        cfLogisticsVehicleMapper.updateByPrimaryKeySelective(cfLogisticsVehicle);
+        cfLogisticsVehicleMapper.updateById(cfLogisticsVehicle);
         return cfLogisticsVehicle;
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfLogisticsVehicleMapper.deleteByPrimaryKey(id);
+        return cfLogisticsVehicleMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsVehicle findById(Long id) {
-        return cfLogisticsVehicleMapper.selectByPrimaryKey(id);
+        return cfLogisticsVehicleMapper.selectById(id);
     }
 
     @Override
@@ -73,26 +76,26 @@ public class CfLogisticsVehicleServiceImpl implements CfLogisticsVehicleService 
     }
 
     @Override
-    public CfLogisticsVehicleExample getExampleByQuer(CfLogisticsVehicleQuery cfLogisticsVehicleQuery) {
-        CfLogisticsVehicleExample cfLogisticsVehicleExample = new CfLogisticsVehicleExample();
-        CfLogisticsVehicleExample.Criteria criteria = cfLogisticsVehicleExample.createCriteria();
+    public QueryWrapper<CfLogisticsVehicle> getExampleByQuer(CfLogisticsVehicleQuery cfLogisticsVehicleQuery) {
+        QueryWrapper<CfLogisticsVehicle> cfLogisticsVehicleExample = Wrappers.query();
+        QueryWrapper<CfLogisticsVehicle> criteria = cfLogisticsVehicleExample;
         if(cfLogisticsVehicleQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfLogisticsVehicleQuery.getUid());
+            criteria.eq("uid", cfLogisticsVehicleQuery.getUid());
         }
         if(cfLogisticsVehicleQuery.getVehicleVin()!=null){
-            criteria.andVehicleVinEqualTo(cfLogisticsVehicleQuery.getVehicleVin());
+            criteria.eq("vehicle_vin", cfLogisticsVehicleQuery.getVehicleVin());
         }
         if(cfLogisticsVehicleQuery.getNumberPlate()!=null){
-            criteria.andNumberPlateEqualTo(cfLogisticsVehicleQuery.getNumberPlate());
+            criteria.eq("number_plate", cfLogisticsVehicleQuery.getNumberPlate());
         }
         if(cfLogisticsVehicleQuery.getVehicleOwner()!=null){
-            criteria.andVehicleOwnerEqualTo(cfLogisticsVehicleQuery.getVehicleOwner());
+            criteria.eq("vehicle_owner", cfLogisticsVehicleQuery.getVehicleOwner());
         }
         if(cfLogisticsVehicleQuery.getVehicleType()!=null){
-            criteria.andVehicleTypeEqualTo(cfLogisticsVehicleQuery.getVehicleType());
+            criteria.eq("vehicle_type", cfLogisticsVehicleQuery.getVehicleType());
         }
         if(StringUtils.isNotEmpty(cfLogisticsVehicleQuery.getOrderBy())){
-            cfLogisticsVehicleExample.setOrderByClause(cfLogisticsVehicleQuery.getOrderBy());
+            cfLogisticsVehicleExample.last("order by " + cfLogisticsVehicleQuery.getOrderBy());
         }
         if(cfLogisticsVehicleQuery.getPage()!=null && cfLogisticsVehicleQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsVehicleQuery.getPage(), cfLogisticsVehicleQuery.getSize());
@@ -102,14 +105,14 @@ public class CfLogisticsVehicleServiceImpl implements CfLogisticsVehicleService 
 
     @Override
     public List<CfLogisticsVehicle> getListByQuery(CfLogisticsVehicleQuery cfLogisticsVehicleQuery) {
-        return cfLogisticsVehicleMapper.selectByExample(getExampleByQuer(cfLogisticsVehicleQuery));
+        return cfLogisticsVehicleMapper.selectList(getExampleByQuer(cfLogisticsVehicleQuery));
     }
 
     @Override
     public Integer countByQuery(CfLogisticsVehicleQuery cfLogisticsVehicleQuery) {
         cfLogisticsVehicleQuery.setPage(null);
         cfLogisticsVehicleQuery.setOrderBy(null);
-        return cfLogisticsVehicleMapper.countByExample(getExampleByQuer(cfLogisticsVehicleQuery));
+        return cfLogisticsVehicleMapper.selectCount(getExampleByQuer(cfLogisticsVehicleQuery)).intValue();
     }
 
     @Override

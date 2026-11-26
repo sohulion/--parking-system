@@ -5,7 +5,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
 /**
  * @author 251823
  * @description 音频解码格式信息	
- * @date 2021/01/06
+ * @date 2026/11/23 17:34
  */
 public class NET_AUDIO_DECODE_FORMAT extends NetSDKLib.SdkStructure{
 	

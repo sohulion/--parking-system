@@ -1,5 +1,9 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.carpark.domain.*;
 import com.cf.carpark.domain.request.CfCarParkPackageQuery;
@@ -47,15 +51,17 @@ import com.cf.ucenter.service.CfUserService;
 import com.github.pagehelper.PageHelper;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.jsoup.Connection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,10 +71,10 @@ import java.util.Map;
  *
  * @ClassName CfOrderServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/2/002 9:08
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfOrderServiceImpl implements CfOrderService {
 
@@ -82,31 +88,33 @@ public class CfOrderServiceImpl implements CfOrderService {
     private CfAccountService cfAccountService;
     @Autowired
     private AlipayService alipayService;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkUseLogService cfCarParkUseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackageService cfCarParkPackageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackagePriceService cfCarParkPackagePriceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfThirdPartyLoginService cfThirdPartyLoginService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponActivityService cfCouponActivityService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkReleaseLogService cfCarParkReleaseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponService cfCouponService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkSpecialCarService cfCarParkSpecialCarService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfRoleService cfRoleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserRoleService cfUserRoleService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserMessageService cfUserMessageService;
 
     private static Logger logger = LoggerFactory.getLogger(Snowflake.class);
@@ -125,27 +133,27 @@ public class CfOrderServiceImpl implements CfOrderService {
             cfOrder.setCollectionShopId("");
         }
         cfOrder.setUpdateTime(System.currentTimeMillis());
-        cfOrderMapper.insertSelective(cfOrder);
+        cfOrderMapper.insert(cfOrder);
         return cfOrder;
     }
 
     @Override
     public CfOrder update(CfOrder cfOrder) {
         cfOrder.setUpdateTime(System.currentTimeMillis());
-        cfOrderMapper.updateByPrimaryKeySelective(cfOrder);
+        cfOrderMapper.updateById(cfOrder);
         return cfOrder;
     }
 
     @Override
     public CfOrder updateByPrimaryKeySelective(CfOrder cfOrder) {
         cfOrder.setUpdateTime(System.currentTimeMillis());
-        cfOrderMapper.updateByPrimaryKeySelective(cfOrder);
+        cfOrderMapper.updateById(cfOrder);
         return cfOrder;
     }
 
     @Override
     public CfOrder findById(String id) {
-        return cfOrderMapper.selectByPrimaryKey(id);
+        return cfOrderMapper.selectById(id);
     }
 
     @Override
@@ -160,66 +168,66 @@ public class CfOrderServiceImpl implements CfOrderService {
     }
 
     @Override
-    public CfOrderExample getExampleByQuery(CfOrderQuery cfOrderQuery) {
-        CfOrderExample cfOrderExample = new CfOrderExample();
-        CfOrderExample.Criteria criteria = cfOrderExample.createCriteria();
+    public QueryWrapper<CfOrder> getExampleByQuery(CfOrderQuery cfOrderQuery) {
+        QueryWrapper<CfOrder> cfOrderExample = Wrappers.query();
+        QueryWrapper<CfOrder> criteria = cfOrderExample;
 
         if(cfOrderQuery.getRandomId()!=null){
-            criteria.andRandomIdEqualTo(cfOrderQuery.getRandomId());
+            criteria.eq("random_id", cfOrderQuery.getRandomId());
         }
         if(cfOrderQuery.getUid()!=null){
-            criteria.andUidEqualTo(cfOrderQuery.getUid());
+            criteria.eq("uid", cfOrderQuery.getUid());
         }
         if(cfOrderQuery.getHandleUid()!=null){
-            criteria.andHandleUidEqualTo(cfOrderQuery.getHandleUid());
+            criteria.eq("handle_uid", cfOrderQuery.getHandleUid());
         }
         if(cfOrderQuery.getGoodsId()!=null){
-            criteria.andGoodsIdEqualTo(cfOrderQuery.getGoodsId());
+            criteria.eq("goods_id", cfOrderQuery.getGoodsId());
         }
         if(cfOrderQuery.getGoodsIds()!=null && cfOrderQuery.getGoodsIds().size()>0){
-            criteria.andGoodsIdIn(cfOrderQuery.getGoodsIds());
+            criteria.in("goods_id", cfOrderQuery.getGoodsIds());
         }
         if(cfOrderQuery.getShopId()!=null){
-            criteria.andShopIdEqualTo(cfOrderQuery.getShopId());
+            criteria.eq("shop_id", cfOrderQuery.getShopId());
         }
         if(cfOrderQuery.getGoodsType()!=null){
-            criteria.andGoodsTypeEqualTo(cfOrderQuery.getGoodsType());
+            criteria.eq("goods_type", cfOrderQuery.getGoodsType());
         }
         if(cfOrderQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfOrderQuery.getStatus());
+            criteria.eq("status", cfOrderQuery.getStatus());
         }
         if(cfOrderQuery.getMinCreateTime()!=null && cfOrderQuery.getMinCreateTime()>0){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfOrderQuery.getMinCreateTime());
+            criteria.ge("create_time", cfOrderQuery.getMinCreateTime());
         }
         if(cfOrderQuery.getMaxCreateTime()!=null && cfOrderQuery.getMaxCreateTime()>0){
-            criteria.andCreateTimeLessThanOrEqualTo(cfOrderQuery.getMaxCreateTime());
+            criteria.le("create_time", cfOrderQuery.getMaxCreateTime());
         }
         if(cfOrderQuery.getMinPayTime()!=null && cfOrderQuery.getMinPayTime()>0){
-            criteria.andPayTimeGreaterThanOrEqualTo(cfOrderQuery.getMinPayTime());
+            criteria.ge("pay_time", cfOrderQuery.getMinPayTime());
         }
         if(cfOrderQuery.getMaxPayTime()!=null && cfOrderQuery.getMaxPayTime()>0){
-            criteria.andPayTimeLessThanOrEqualTo(cfOrderQuery.getMaxPayTime());
+            criteria.le("pay_time", cfOrderQuery.getMaxPayTime());
         }
         if(cfOrderQuery.getCollectionShopId()!=null){
-            criteria.andCollectionShopIdEqualTo(cfOrderQuery.getCollectionShopId());
+            criteria.eq("collection_shop_id", cfOrderQuery.getCollectionShopId());
         }
         if(cfOrderQuery.getCollectionOrderId()!=null){
-            criteria.andCollectionOrderIdEqualTo(cfOrderQuery.getCollectionOrderId());
+            criteria.eq("collection_order_id", cfOrderQuery.getCollectionOrderId());
         }
         if(StringUtils.isNotEmpty(cfOrderQuery.getScoreKeyFlag())){
-            criteria.andScoreKeyFlagEqualTo(cfOrderQuery.getScoreKeyFlag());
+            criteria.eq("score_key_flag", cfOrderQuery.getScoreKeyFlag());
         }
         if(StringUtils.isNotEmpty(cfOrderQuery.getEffectObject())){
-            criteria.andEffectObjectEqualTo(cfOrderQuery.getEffectObject());
+            criteria.eq("effect_object", cfOrderQuery.getEffectObject());
         }
         if(cfOrderQuery.getMinAmountActuallyPaid()!=null){
-            criteria.andAmountActuallyPaidGreaterThanOrEqualTo(cfOrderQuery.getMinAmountActuallyPaid());
+            criteria.ge("amount_actually_paid", cfOrderQuery.getMinAmountActuallyPaid());
         }
         if(cfOrderQuery.getMaxAmountActuallyPaid()!=null){
-            criteria.andAmountActuallyPaidLessThanOrEqualTo(cfOrderQuery.getMaxAmountActuallyPaid());
+            criteria.le("amount_actually_paid", cfOrderQuery.getMaxAmountActuallyPaid());
         }
         if(StringUtils.isNotEmpty(cfOrderQuery.getOrderBy())){
-            cfOrderExample.setOrderByClause(cfOrderQuery.getOrderBy());
+            cfOrderExample.last("order by " + cfOrderQuery.getOrderBy());
         }
         if(cfOrderQuery.getPage()!=null && cfOrderQuery.getSize()!=null){
             PageHelper.startPage(cfOrderQuery.getPage(), cfOrderQuery.getSize());
@@ -229,23 +237,23 @@ public class CfOrderServiceImpl implements CfOrderService {
 
     @Override
     public List<CfOrder> getListByQuery(CfOrderQuery cfOrderQuery) {
-        return cfOrderMapper.selectByExample(getExampleByQuery(cfOrderQuery));
+        return cfOrderMapper.selectList(getExampleByQuery(cfOrderQuery));
     }
 
     @Override
     public Integer countByQuery(CfOrderQuery cfOrderQuery) {
         cfOrderQuery.setPage(null);
-        return cfOrderMapper.countByExample(getExampleByQuery(cfOrderQuery));
+        return cfOrderMapper.selectCount(getExampleByQuery(cfOrderQuery)).intValue();
     }
 
     @Override
     public Integer deleteByQuery(CfOrderQuery cfOrderQuery) {
-        return cfOrderMapper.deleteByExample(getExampleByQuery(cfOrderQuery));
+        return cfOrderMapper.delete(getExampleByQuery(cfOrderQuery));
     }
 
     @Override
     public Integer updateByQuery(CfOrder cfOrder, CfOrderQuery cfOrderQuery) {
-        return cfOrderMapper.updateByExampleSelective(cfOrder, getExampleByQuery(cfOrderQuery));
+        return cfOrderMapper.update(cfOrder, getExampleByQuery(cfOrderQuery));
     }
 
     @Override
@@ -316,10 +324,84 @@ public class CfOrderServiceImpl implements CfOrderService {
                 WxPayService wxPayService = new WxPayServiceImpl(cfUserPaymentAgency);
                 if(cfUserPaymentAgency.getAccountNumberNote().equals("yi_sheng_pay")){
                     //易生支付
+                    if(cfThirdPartyLogins.size()>0){
+                        openid = cfThirdPartyLogins.get(0).getOpenid();
+                    }
+                    if(cfOrder.getRefundAmount()==null){
+                        cfOrder.setRefundAmount(new BigDecimal(0.00));
+                    }
 
+                    Map<String, String> params = new HashMap<>();
+                    params.put("openid",openid);
+                    params.put("channelid",cfUserPaymentAgency.getPayKey());
+                    params.put("merid",cfUserPaymentAgency.getSubMchId());
+                    params.put("termid",cfUserPaymentAgency.getSubAppid());
+                    params.put("opt","wxPreOrder");
+                    params.put("tradetype","JSAPI");
+                    params.put("tradetrace",cfOrder.getId());
+                    params.put("tradeamt",String.valueOf((int)(cfOrder.getAmountsPayable().doubleValue()*100)));
+                    params.put("body","电子支付结算");
+                    params.put("notifyurl", cfUserPaymentAgency.getPayNotifyUrl());
+                    params.put("version","2");
+                    params.put("sign", SignUtil.getSign(params, cfUserPaymentAgency.getSecret()));
+
+                    Connection.Response result = HttpUtils.post("https://open.eycard.cn:8443/WorthTech_Access_AppPaySystemV2/apppayacc", params, HttpUtils.FORM_TYPE);
+                    Map jsonObject = JSONObject.parseObject(result.body());
+                    if(!jsonObject.get("resultcode").toString().equals("00")){
+                        System.out.println("提交的参数:"+params);
+                        System.out.println("接口返回:"+jsonObject);
+                        ExceptionCast.cast(PayCode.WECHAT_PAY_FAILED_TO_PLACE_A_UNIFIED_ORDER, jsonObject.get("returnmsg").toString());
+                    }
+                    Map prepayid = JSONObject.parseObject(jsonObject.get("prepayid").toString());
+                    prepayid.put("sign",prepayid.get("paySign"));
+                    prepayid.remove("paySign");
+                    resultMap = ResultMap.ok().put("data", prepayid);
                 }else if(cfUserPaymentAgency.getAccountNumberNote().equals("duo_la_bao")){
                     //哆啦宝
+                    if(cfThirdPartyLogins.size()>0){
+                        openid = cfThirdPartyLogins.get(0).getOpenid();
+                    }
+                    if(cfOrder.getRefundAmount()==null){
+                        cfOrder.setRefundAmount(new BigDecimal(0.00));
+                    }
 
+                    Map<String, String> params = new HashMap<>();
+                    Map<String, String> body = new HashMap<>();
+                    Map<String, String> heard = new HashMap<>();
+                    body.put("authId",openid);    //用户openid
+                    body.put("customerNum",cfUserPaymentAgency.getAppid());    //商户编号
+                    body.put("agentNum",cfUserPaymentAgency.getSubAppid()); //代理编号
+                    body.put("shopNum",cfUserPaymentAgency.getMchId());    //店铺编号
+                    body.put("bankType","WX_XCX");    //支付方式
+                    body.put("requestNum",cfOrder.getId());   //商户订单号
+                    body.put("amount",String.valueOf(cfOrder.getAmountsPayable().doubleValue()));  //金额
+                    body.put("callbackUrl", cfUserPaymentAgency.getPayNotifyUrl());   //回调地址
+
+                    long currentTimeMillis = System.currentTimeMillis();
+                    String token = BCryptUtil.SHA1("secretKey="+cfUserPaymentAgency.getSecret()+"&timestamp="+currentTimeMillis+
+                            "&path=/v1/customer/order/pay/create&body="+JSONObject.toJSONString(body)).toUpperCase();
+
+                    heard.put("accessKey", cfUserPaymentAgency.getPayKey());
+                    heard.put("timestamp", currentTimeMillis+"");
+                    heard.put("token", token);
+
+                    Connection.Response result = HttpUtils.post("https://openapi.duolabao.com/v1/customer/order/pay/create",heard, JSONObject.toJSONString(body), HttpUtils.JSON_TYPE);
+                    Map jsonObject = JSONObject.parseObject(result.body());
+                    if(!jsonObject.get("result").toString().equals("success")){
+                        System.out.println("提交的参数:"+JSONObject.toJSONString(body));
+                        System.out.println("请求头:"+JSONObject.toJSONString(heard));
+                        System.out.println("接口返回:"+jsonObject);
+                        ExceptionCast.cast(PayCode.WECHAT_PAY_FAILED_TO_PLACE_A_UNIFIED_ORDER, jsonObject.get("error").toString());
+                    }
+                    Map<String, String> bankRequest = (Map<String, String>) ((Map) jsonObject.get("data")).get("bankRequest");
+                    Map<String, String> returnMap = new HashMap<>();
+                    returnMap.put("appId",bankRequest.get("APPID"));
+                    returnMap.put("timeStamp",bankRequest.get("TIMESTAMP"));
+                    returnMap.put("nonceStr",bankRequest.get("NONCESTR"));
+                    returnMap.put("package",bankRequest.get("PACKAGE"));
+                    returnMap.put("signType",bankRequest.get("SIGNTYPE"));
+                    returnMap.put("sign",bankRequest.get("PAYSIGN"));
+                    resultMap = ResultMap.ok().put("data", returnMap);
                 }else{
                     //微信官方支付
                     if(cfOrder.getRefundAmount()==null){
@@ -433,7 +515,7 @@ public class CfOrderServiceImpl implements CfOrderService {
                     resultMap = ResultMap.ok().put("data", prepayid);
                 }
                 break;
-            case "ali_min_pay_cny":
+            case "ali_pay_cny":
                 cfThirdPartyLoginQuery = new CfThirdPartyLoginQuery();
                 cfThirdPartyLoginQuery.setUid(cfOrder.getUid());
                 cfThirdPartyLoginQuery.setAppid(cfUserPaymentAgency.getAppid());
@@ -442,27 +524,115 @@ public class CfOrderServiceImpl implements CfOrderService {
                 openid = "";
                 if(cfUserPaymentAgency.getAccountNumberNote().equals("duo_la_bao")){
                     //哆啦宝
+                    if(cfThirdPartyLogins.size()>0){
+                        openid = cfThirdPartyLogins.get(0).getOpenid();
+                    }
+                    if(cfOrder.getRefundAmount()==null){
+                        cfOrder.setRefundAmount(new BigDecimal(0.00));
+                    }
 
+                    Map<String, String> params = new HashMap<>();
+                    Map<String, String> body = new HashMap<>();
+                    Map<String, String> heard = new HashMap<>();
+                    body.put("authId",openid);    //用户openid
+                    body.put("customerNum",cfUserPaymentAgency.getAppid());    //商户编号
+                    body.put("agentNum",cfUserPaymentAgency.getSubAppid()); //代理编号
+                    body.put("shopNum",cfUserPaymentAgency.getMchId());    //店铺编号
+                    body.put("bankType","ALIPAY");    //支付方式
+                    body.put("requestNum",cfOrder.getId());   //商户订单号
+                    body.put("amount",String.valueOf(cfOrder.getAmountsPayable().doubleValue()));  //金额
+                    body.put("callbackUrl", cfUserPaymentAgency.getPayNotifyUrl());   //回调地址
+
+                    long currentTimeMillis = System.currentTimeMillis();
+                    String token = BCryptUtil.SHA1("secretKey="+cfUserPaymentAgency.getSecret()+"&timestamp="+currentTimeMillis+
+                            "&path=/v1/customer/order/pay/create&body="+JSONObject.toJSONString(body)).toUpperCase();
+
+                    heard.put("accessKey", cfUserPaymentAgency.getPayKey());
+                    heard.put("timestamp", currentTimeMillis+"");
+                    heard.put("token", token);
+
+                    Connection.Response result = HttpUtils.post("https://openapi.duolabao.com/v1/customer/order/pay/create",heard, JSONObject.toJSONString(body), HttpUtils.JSON_TYPE);
+
+                    Map jsonObject = JSONObject.parseObject(result.body());
+                    if(!jsonObject.get("result").toString().equals("success")){
+                        System.out.println("提交的参数:"+JSONObject.toJSONString(body));
+                        System.out.println("请求头:"+JSONObject.toJSONString(heard));
+                        System.out.println("接口返回:"+jsonObject);
+                        ExceptionCast.cast(PayCode.WECHAT_PAY_FAILED_TO_PLACE_A_UNIFIED_ORDER, jsonObject.get("error").toString());
+                    }
+                    System.out.println("接口返回:"+jsonObject);
+                    Map<String, String> bankRequest = (Map<String, String>) ((Map) jsonObject.get("data")).get("bankRequest");
                     Map<String, Object> returnMap = new HashMap<>();
 
+                    Map<String, String> response = new HashMap<>();
+                    response.put("code","10000");
+                    response.put("msg","Success");
+                    response.put("out_trade_no",bankRequest.get("OUT_TRADE_NO"));
+                    response.put("trade_no",bankRequest.get("TRADENO"));
 
+                    returnMap.put("alipay_trade_create_response",response);
                     resultMap = ResultMap.ok().put("data", returnMap);
                 }else{
                     if(cfThirdPartyLogins == null || cfThirdPartyLogins.size()==0){
                         return null;
                     }
-                    Object alipayConfig = alipayService.initAlipayConfig(cfUserPaymentAgency);
-                    resultMap = alipayService.doPay(cfOrder, cfThirdPartyLogins.get(0).getOpenid(), alipayConfig);
+//                    Object alipayConfig = alipayService.initAlipayConfig(cfUserPaymentAgency);
+                    try {
+                        resultMap = alipayService.doPay(cfOrder, cfThirdPartyLogins.get(0).getOpenid(), cfUserPaymentAgency);
+                    } catch (Exception e) {
+                        if(e.getMessage().equals("交易已存在且与本次请求的订单金额不一致") || e.getMessage().equals("交易买家不匹配")){
+                            //如果是重复支付，给其再重新生成最新的id
+                            String newOrderId = idWorker.nextId();
+                            flushOrderId(newOrderId, cfOrder.getId());
+                            cfOrder.setId(newOrderId);
+                            resultMap = alipayService.doPay(cfOrder, cfThirdPartyLogins.get(0).getOpenid(), cfUserPaymentAgency);
+                        }
+                    }
                 }
 
                 break;
             case "ali_h5_pay_cny":
-                Object alipayConfig = alipayService.initAlipayConfig(cfUserPaymentAgency);
                 if(!cfUserPaymentAgency.getAccountNumberNote().equals("yi_sheng_pay")) {
-                    resultMap = alipayService.doPay(cfOrder, "wap",alipayConfig);
+                    resultMap = alipayService.doPay(cfOrder, "wap",cfUserPaymentAgency);
                 }else{
                     //易生支付
+                    openid = "";
+                    cfThirdPartyLoginQuery = new CfThirdPartyLoginQuery();
+                    cfThirdPartyLoginQuery.setUid(cfOrder.getUid());
+                    cfThirdPartyLoginQuery.setAppid(cfUserPaymentAgency.getAppid());
+                    cfThirdPartyLoginQuery.setPlatform("ali_web");
+                    cfThirdPartyLogins = cfThirdPartyLoginService.getListByQuery(cfThirdPartyLoginQuery);
+                    if(cfThirdPartyLogins.size()>0){
+                        openid = cfThirdPartyLogins.get(0).getOpenid();
+                    }
 
+                    if(cfOrder.getRefundAmount()==null){
+                        cfOrder.setRefundAmount(new BigDecimal(0.00));
+                    }
+
+                    Map<String, String> params = new HashMap<>();
+                    params.put("openid",openid);
+                    params.put("channelid",cfUserPaymentAgency.getPayKey());
+                    params.put("merid",cfUserPaymentAgency.getSubMchId());
+                    params.put("termid",cfUserPaymentAgency.getSubAppid());
+                    params.put("opt","apPreOrder");
+                    params.put("tradetype","JSAPI");
+                    params.put("tradetrace",cfOrder.getId());
+                    params.put("tradeamt",String.valueOf((int)(cfOrder.getAmountsPayable().doubleValue()*100)));
+                    params.put("body","电子支付结算");
+                    params.put("notifyurl", cfUserPaymentAgency.getPayNotifyUrl());
+                    params.put("version","2");
+                    params.put("sign", SignUtil.getSign(params, cfUserPaymentAgency.getSecret()));
+
+                    Connection.Response result = HttpUtils.post("https://open.eycard.cn:8443/WorthTech_Access_AppPaySystemV2/apppayacc", params, HttpUtils.FORM_TYPE);
+                    Map jsonObject = JSONObject.parseObject(result.body());
+                    if(!jsonObject.get("resultcode").toString().equals("00")){
+                        System.out.println("提交的参数:"+params);
+                        System.out.println("接口返回:"+jsonObject);
+                        ExceptionCast.cast(PayCode.WECHAT_PAY_FAILED_TO_PLACE_A_UNIFIED_ORDER, jsonObject.get("returnmsg").toString());
+                    }
+                    String prepayid = jsonObject.get("prepayid").toString();
+                    resultMap = ResultMap.ok().put("data", prepayid);
                 }
 
                 break;
@@ -550,6 +720,26 @@ public class CfOrderServiceImpl implements CfOrderService {
         if(cfOrder.getGoodsType().equals(GoodsType.CARPARK_PAYMENT) || cfOrder.getGoodsType().equals(GoodsType.MALL_CONSUMPTION)){
             try {
                 carParkUseLogPaySuccessfullHandle(cfOrder, paiedTotalFee);
+                //同步追缴订单
+                String recoveryOrderString = stringRedisTemplate.boundValueOps("rc_ord_" + cfOrder.getId()).get();
+                if(StringUtils.isNotEmpty(recoveryOrderString)){
+                    List recoveryOrderList = JSONObject.parseObject(recoveryOrderString, List.class);
+                    List<Object> updateList = new ArrayList<>();
+                    for(Object recoveryOrder: recoveryOrderList){
+                        JSONObject param = new JSONObject();
+                        param.put("billCode", JSONObject.parseObject(JSONObject.toJSONString(recoveryOrder)).getString("orderId"));
+                        param.put("payTime", cfOrder.getPayTime());
+                        param.put("payType", 1);
+                        param.put("devCode", "");
+                        param.put("etcBillCode", cfOrder.getId());
+                        updateList.add(param);
+                    }
+
+                    JSONObject result = HttpUtils.post("http://192.168.0.9:8899/artemis/api/v1/payArrears", updateList);
+                    if(result!=null && result.getString("success").equals("true")){
+                        // todo 插入停车记录和订单数据到 停车系统
+                    }
+                }
             } catch (Exception e) {
                 logger.error("停车缴费支付成功后处理出现异常，订单id："+cfOrder.getId());
                 e.printStackTrace();

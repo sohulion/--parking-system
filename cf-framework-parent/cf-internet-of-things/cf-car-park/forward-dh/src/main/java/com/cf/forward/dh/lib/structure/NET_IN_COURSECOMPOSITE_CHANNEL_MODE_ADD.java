@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.NET_MAX_MODE_NUMBER;
  * 录播主机添加模式入参
  *
  * @author ： 47040
- * @since ： Created in 2020/9/27 16:32
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_IN_COURSECOMPOSITE_CHANNEL_MODE_ADD extends NetSDKLib.SdkStructure {
     /**

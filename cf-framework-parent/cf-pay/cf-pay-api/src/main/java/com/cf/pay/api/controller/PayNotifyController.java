@@ -6,13 +6,13 @@ import com.cf.pay.api.swagger.PayNotifySwagger;
 import com.cf.pay.service.AlipayService;
 import com.cf.pay.service.WxPayService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,16 +27,16 @@ import java.util.Map;
  *
  * @ClassName PayNotifyController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/6/2/002 7:51
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("payNotify/")
 public class PayNotifyController implements PayNotifySwagger {
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private WxPayService wxPayService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private AlipayService alipayService;
 
     private static Logger logger = LoggerFactory.getLogger(Snowflake.class);

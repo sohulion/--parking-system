@@ -1,7 +1,8 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsStorehousePlatformCargoType;
-import com.cf.logistics.domain.CfLogisticsStorehousePlatformCargoTypeExample;
 import com.cf.logistics.domain.request.CfLogisticsStorehousePlatformCargoTypeQuery;
 
 import java.util.List;
@@ -20,5 +21,5 @@ public interface CfLogisticsStorehousePlatformCargoTypeService {
 
     Integer countByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery);
 
-    CfLogisticsStorehousePlatformCargoTypeExample getExampleByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery);
+    QueryWrapper<CfLogisticsStorehousePlatformCargoType> getExampleByQuery(CfLogisticsStorehousePlatformCargoTypeQuery cfLogisticsStorehousePlatformCargoTypeQuery);
 }

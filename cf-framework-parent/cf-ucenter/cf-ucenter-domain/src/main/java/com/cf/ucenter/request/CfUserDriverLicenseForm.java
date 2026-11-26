@@ -1,71 +1,71 @@
 package com.cf.ucenter.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
 public class CfUserDriverLicenseForm implements Serializable {
     private Long id;
-    @ApiModelProperty(value = "", example = "无需提供，系统会自动维护", required = false)
+    @Schema(description = "", example = "无需提供，系统会自动维护")
     private String uid;
-    @ApiModelProperty(value = "", example = "用户姓名", required = true)
+    @Schema(description = "", example = "用户姓名", requiredMode = Schema.RequiredMode.REQUIRED)
     @Size(min=2, max=20, message = "用户姓名长度2-20位数")
     private String userName;
-    @ApiModelProperty(value = "", example = "性别0-女/1-男/2-未知", required = false)
+    @Schema(description = "", example = "性别0-女/1-男/2-未知")
     @Min(value = 0, message = "性别最小值0")
     @Max(value = 2, message = "性别最大值2")
     private Byte sex;
-    @ApiModelProperty(value = "", example = "国籍", required = false)
+    @Schema(description = "", example = "国籍")
     private String nationality;
-    @ApiModelProperty(value = "", example = "地址", required = false)
+    @Schema(description = "", example = "地址")
     private String address;
-    @ApiModelProperty(value = "", example = "出生日期-年，请提供例如 2022的数字", required = false)
+    @Schema(description = "", example = "出生日期-年，请提供例如 2022的数字")
     @Min(value = 1940, message = "年龄最小值1940年")
     @Max(value = 2050, message = "年龄最大值2050年")
     private Short birthdayYear;
-    @ApiModelProperty(value = "", example = "出生日期-月，请提供1-12的数字", required = false)
+    @Schema(description = "", example = "出生日期-月，请提供1-12的数字")
     @Min(value = 1, message = "年龄月份最小值1月")
     @Max(value = 12, message = "年龄月份最大值12月")
     private Byte birthdayMonth;
-    @ApiModelProperty(value = "", example = "出生日期-日，请提供1-31的数字", required = false)
+    @Schema(description = "", example = "出生日期-日，请提供1-31的数字")
     @Min(value = 1, message = "年龄日份最小值1号")
     @Max(value = 31, message = "年龄日份最大值31号")
     private Byte birthdayDay;
-    @ApiModelProperty(value = "", example = "初次领证日期-年，请提供例如 2022的数字", required = false)
+    @Schema(description = "", example = "初次领证日期-年，请提供例如 2022的数字")
     @Min(value = 1940, message = "年最小值1940年")
     @Max(value = 2050, message = "年最大值2050年")
     private Short firstIssueYear;
-    @ApiModelProperty(value = "", example = "初次领证日期-月，请提供1-12的数字", required = false)
+    @Schema(description = "", example = "初次领证日期-月，请提供1-12的数字")
     @Min(value = 1, message = "月份最小值1月")
     @Max(value = 12, message = "月份最大值12月")
     private Byte firstIssueMonth;
-    @ApiModelProperty(value = "", example = "初次领证日期-日，请提供1-31的数字", required = false)
+    @Schema(description = "", example = "初次领证日期-日，请提供1-31的数字")
     @Min(value = 1, message = "日期最小值1号")
     @Max(value = 31, message = "日期最大值31号")
     private Byte firstIssueDay;
-    @ApiModelProperty(value = "", example = "准驾车型", required = true)
+    @Schema(description = "", example = "准驾车型", requiredMode = Schema.RequiredMode.REQUIRED)
     @Size(min=2, max=30, message = "准驾车型长度2-30位数")
     private String carClass;
-    @ApiModelProperty(value = "", example = "证件生效时间", required = false)
+    @Schema(description = "", example = "证件生效时间")
     private Long startTime;
-    @ApiModelProperty(value = "", example = "证件到期时间", required = false)
+    @Schema(description = "", example = "证件到期时间")
     private Long endTime;
-    @ApiModelProperty(value = "", example = "身份证号", required = true)
+    @Schema(description = "", example = "身份证号", requiredMode = Schema.RequiredMode.REQUIRED)
     @Size(min=16, max=20, message = "身份证号长度16-20位数")
     private String certificateNumber;
-    @ApiModelProperty(value = "", example = "签发机关", required = false)
+    @Schema(description = "", example = "签发机关")
     private String issuingAuthority;
-    @ApiModelProperty(value = "", example = "档案编号", required = false)
+    @Schema(description = "", example = "档案编号")
     @Size(min=0, max=20, message = "档案编号长度10-20位数")
     private String fileNumber;
-    @ApiModelProperty(value = "", example = "实习期截至", required = false)
+    @Schema(description = "", example = "实习期截至")
     private Long internshipPeriodEnds;
-    @ApiModelProperty(value = "", example = "身份证正反面图片，请用英文逗号隔开，例如 111.jpg,222.jpg", required = false)
+    @Schema(description = "", example = "身份证正反面图片，请用英文逗号隔开，例如 111.jpg,222.jpg")
     private String images;
-    @ApiModelProperty(value = "", example = "审核状态(0-待审核/1-已审核)", required = true)
+    @Schema(description = "", example = "审核状态(0-待审核/1-已审核)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 0, message = "性别最小值0")
     @Max(value = 1, message = "性别最大值1")
     private Byte checkStatus;

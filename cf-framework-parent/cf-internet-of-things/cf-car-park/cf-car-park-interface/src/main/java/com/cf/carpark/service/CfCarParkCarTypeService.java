@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkCarType;
-import com.cf.carpark.domain.CfCarParkCarTypeExample;
 import com.cf.carpark.domain.request.CfCarParkCarTypeQuery;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkCarTypeService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/23/023 21:49
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkCarTypeService {
@@ -32,7 +33,7 @@ public interface CfCarParkCarTypeService {
 
     CfCarParkCarType findByKey(String key, boolean expectEmpty);
 
-    CfCarParkCarTypeExample getExampleByQuery(CfCarParkCarTypeQuery cfCarParkCarTypeQuery);
+    QueryWrapper<CfCarParkCarType> getExampleByQuery(CfCarParkCarTypeQuery cfCarParkCarTypeQuery);
 
     List<CfCarParkCarType> getListByQuery(CfCarParkCarTypeQuery cfCarParkCarTypeQuery);
 

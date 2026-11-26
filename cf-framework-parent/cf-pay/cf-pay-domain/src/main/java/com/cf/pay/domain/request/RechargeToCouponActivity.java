@@ -1,19 +1,19 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class RechargeToCouponActivity implements Serializable {
 
-    @ApiModelProperty(value = "活动id", required = true)
+    @Schema(description = "活动id", requiredMode = Schema.RequiredMode.REQUIRED)
     private String couponActivityId;
-    @ApiModelProperty(value = "充值金额", required = true)
+    @Schema(description = "充值金额", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal amountOfMoney;
-    @ApiModelProperty(value = "使用场景(wx_web微信网页/wx_mp微信小程序/app/ali_web阿里网页/web-网页通用)", required = true)
+    @Schema(description = "使用场景(wx_web微信网页/wx_mp微信小程序/app/ali_web阿里网页/web-网页通用)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String useScenes;
-    @ApiModelProperty(value = "优惠券类型(1-次数券/2-金额券/3-时长券)", required = false)
+    @Schema(description = "优惠券类型(1-次数券/2-金额券/3-时长券)")
     private Byte couponType;
 
     public String getCouponActivityId() {

@@ -9,7 +9,7 @@ import com.cf.forward.dh.lib.enumeration.EM_PARKINGSPACE_STATE;
  * 出参 {@link NET_OUT_SET_PARKINGSPACE_STATE_INFO}
  *
  * @author 47040
- * @since Created in 2020/11/18 13:32
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_IN_SET_PARKINGSPACE_STATE_INFO extends NetSDKLib.SdkStructure {
     /**

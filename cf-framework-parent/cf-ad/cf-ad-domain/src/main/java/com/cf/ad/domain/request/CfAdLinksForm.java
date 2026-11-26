@@ -1,33 +1,33 @@
 package com.cf.ad.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 import java.util.List;
 
 public class CfAdLinksForm implements Serializable {
     private String id;
-    @ApiModelProperty(value = "广告id", required = false)
+    @Schema(description = "广告id")
     private String adId;
-    @ApiModelProperty(value = "场景(carpark-bind-car 车牌绑定页面/carpark-order 停车账单结算页面/pay-success 支付成功页面)", required = true)
+    @Schema(description = "场景(carpark-bind-car 车牌绑定页面/carpark-order 停车账单结算页面/pay-success 支付成功页面)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String scenes;
-    @ApiModelProperty(value = "平台(web-网页/wxmp-微信小程序/app-手机应用)", required = true)
+    @Schema(description = "平台(web-网页/wxmp-微信小程序/app-手机应用)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String platform;
-    @ApiModelProperty(value = "载体id", required = false)
+    @Schema(description = "载体id")
     private String carrierId;
-    @ApiModelProperty(value = "排序", required = false)
+    @Schema(description = "排序")
     private Short sortIndex;
-    @ApiModelProperty(value = "开始投放时间", required = true)
+    @Schema(description = "开始投放时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long startTime;
-    @ApiModelProperty(value = "结束投放时间", required = true)
+    @Schema(description = "结束投放时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long endTime;
-    @ApiModelProperty(value = "展示次数", required = false)
+    @Schema(description = "展示次数")
     private Integer showCounts;
-    @ApiModelProperty(value = "点击次数", required = false)
+    @Schema(description = "点击次数")
     private Integer clickCounts;
-    @ApiModelProperty(value = "创建时间", required = false)
+    @Schema(description = "创建时间")
     private Long createTime;
-    @ApiModelProperty(value = "载体id串(例如商店或者停车场 多个id请用英文逗号隔开)", required = false)
+    @Schema(description = "载体id串(例如商店或者停车场 多个id请用英文逗号隔开)")
     private List<String> carrierIds;
 
     private static final long serialVersionUID = 1L;

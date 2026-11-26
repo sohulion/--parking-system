@@ -1,10 +1,10 @@
 package com.cf.sms.domain;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 
 /**
@@ -12,18 +12,18 @@ import java.io.Serializable;
  */
 public class SendSms implements Serializable {
 
-    @ApiModelProperty(value = "图片", required = true)
+    @Schema(description = "图片", requiredMode = Schema.RequiredMode.REQUIRED)
     @Pattern(regexp = "^(1[3-9])[0-9]{9}$", message = "手机号不合法")
     private String phone;
-    @ApiModelProperty(value = "短信类型(1-注册/2-身份验证/3-通知)", required = true)
+    @Schema(description = "短信类型(1-注册/2-身份验证/3-通知)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "最小值1")
     @Max(value = 3, message = "最大值3")
     private Integer type;
-    @ApiModelProperty(value = "腾讯滑动验证票据", required = true)
+    @Schema(description = "腾讯滑动验证票据", requiredMode = Schema.RequiredMode.REQUIRED)
     private String ticket;
     @Pattern(regexp = "^(web|wxmin){1}$", message = "web-网页或app/wxmin-微信小程序")
     private String platform;
-    @ApiModelProperty(value = "随机字符串", required = false)
+    @Schema(description = "随机字符串")
     private String randstr;
 
     public String getPhone() {

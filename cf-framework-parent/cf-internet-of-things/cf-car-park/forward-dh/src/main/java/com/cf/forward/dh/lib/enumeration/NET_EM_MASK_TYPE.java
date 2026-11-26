@@ -1,7 +1,7 @@
 package com.cf.forward.dh.lib.enumeration;/**
  * @author 47081
  * @descriptio
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  * @version 1.0
  */
 
@@ -9,7 +9,7 @@ package com.cf.forward.dh.lib.enumeration;/**
  * @author 47081
  * @version 1.0
  * @description 遮挡块形状类型
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public enum NET_EM_MASK_TYPE {
     /**

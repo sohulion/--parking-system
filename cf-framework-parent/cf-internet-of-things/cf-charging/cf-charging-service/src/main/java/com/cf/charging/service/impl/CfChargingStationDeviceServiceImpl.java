@@ -1,8 +1,11 @@
 package com.cf.charging.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.dao.mapper.CfChargingStationDeviceMapper;
 import com.cf.charging.domain.CfChargingStationDevice;
-import com.cf.charging.domain.CfChargingStationDeviceExample;
 import com.cf.charging.domain.request.CfChargingStationDeviceQuery;
 import com.cf.charging.service.CfChargingStationDeviceService;
 import com.cf.framework.domain.charging.response.ChargingCode;
@@ -11,13 +14,13 @@ import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfChargingStationDeviceServiceImpl implements CfChargingStationDeviceService {
 
@@ -29,24 +32,24 @@ public class CfChargingStationDeviceServiceImpl implements CfChargingStationDevi
     @Override
     public CfChargingStationDevice add(CfChargingStationDevice cfChargingStationDevice) {
         cfChargingStationDevice.setId(idWorker.nextId());
-        cfChargingStationDeviceMapper.insertSelective(cfChargingStationDevice);
+        cfChargingStationDeviceMapper.insert(cfChargingStationDevice);
         return cfChargingStationDevice;
     }
 
     @Override
     public CfChargingStationDevice update(CfChargingStationDevice cfChargingStationDevice) {
-        cfChargingStationDeviceMapper.updateByPrimaryKeySelective(cfChargingStationDevice);
+        cfChargingStationDeviceMapper.updateById(cfChargingStationDevice);
         return cfChargingStationDevice;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfChargingStationDeviceMapper.deleteByPrimaryKey(id);
+        return cfChargingStationDeviceMapper.deleteById(id);
     }
 
     @Override
     public CfChargingStationDevice findById(String id) {
-        return cfChargingStationDeviceMapper.selectByPrimaryKey(id);
+        return cfChargingStationDeviceMapper.selectById(id);
     }
 
     @Override
@@ -61,67 +64,67 @@ public class CfChargingStationDeviceServiceImpl implements CfChargingStationDevi
     }
 
     @Override
-    public CfChargingStationDeviceExample getExampleByQuery(CfChargingStationDeviceQuery cfChargingStationDeviceQuery) {
-        CfChargingStationDeviceExample cfChargingStationDeviceExample = new CfChargingStationDeviceExample();
-        CfChargingStationDeviceExample.Criteria criteria = cfChargingStationDeviceExample.createCriteria();
+    public QueryWrapper<CfChargingStationDevice> getExampleByQuery(CfChargingStationDeviceQuery cfChargingStationDeviceQuery) {
+        QueryWrapper<CfChargingStationDevice> cfChargingStationDeviceExample = Wrappers.query();
+        QueryWrapper<CfChargingStationDevice> criteria = cfChargingStationDeviceExample;
 
         if(cfChargingStationDeviceQuery.getId()!=null){
-            criteria.andIdEqualTo(cfChargingStationDeviceQuery.getId());
+            criteria.eq("id", cfChargingStationDeviceQuery.getId());
         }
         if(cfChargingStationDeviceQuery.getIds()!=null && cfChargingStationDeviceQuery.getIds().size()>0){
-            criteria.andIdIn(cfChargingStationDeviceQuery.getIds());
+            criteria.in("id", cfChargingStationDeviceQuery.getIds());
         }
         if(cfChargingStationDeviceQuery.getChargingStationId()!=null){
-            criteria.andChargingStationIdEqualTo(cfChargingStationDeviceQuery.getChargingStationId());
+            criteria.eq("charging_station_id", cfChargingStationDeviceQuery.getChargingStationId());
         }
         if(cfChargingStationDeviceQuery.getBarCode()!=null){
-            criteria.andBarCodeEqualTo(cfChargingStationDeviceQuery.getBarCode());
+            criteria.eq("bar_code", cfChargingStationDeviceQuery.getBarCode());
         }
         if(cfChargingStationDeviceQuery.getBarCodes()!=null && cfChargingStationDeviceQuery.getBarCodes().size()>0){
-            criteria.andBarCodeIn(cfChargingStationDeviceQuery.getBarCodes());
+            criteria.in("bar_code", cfChargingStationDeviceQuery.getBarCodes());
         }
         if(cfChargingStationDeviceQuery.getNoticed()!=null){
-            criteria.andNoticedEqualTo(cfChargingStationDeviceQuery.getNoticed());
+            criteria.eq("noticed", cfChargingStationDeviceQuery.getNoticed());
         }
         if(cfChargingStationDeviceQuery.getModel()!=null){
-            criteria.andModelEqualTo(cfChargingStationDeviceQuery.getModel());
+            criteria.eq("model", cfChargingStationDeviceQuery.getModel());
         }
         if(cfChargingStationDeviceQuery.getBrand()!=null){
-            criteria.andBrandEqualTo(cfChargingStationDeviceQuery.getBrand());
+            criteria.eq("brand", cfChargingStationDeviceQuery.getBrand());
         }
         if(cfChargingStationDeviceQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfChargingStationDeviceQuery.getStatus());
+            criteria.eq("status", cfChargingStationDeviceQuery.getStatus());
         }
         if(cfChargingStationDeviceQuery.getMinLastOnlineTime()!=null){
-            criteria.andLastOnlineTimeGreaterThanOrEqualTo(cfChargingStationDeviceQuery.getMinLastOnlineTime());
+            criteria.ge("last_online_time", cfChargingStationDeviceQuery.getMinLastOnlineTime());
         }
         if(cfChargingStationDeviceQuery.getMaxLastOnlineTime()!=null){
-            criteria.andLastOnlineTimeLessThanOrEqualTo(cfChargingStationDeviceQuery.getMaxLastOnlineTime());
+            criteria.le("last_online_time", cfChargingStationDeviceQuery.getMaxLastOnlineTime());
         }
         if(StringUtils.isNotEmpty(cfChargingStationDeviceQuery.getLinkMode())){
-            criteria.andLinkModeEqualTo(cfChargingStationDeviceQuery.getLinkMode());
+            criteria.eq("link_mode", cfChargingStationDeviceQuery.getLinkMode());
         }
         if(cfChargingStationDeviceQuery.getType()!=null){
-            criteria.andTypeEqualTo(cfChargingStationDeviceQuery.getType());
+            criteria.eq("type", cfChargingStationDeviceQuery.getType());
         }
         if(StringUtils.isNotEmpty(cfChargingStationDeviceQuery.getCheckpointId())){
-            criteria.andCheckpointIdEqualTo(cfChargingStationDeviceQuery.getCheckpointId());
+            criteria.eq("checkpoint_id", cfChargingStationDeviceQuery.getCheckpointId());
         }
         if(StringUtils.isNotEmpty(cfChargingStationDeviceQuery.getProductId())){
-            criteria.andProductIdEqualTo(cfChargingStationDeviceQuery.getProductId());
+            criteria.eq("product_id", cfChargingStationDeviceQuery.getProductId());
         }
         if(cfChargingStationDeviceQuery.getUsername()!=null){
-            criteria.andUsernameEqualTo(cfChargingStationDeviceQuery.getUsername());
+            criteria.eq("username", cfChargingStationDeviceQuery.getUsername());
         }
         if(cfChargingStationDeviceQuery.getPassword()!=null){
-            criteria.andPasswordEqualTo(cfChargingStationDeviceQuery.getPassword());
+            criteria.eq("password", cfChargingStationDeviceQuery.getPassword());
         }
         if(cfChargingStationDeviceQuery.getMacAddress()!=null){
-            criteria.andMacAddressEqualTo(cfChargingStationDeviceQuery.getMacAddress());
+            criteria.eq("mac_address", cfChargingStationDeviceQuery.getMacAddress());
         }
         
         if(StringUtils.isNotEmpty(cfChargingStationDeviceQuery.getOrderBy())){
-            cfChargingStationDeviceExample.setOrderByClause(cfChargingStationDeviceQuery.getOrderBy());
+            cfChargingStationDeviceExample.last("order by " + cfChargingStationDeviceQuery.getOrderBy());
         }
         if(cfChargingStationDeviceQuery.getPage()!=null && cfChargingStationDeviceQuery.getSize()!=null){
             PageHelper.startPage(cfChargingStationDeviceQuery.getPage(), cfChargingStationDeviceQuery.getSize());
@@ -132,12 +135,12 @@ public class CfChargingStationDeviceServiceImpl implements CfChargingStationDevi
 
     @Override
     public List<CfChargingStationDevice> getListByQuery(CfChargingStationDeviceQuery cfChargingStationDeviceQuery) {
-        return cfChargingStationDeviceMapper.selectByExample(getExampleByQuery(cfChargingStationDeviceQuery));
+        return cfChargingStationDeviceMapper.selectList(getExampleByQuery(cfChargingStationDeviceQuery));
     }
 
     @Override
     public Integer countByQuery(CfChargingStationDeviceQuery cfChargingStationDeviceQuery) {
         cfChargingStationDeviceQuery.setPage(null);
-        return cfChargingStationDeviceMapper.countByExample(getExampleByQuery(cfChargingStationDeviceQuery));
+        return cfChargingStationDeviceMapper.selectCount(getExampleByQuery(cfChargingStationDeviceQuery)).intValue();
     }
 }

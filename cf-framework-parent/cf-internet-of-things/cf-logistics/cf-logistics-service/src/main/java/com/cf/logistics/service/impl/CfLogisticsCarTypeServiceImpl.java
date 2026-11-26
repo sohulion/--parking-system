@@ -1,21 +1,24 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.domain.CfLogisticsCarType;
-import com.cf.logistics.domain.CfLogisticsCarTypeExample;
 import com.cf.logistics.domain.request.CfLogisticsCarTypeQuery;
 import com.cf.logistics.service.CfLogisticsCarTypeService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsCarTypeServiceImpl implements CfLogisticsCarTypeService {
 
@@ -29,29 +32,29 @@ public class CfLogisticsCarTypeServiceImpl implements CfLogisticsCarTypeService 
         if(cfLogisticsCarType.getId()==null){
             cfLogisticsCarType.setId(idWorker.nextLongId());
         }
-        CfLogisticsCarTypeMapper.insertSelective(cfLogisticsCarType);
+        CfLogisticsCarTypeMapper.insert(cfLogisticsCarType);
         return cfLogisticsCarType;
     }
 
     @Override
     public CfLogisticsCarType update(CfLogisticsCarType cfLogisticsCarType) {
-        CfLogisticsCarTypeMapper.updateByPrimaryKeySelective(cfLogisticsCarType);
+        CfLogisticsCarTypeMapper.updateById(cfLogisticsCarType);
         return cfLogisticsCarType;
     }
 
     @Override
     public int updateByQuery(CfLogisticsCarType CfLogisticsCarType, CfLogisticsCarTypeQuery cfLogisticsCarTypeQuery) {
-        return CfLogisticsCarTypeMapper.updateByExampleSelective(CfLogisticsCarType,getExampleByQuery(cfLogisticsCarTypeQuery));
+        return CfLogisticsCarTypeMapper.update(CfLogisticsCarType,getExampleByQuery(cfLogisticsCarTypeQuery));
     }
 
     @Override
     public int delete(Long id) {
-        return CfLogisticsCarTypeMapper.deleteByPrimaryKey(id);
+        return CfLogisticsCarTypeMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsCarType findById(Long id) {
-        return CfLogisticsCarTypeMapper.selectByPrimaryKey(id);
+        return CfLogisticsCarTypeMapper.selectById(id);
     }
 
     @Override
@@ -68,23 +71,23 @@ public class CfLogisticsCarTypeServiceImpl implements CfLogisticsCarTypeService 
 
     @Override
     public List<CfLogisticsCarType> getListByQuery(CfLogisticsCarTypeQuery cfLogisticsCarTypeQuery) {
-        return CfLogisticsCarTypeMapper.selectByExample(getExampleByQuery(cfLogisticsCarTypeQuery));
+        return CfLogisticsCarTypeMapper.selectList(getExampleByQuery(cfLogisticsCarTypeQuery));
     }
 
     @Override
     public Integer countByQuery(CfLogisticsCarTypeQuery cfLogisticsCarTypeQuery) {
         cfLogisticsCarTypeQuery.setPage(null);
         cfLogisticsCarTypeQuery.setOrderBy(null);
-        return CfLogisticsCarTypeMapper.countByExample(getExampleByQuery(cfLogisticsCarTypeQuery));
+        return CfLogisticsCarTypeMapper.selectCount(getExampleByQuery(cfLogisticsCarTypeQuery)).intValue();
     }
 
     @Override
-    public CfLogisticsCarTypeExample getExampleByQuery(CfLogisticsCarTypeQuery cfLogisticsCarTypeQuery) {
-        CfLogisticsCarTypeExample cfLogisticsCarTypeExample = new CfLogisticsCarTypeExample();
-        CfLogisticsCarTypeExample.Criteria criteria = cfLogisticsCarTypeExample.createCriteria();
+    public QueryWrapper<CfLogisticsCarType> getExampleByQuery(CfLogisticsCarTypeQuery cfLogisticsCarTypeQuery) {
+        QueryWrapper<CfLogisticsCarType> cfLogisticsCarTypeExample = Wrappers.query();
+        QueryWrapper<CfLogisticsCarType> criteria = cfLogisticsCarTypeExample;
 
         if(StringUtils.isNotEmpty(cfLogisticsCarTypeQuery.getOrderBy())){
-            cfLogisticsCarTypeExample.setOrderByClause(cfLogisticsCarTypeQuery.getOrderBy());
+            cfLogisticsCarTypeExample.last("order by " + cfLogisticsCarTypeQuery.getOrderBy());
         }
         if(cfLogisticsCarTypeQuery.getPage()!=null && cfLogisticsCarTypeQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsCarTypeQuery.getPage(), cfLogisticsCarTypeQuery.getSize());

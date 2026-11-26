@@ -1,8 +1,9 @@
 package com.cf.ucenter.service;
 
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfSystemConfig;
-import com.cf.ucenter.domain.CfSystemConfigExample;
 import com.cf.ucenter.request.CfSystemConfigQuery;
 
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.List;
  *
  * @ClassName CfSystemConfigService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2021/4/6/006 15:15
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfSystemConfigService {
@@ -23,7 +24,7 @@ public interface CfSystemConfigService {
 
     Integer delete(String enName);
 
-    CfSystemConfigExample getExampleByQuery(CfSystemConfigQuery cfSystemConfigQuery);
+    QueryWrapper<CfSystemConfig> getExampleByQuery(CfSystemConfigQuery cfSystemConfigQuery);
 
     List<CfSystemConfig> getListByQuery(CfSystemConfigQuery cfSystemConfigQuery);
 

@@ -1,9 +1,16 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_car_park_package_price")
 public class CfCarParkPackagePrice implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String title;
@@ -24,8 +31,10 @@ public class CfCarParkPackagePrice implements Serializable {
 
     private Integer sortIndex;
 
+    @TableField(exist = false)
     private String carParkName;
 
+    @TableField(exist = false)
     private String carTypeName;
 
     private Byte specialGive;

@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_PASSERBY_DB_DUPLICATE_REMOVE_TYPE;
  * @author 47081
  * @version 1.0
  * @description 路人库去重策略配置(选填)
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class PASSERBY_DB_DUPLICATE_REMOVE_CONFIG_INFO extends NetSDKLib.SdkStructure {
   /** 使能开关，TRUE：开 FALSE：关 */

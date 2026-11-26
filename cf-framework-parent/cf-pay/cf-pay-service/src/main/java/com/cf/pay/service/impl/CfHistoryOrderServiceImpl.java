@@ -1,20 +1,23 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfHistoryOrderMapper;
 import com.cf.pay.domain.CfHistoryOrder;
-import com.cf.pay.domain.CfHistoryOrderExample;
 import com.cf.pay.domain.request.CfHistoryOrderQuery;
 import com.cf.pay.service.CfHistoryOrderService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfHistoryOrderServiceImpl implements CfHistoryOrderService {
 
@@ -26,22 +29,22 @@ public class CfHistoryOrderServiceImpl implements CfHistoryOrderService {
     @Override
     public CfHistoryOrder add(CfHistoryOrder cfHistoryOrder) {
         cfHistoryOrder.setId(idWorker.nextId());
-        cfHistoryOrderMapper.insertSelective(cfHistoryOrder);
+        cfHistoryOrderMapper.insert(cfHistoryOrder);
         return cfHistoryOrder;
     }
 
     @Override
-    public CfHistoryOrderExample getExampleByQuery(CfHistoryOrderQuery cfHistoryOrderQuery) {
-        CfHistoryOrderExample cfHistoryOrderExample = new CfHistoryOrderExample();
-        CfHistoryOrderExample.Criteria criteria = cfHistoryOrderExample.createCriteria();
+    public QueryWrapper<CfHistoryOrder> getExampleByQuery(CfHistoryOrderQuery cfHistoryOrderQuery) {
+        QueryWrapper<CfHistoryOrder> cfHistoryOrderExample = Wrappers.query();
+        QueryWrapper<CfHistoryOrder> criteria = cfHistoryOrderExample;
         if(cfHistoryOrderQuery.getShopId()!=null){
-            criteria.andShopIdEqualTo(cfHistoryOrderQuery.getShopId());
+            criteria.eq("shop_id", cfHistoryOrderQuery.getShopId());
         }
         if(cfHistoryOrderQuery.getOrderTime()!=null){
-            criteria.andOrderTimeEqualTo(cfHistoryOrderQuery.getOrderTime());
+            criteria.eq("order_time", cfHistoryOrderQuery.getOrderTime());
         }
         if(StringUtils.isNotEmpty(cfHistoryOrderQuery.getOrderBy())){
-            cfHistoryOrderExample.setOrderByClause(cfHistoryOrderQuery.getOrderBy());
+            cfHistoryOrderExample.last("order by " + cfHistoryOrderQuery.getOrderBy());
         }
 
         if(cfHistoryOrderQuery.getPage()!=null && cfHistoryOrderQuery.getSize()!=null){
@@ -53,12 +56,12 @@ public class CfHistoryOrderServiceImpl implements CfHistoryOrderService {
 
     @Override
     public List<CfHistoryOrder> getListByQuery(CfHistoryOrderQuery cfHistoryOrderQuery) {
-        return cfHistoryOrderMapper.selectByExample(getExampleByQuery(cfHistoryOrderQuery));
+        return cfHistoryOrderMapper.selectList(getExampleByQuery(cfHistoryOrderQuery));
     }
 
     @Override
     public Integer countByQuery(CfHistoryOrderQuery cfHistoryOrderQuery) {
         cfHistoryOrderQuery.setPage(null);
-        return cfHistoryOrderMapper.countByExample(getExampleByQuery(cfHistoryOrderQuery));
+        return cfHistoryOrderMapper.selectCount(getExampleByQuery(cfHistoryOrderQuery)).intValue();
     }
 }

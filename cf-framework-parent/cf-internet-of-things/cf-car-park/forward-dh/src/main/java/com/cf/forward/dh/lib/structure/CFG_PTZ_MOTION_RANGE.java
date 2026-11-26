@@ -1,7 +1,7 @@
 package com.cf.forward.dh.lib.structure;/**
  * @author 47081
  * @descriptio
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  * @version 1.0
  */
 
@@ -11,7 +11,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 云台转动角度范围，单位：度
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public class CFG_PTZ_MOTION_RANGE extends NetSDKLib.SdkStructure {
     /**

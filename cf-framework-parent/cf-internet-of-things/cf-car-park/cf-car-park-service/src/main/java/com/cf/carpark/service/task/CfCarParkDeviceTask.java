@@ -12,7 +12,7 @@ import com.cf.ucenter.domain.CfWeixinConfig;
 import com.cf.ucenter.service.CfWeixinConfigService;
 import com.cf.ucenter.wxtools.WeiXinConfigUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -40,11 +40,11 @@ public class CfCarParkDeviceTask {
     @Autowired
     private CfDailyParkingStatistcsService cfDailyParkingStatistcsService;
 
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private SmsService smsService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfWeixinConfigService cfWeixinConfigService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private IMqttDataService iMqttDataService;
     @Autowired
     private StringRedisTemplate stringRedisTemplate;

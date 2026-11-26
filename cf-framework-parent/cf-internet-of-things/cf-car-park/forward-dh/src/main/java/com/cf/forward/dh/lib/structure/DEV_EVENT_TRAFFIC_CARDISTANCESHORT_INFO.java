@@ -9,7 +9,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.MAX_EVENT_NA
  * {@link NetSDKLib#EVENT_IVS_TRAFFIC_CARDISTANCESHORT}
  *
  * @author ： 47040
- * @since ： Created in 2020/12/12 11:46
+ * @since ： Created in 2026/11/23 17:35
  */
 public class DEV_EVENT_TRAFFIC_CARDISTANCESHORT_INFO extends NetSDKLib.SdkStructure {
     /**

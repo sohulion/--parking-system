@@ -10,7 +10,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.MAX_SCENICSP
  * 接口 {@link NetSDKLib#CLIENT_ScenicSpotGetPointInfos}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 15:41
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_SCENICSPOT_GETPOINTINFOS_INFO extends NetSDKLib.SdkStructure {
     /**

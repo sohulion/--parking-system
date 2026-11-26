@@ -7,7 +7,7 @@ import com.sun.jna.Pointer;
  * @author 251589
  * @version 1.0
  * @description {@link NetSDKLib#CLIENT_GetHeatMapsDirectly}的输出参数
- * @date 2020/11/10
+ * @date 2026/11/23 17:34
  */
 public class NET_OUT_GET_HEATMAPS_INFO extends NetSDKLib.SdkStructure{
 

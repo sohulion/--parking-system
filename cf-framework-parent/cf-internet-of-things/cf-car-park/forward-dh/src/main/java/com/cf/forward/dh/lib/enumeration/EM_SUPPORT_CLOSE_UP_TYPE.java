@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 可选择特写模式
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public enum EM_SUPPORT_CLOSE_UP_TYPE {
 	// 未知

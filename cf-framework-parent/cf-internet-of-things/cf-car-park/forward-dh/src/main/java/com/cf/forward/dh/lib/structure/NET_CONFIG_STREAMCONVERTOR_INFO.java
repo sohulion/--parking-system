@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PATH;
  * @author 47081
  * @version 1.0
  * @description StreamConvertor转码库信息配置
- * @date 2021/3/2
+ * @date 2026/11/23 17:34
  */
 public class NET_CONFIG_STREAMCONVERTOR_INFO extends NetSDKLib.SdkStructure {
   /**

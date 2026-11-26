@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 47081
  * @version 1.0
  * @description 热度图类型
- * @date 2020/9/21
+ * @date 2026/11/23 17:34
  */
 public enum EM_HEATMAP_TYPE {
     /**

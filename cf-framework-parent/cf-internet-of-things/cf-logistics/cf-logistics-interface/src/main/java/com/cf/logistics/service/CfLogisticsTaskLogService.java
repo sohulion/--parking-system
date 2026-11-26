@@ -1,8 +1,9 @@
 package com.cf.logistics.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.logistics.domain.CfLogisticsStorehousePlatform;
 import com.cf.logistics.domain.CfLogisticsTaskLog;
-import com.cf.logistics.domain.CfLogisticsTaskLogExample;
 import com.cf.logistics.domain.request.CfLogisticsTaskLogQuery;
 
 import java.util.List;
@@ -42,7 +43,7 @@ public interface CfLogisticsTaskLogService {
 
     Integer countByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery);
 
-    CfLogisticsTaskLogExample getExampleByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery);
+    QueryWrapper<CfLogisticsTaskLog> getExampleByQuery(CfLogisticsTaskLogQuery cfLogisticsTaskLogQuery);
 
     /**
      * 检查用户的身份证和驾驶证是否已经上传并审核通过，如果正常会返回驾驶证和身份证数据

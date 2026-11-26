@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_CPU_INFO
  * description：CPU信息
  * author：251589
- * createTime：2021/2/25 12:02
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

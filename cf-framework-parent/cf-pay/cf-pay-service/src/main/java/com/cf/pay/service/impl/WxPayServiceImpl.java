@@ -30,8 +30,8 @@ import com.github.wxpay.sdk.WXPay;
 import com.github.wxpay.sdk.WXPayConstants;
 import com.github.wxpay.sdk.WXPayUtil;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,10 +47,10 @@ import java.util.Map;
  *
  * @ClassName WxPayServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/4/004 8:53
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class WxPayServiceImpl implements WxPayService {
     private WxPayAppConfig wxPayAppConfig;
@@ -58,21 +58,21 @@ public class WxPayServiceImpl implements WxPayService {
     private CfOrderService cfOrderService;
     @Autowired
     private CfUserPaymentAgencyService cfUserPaymentAgencyService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkService cfCarParkService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackageService cfCarParkPackageService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkPackagePriceService cfCarParkPackagePriceService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkUseLogService cfCarParkUseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponActivityService cfCouponActivityService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCouponService cfCouponService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfCarParkReleaseLogService cfCarParkReleaseLogService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserService cfUserService;
 
     private static Logger logger = LoggerFactory.getLogger(Snowflake.class);
@@ -100,7 +100,66 @@ public class WxPayServiceImpl implements WxPayService {
     @Override
     public ResultMap unifiedOrder(String orderNo, double amount, String body, String ip, String openid, CfUserPaymentAgency cfUserPaymentAgency) throws Exception{
         Map<String, String> returnMap = new HashMap<>();
-        //微信支付处理  自己生成预支付信息
+        Map<String, String> responseMap = new HashMap<>();
+        Map<String, String> requestMap = new HashMap<>();
+        WXPay wxpay = new WXPay(wxPayAppConfig);
+        requestMap.put("appid", wxPayAppConfig.getAppID());
+        if(StringUtils.isNotEmpty(wxPayAppConfig.getSubAppID())){
+            requestMap.put("sub_appid", wxPayAppConfig.getSubAppID());
+        }
+        requestMap.put("mch_id", wxPayAppConfig.getMchID());
+        if(StringUtils.isNotEmpty(wxPayAppConfig.getSubMchID())){
+            requestMap.put("sub_mch_id", wxPayAppConfig.getSubMchID());
+        }
+        requestMap.put("nonce_str", WXPayUtil.generateNonceStr());
+        if(StringUtils.isNotEmpty(openid)){
+            requestMap.put("openid", openid);                                     // 用户openid
+        }
+        long timeMillis = System.currentTimeMillis();
+        requestMap.put("time_start", DateUtil.stampToDate(timeMillis, "yyyyMMddHHmmss"));                                     // 订单生成时间
+        requestMap.put("time_expire", DateUtil.stampToDate(timeMillis+180000L, "yyyyMMddHHmmss"));                                     // 订单失效时间
+        requestMap.put("body", body);                                     // 商品描述
+        requestMap.put("out_trade_no", orderNo);                          // 商户订单号
+        requestMap.put("total_fee", String.valueOf((int)(amount*100)));   // 总金额
+        requestMap.put("spbill_create_ip", ip); // 终端IP
+        if(cfUserPaymentAgency.getPaymentAgencyShortName().equals("wei_xin_app_pay_cny")){
+            requestMap.put("trade_type", "APP");
+        }else{
+            requestMap.put("trade_type", "JSAPI");
+        }                          // App支付类型
+        requestMap.put("notify_url", wxPayAppConfig.getPayNotifyUrl());   // 接收微信支付异步通知回调地址  wxPayAppConfig.getPayNotifyUrl()
+        requestMap.put("sign", WXPayUtil.generateSignature(requestMap, wxPayAppConfig.getKey(), WXPayConstants.SignType.MD5));//微信支付签名
+        Map<String, String> resultMap = wxpay.unifiedOrder(requestMap);
+        //获取返回码
+        String returnCode = resultMap.get("return_code");
+        String returnMsg = resultMap.get("return_msg");
+        //若返回码为SUCCESS，则会返回一个result_code,再对该result_code进行判断
+        if ("SUCCESS".equals(returnCode)) {
+            String resultCode = resultMap.get("result_code");
+            String errCodeDes = resultMap.get("err_code_des");
+            if ("SUCCESS".equals(resultCode)) {
+                responseMap = resultMap;
+            }
+        }
+        if ((!returnMsg.equals("OK") && (responseMap == null || responseMap.isEmpty())) || resultMap.get("result_code").equals("FAIL")) {
+            String errorMsg = null;
+            if(StringUtils.isNotEmpty(resultMap.get("err_code_des"))){
+                errorMsg = resultMap.get("err_code_des");
+            }else if(StringUtils.isNotEmpty(resultMap.get("return_msg"))){
+                errorMsg = resultMap.get("return_msg");
+            }
+            logger.error("pay_error_desc:"+errorMsg);
+            ExceptionCast.cast(PayCode.FAILED_TO_OBTAIN_PREPAID_TRANSACTION_SESSION_ID, errorMsg);
+        }
+        // 3、签名生成算法
+        Long time = System.currentTimeMillis() / 1000;
+        String timestamp = time.toString();
+        returnMap.put("appId", wxPayAppConfig.getAppID());
+        returnMap.put("nonceStr", responseMap.get("nonce_str"));
+        returnMap.put("timeStamp", timestamp);
+        returnMap.put("signType", "MD5");
+        returnMap.put("package", "prepay_id="+responseMap.get("prepay_id"));
+        returnMap.put("sign", WXPayUtil.generateSignature(returnMap, wxPayAppConfig.getKey()));//微信支付签名
         return ResultMap.ok().put("data", returnMap);
     }
 

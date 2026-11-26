@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkDeviceLinkUser;
-import com.cf.carpark.domain.CfCarParkDeviceLinkUserExample;
 import com.cf.carpark.domain.request.CfCarParkDeviceLinkUserQuery;
 
 import java.util.List;
@@ -16,5 +17,5 @@ public interface CfCarParkDeviceLinkUserService {
 
     List<CfCarParkDeviceLinkUser> getListByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery);
 
-    CfCarParkDeviceLinkUserExample getExampleByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery);
+    QueryWrapper<CfCarParkDeviceLinkUser> getExampleByQuery(CfCarParkDeviceLinkUserQuery cfCarParkDeviceLinkUserQuery);
 }

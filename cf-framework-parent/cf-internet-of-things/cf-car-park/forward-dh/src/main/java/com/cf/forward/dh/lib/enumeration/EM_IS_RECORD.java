@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 录像使能
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 15:57
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_IS_RECORD {
     /**

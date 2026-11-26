@@ -1,33 +1,29 @@
 package com.cf.carpark.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.Insert;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.carpark.domain.CfCarParkWhitelistIssuedLog;
-import com.cf.carpark.domain.CfCarParkWhitelistIssuedLogExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfCarParkWhitelistIssuedLogMapper {
-    int countByExample(CfCarParkWhitelistIssuedLogExample example);
+public interface CfCarParkWhitelistIssuedLogMapper extends BaseMapper<CfCarParkWhitelistIssuedLog> {
 
-    int deleteByExample(CfCarParkWhitelistIssuedLogExample example);
+    @Insert(value = """
+<script>
 
-    int deleteByPrimaryKey(String id);
+    insert into cf_car_park_whitelist_issued_log
+    (id,device_sn,number_plate,issued_time)
+    values
+    <foreach collection="list" item="item" index="index" separator=",">
+      (#{item.id},#{item.deviceSn},#{item.numberPlate},#{item.issuedTime})
+    </foreach>
+  
+</script>
 
-    int insert(CfCarParkWhitelistIssuedLog record);
-
-    int insertSelective(CfCarParkWhitelistIssuedLog record);
-
-    List<CfCarParkWhitelistIssuedLog> selectByExample(CfCarParkWhitelistIssuedLogExample example);
-
-    CfCarParkWhitelistIssuedLog selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfCarParkWhitelistIssuedLog record, @Param("example") CfCarParkWhitelistIssuedLogExample example);
-
-    int updateByExample(@Param("record") CfCarParkWhitelistIssuedLog record, @Param("example") CfCarParkWhitelistIssuedLogExample example);
-
-    int updateByPrimaryKeySelective(CfCarParkWhitelistIssuedLog record);
-
-    int updateByPrimaryKey(CfCarParkWhitelistIssuedLog record);
+    """)
 
     int batchAdd(List<CfCarParkWhitelistIssuedLog> cfCarParkWhitelistIssuedLogList);
 }

@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 流量状态
  *
  * @author ： 47040
- * @since ： Created in 2020/12/17 11:42
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_TRAFFIC_FLOW_STATUS {
 

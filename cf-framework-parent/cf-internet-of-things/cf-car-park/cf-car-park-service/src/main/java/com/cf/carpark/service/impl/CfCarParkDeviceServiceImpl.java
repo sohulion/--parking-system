@@ -1,5 +1,9 @@
 package com.cf.carpark.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.carpark.dao.mapper.CfCarParkDeviceMapper;
@@ -8,7 +12,6 @@ import com.cf.carpark.device.camera.ZhenShi.SeriaDataUtils;
 import com.cf.carpark.device.camera.ZhenShiResponse911202002050;
 import com.cf.carpark.device.led.PlayRule;
 import com.cf.carpark.domain.CfCarParkDevice;
-import com.cf.carpark.domain.CfCarParkDeviceExample;
 import com.cf.carpark.domain.CfCarParkDeviceLinkUser;
 import com.cf.carpark.domain.request.CfCarParkDeviceLinkUserQuery;
 import com.cf.carpark.domain.request.CfCarParkDeviceQuery;
@@ -19,6 +22,8 @@ import com.cf.carpark.service.CfCarParkUseLogService;
 import com.cf.carpark.service.IMqttDataService;
 import com.cf.carpark.service.core.cache.ClientCache;
 import com.cf.carpark.service.core.dto.ClientDTO;
+import com.cf.carpark.service.mqtt.handler.MqttHandler;
+import com.cf.carpark.service.socket.CfGroundLockClient;
 import com.cf.chat.domain.CfUserMessage;
 import com.cf.chat.service.CfUserMessageService;
 import com.cf.framework.domain.carpark.response.CarParkCode;
@@ -35,8 +40,8 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Reference;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.apache.dubbo.config.spring.ReferenceBean;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,15 +64,15 @@ import java.util.concurrent.TimeUnit;
  *
  * @ClassName CfCarParkDeviceServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/1/001 15:11
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, ApplicationContextAware {
 
     // 用户保存用户id与通道的Map对象
-    public static Map<String, Object> groundLockClientMap = new HashMap<>();
+    public static Map<String, CfGroundLockClient> groundLockClientMap = new HashMap<>();
 
     public static final String DEVICE_LINK_IP = "ground_lock_link_ip_";
 
@@ -77,7 +82,7 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
     private IdWorker idWorker;
     @Autowired
     private CfCarParkDeviceLinkUserService cfCarParkDeviceLinkUserService;
-    @Reference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 5000, check = false)
     private CfUserMessageService cfUserMessageService;
     @Autowired
     private StringRedisTemplate redisTemplate;
@@ -90,7 +95,7 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
 
     @Override
     public CfCarParkDevice findById(String id) {
-        return cfCarParkDeviceMapper.selectByPrimaryKey(id);
+        return cfCarParkDeviceMapper.selectById(id);
     }
 
     @Override
@@ -108,10 +113,10 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
 
     @Override
     public CfCarParkDevice findByCode(String barCode, Boolean expectEmpty) {
-        CfCarParkDeviceExample cfCarParkDeviceExample = new CfCarParkDeviceExample();
-        CfCarParkDeviceExample.Criteria criteria = cfCarParkDeviceExample.createCriteria();
-        criteria.andBarCodeEqualTo(barCode);
-        List<CfCarParkDevice> cfCarParkDevices = cfCarParkDeviceMapper.selectByExample(cfCarParkDeviceExample);
+        QueryWrapper<CfCarParkDevice> cfCarParkDeviceExample = Wrappers.query();
+        QueryWrapper<CfCarParkDevice> criteria = cfCarParkDeviceExample;
+        criteria.eq("bar_code", barCode);
+        List<CfCarParkDevice> cfCarParkDevices = cfCarParkDeviceMapper.selectList(cfCarParkDeviceExample);
         if(expectEmpty && cfCarParkDevices.size()>0){
             ExceptionCast.cast(CommonCode.DUPLICATE_DATA);
         }
@@ -154,18 +159,18 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
         if(cfCarParkDevice.getNoticed()==null){
             cfCarParkDevice.setNoticed((byte)0);
         }
-        cfCarParkDeviceMapper.insertSelective(cfCarParkDevice);
+        cfCarParkDeviceMapper.insert(cfCarParkDevice);
         return cfCarParkDevice;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfCarParkDeviceMapper.deleteByPrimaryKey(id);
+        return cfCarParkDeviceMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery) {
-        return cfCarParkDeviceMapper.deleteByExample(getExampleByQuery(cfCarParkDeviceQuery));
+        return cfCarParkDeviceMapper.delete(getExampleByQuery(cfCarParkDeviceQuery));
     }
 
     @Override
@@ -173,87 +178,87 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
         if(StringUtils.isEmpty(cfCarParkDevice.getPlayContents())){
             cfCarParkDevice.setPlayContents("{\"approach\":{\"textPlay\":{\"1\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0},\"2\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"yellow\",\"inMode\":\"buttom_to_top\",\"outMode\":\"buttom_to_top\",\"status\":0,\"serialChannel\":0},\"3\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"red\",\"inMode\":\"top_to_buttom\",\"outMode\":\"top_to_buttom\",\"status\":0,\"serialChannel\":0},\"4\":{\"type\":\"plaintext\",\"value\":\"欢迎光临,请减速慢行\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":1,\"serialChannel\":0}},\"voicePlay\":{\"1\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"2\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"3\":{\"value\":\"\",\"playMode\":\"add_and_play\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"}},\"imagePlay\":\"\",\"videoPlay\":\"\",\"deviceModel\":\"miu_new\"},\"freeOut\":{\"textPlay\":{\"1\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0},\"2\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"yellow\",\"inMode\":\"buttom_to_top\",\"outMode\":\"buttom_to_top\",\"status\":0,\"serialChannel\":0},\"3\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"red\",\"inMode\":\"top_to_buttom\",\"outMode\":\"top_to_buttom\",\"status\":0,\"serialChannel\":0},\"4\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0}},\"voicePlay\":{\"1\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"2\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"3\":{\"value\":\"\",\"playMode\":\"add_and_play\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"}},\"imagePlay\":\"\",\"videoPlay\":\"\",\"deviceModel\":\"miu_new\"},\"payOut\":{\"textPlay\":{\"1\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0},\"2\":{\"type\":\"fee\",\"value\":\"请缴费{$fee}元\",\"color\":\"red\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0},\"3\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"yellow\",\"inMode\":\"buttom_to_top\",\"outMode\":\"buttom_to_top\",\"status\":0,\"serialChannel\":0},\"4\":{\"type\":\"duration\",\"value\":\"停车时长{$duration}\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0}},\"voicePlay\":{\"1\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"2\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"3\":{\"value\":\"请缴费{$fee}元\",\"playMode\":\"add_and_play\",\"status\":0,\"serialChannel\":0,\"type\":\"fee\"}},\"imagePlay\":\"\",\"videoPlay\":\"\",\"deviceModel\":\"miu_new\"},\"abnormalOut\":{\"textPlay\":{\"1\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0},\"2\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"yellow\",\"inMode\":\"buttom_to_top\",\"outMode\":\"buttom_to_top\",\"status\":0,\"serialChannel\":0},\"3\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"red\",\"inMode\":\"top_to_buttom\",\"outMode\":\"top_to_buttom\",\"status\":0,\"serialChannel\":0},\"4\":{\"type\":\"plaintext\",\"value\":\"\",\"color\":\"green\",\"inMode\":\"right_to_left\",\"outMode\":\"right_to_left\",\"status\":0,\"serialChannel\":0}},\"voicePlay\":{\"1\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"2\":{\"value\":\"\",\"playMode\":\"only_add\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"},\"3\":{\"value\":\"\",\"playMode\":\"add_and_play\",\"status\":0,\"serialChannel\":0,\"type\":\"plaintext\"}},\"imagePlay\":\"\",\"videoPlay\":\"\",\"deviceModel\":\"miu_new\"}}");
         }
-        cfCarParkDeviceMapper.updateByPrimaryKey(cfCarParkDevice);
+        cfCarParkDeviceMapper.updateById(cfCarParkDevice);
         return cfCarParkDevice;
     }
 
     @Override
     public CfCarParkDevice updateByPrimaryKeySelective(CfCarParkDevice cfCarParkDevice) {
-        cfCarParkDeviceMapper.updateByPrimaryKeySelective(cfCarParkDevice);
+        cfCarParkDeviceMapper.updateById(cfCarParkDevice);
         return cfCarParkDevice;
     }
 
     @Override
     public Integer updateByQuery(CfCarParkDevice cfCarParkDevice, CfCarParkDeviceQuery cfCarParkDeviceQuery) {
-        return cfCarParkDeviceMapper.updateByExampleSelective(cfCarParkDevice, getExampleByQuery(cfCarParkDeviceQuery));
+        return cfCarParkDeviceMapper.update(cfCarParkDevice, getExampleByQuery(cfCarParkDeviceQuery));
     }
 
     @Override
-    public CfCarParkDeviceExample getExampleByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery) {
-        CfCarParkDeviceExample cfCarParkDeviceExample = new CfCarParkDeviceExample();
-        CfCarParkDeviceExample.Criteria criteria = cfCarParkDeviceExample.createCriteria();
+    public QueryWrapper<CfCarParkDevice> getExampleByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery) {
+        QueryWrapper<CfCarParkDevice> cfCarParkDeviceExample = Wrappers.query();
+        QueryWrapper<CfCarParkDevice> criteria = cfCarParkDeviceExample;
         if(cfCarParkDeviceQuery.getIds()!=null && cfCarParkDeviceQuery.getIds().size()>0){
-            criteria.andIdIn(cfCarParkDeviceQuery.getIds());
+            criteria.in("id", cfCarParkDeviceQuery.getIds());
         }
         if(cfCarParkDeviceQuery.getCarParkId()!=null){
-            criteria.andCarParkIdEqualTo(cfCarParkDeviceQuery.getCarParkId());
+            criteria.eq("car_park_id", cfCarParkDeviceQuery.getCarParkId());
         }
         if(cfCarParkDeviceQuery.getBarCode()!=null){
-            criteria.andBarCodeEqualTo(cfCarParkDeviceQuery.getBarCode());
+            criteria.eq("bar_code", cfCarParkDeviceQuery.getBarCode());
         }
         if(cfCarParkDeviceQuery.getBarCodes()!=null && cfCarParkDeviceQuery.getBarCodes().size()>0){
-            criteria.andBarCodeIn(cfCarParkDeviceQuery.getBarCodes());
+            criteria.in("bar_code", cfCarParkDeviceQuery.getBarCodes());
         }
         if(cfCarParkDeviceQuery.getNoticed()!=null){
-            criteria.andNoticedEqualTo(cfCarParkDeviceQuery.getNoticed());
+            criteria.eq("noticed", cfCarParkDeviceQuery.getNoticed());
         }
         if(cfCarParkDeviceQuery.getModel()!=null){
-            criteria.andModelEqualTo(cfCarParkDeviceQuery.getModel());
+            criteria.eq("model", cfCarParkDeviceQuery.getModel());
         }
         if(cfCarParkDeviceQuery.getBrand()!=null){
-            criteria.andBrandEqualTo(cfCarParkDeviceQuery.getBrand());
+            criteria.eq("brand", cfCarParkDeviceQuery.getBrand());
         }
         if(cfCarParkDeviceQuery.getStatus()!=null){
-            criteria.andStatusEqualTo(cfCarParkDeviceQuery.getStatus());
+            criteria.eq("status", cfCarParkDeviceQuery.getStatus());
         }
         if(cfCarParkDeviceQuery.getMinLastOnlineTime()!=null){
-            criteria.andLastOnlineTimeGreaterThanOrEqualTo(cfCarParkDeviceQuery.getMinLastOnlineTime());
+            criteria.ge("last_online_time", cfCarParkDeviceQuery.getMinLastOnlineTime());
         }
         if(cfCarParkDeviceQuery.getMaxLastOnlineTime()!=null){
-            criteria.andLastOnlineTimeLessThanOrEqualTo(cfCarParkDeviceQuery.getMaxLastOnlineTime());
+            criteria.le("last_online_time", cfCarParkDeviceQuery.getMaxLastOnlineTime());
         }
         if(StringUtils.isNotEmpty(cfCarParkDeviceQuery.getLinkMode())){
-            criteria.andLinkModeEqualTo(cfCarParkDeviceQuery.getLinkMode());
+            criteria.eq("link_mode", cfCarParkDeviceQuery.getLinkMode());
         }
         if(cfCarParkDeviceQuery.getType()!=null){
-            criteria.andTypeEqualTo(cfCarParkDeviceQuery.getType());
+            criteria.eq("type", cfCarParkDeviceQuery.getType());
         }
         if(StringUtils.isNotEmpty(cfCarParkDeviceQuery.getCheckpointId())){
-            criteria.andCheckpointIdEqualTo(cfCarParkDeviceQuery.getCheckpointId());
+            criteria.eq("checkpoint_id", cfCarParkDeviceQuery.getCheckpointId());
         }
         if(cfCarParkDeviceQuery.getCheckpointIds()!=null && cfCarParkDeviceQuery.getCheckpointIds().size()>0){
-            criteria.andCheckpointIdIn(cfCarParkDeviceQuery.getCheckpointIds());
+            criteria.in("checkpoint_id", cfCarParkDeviceQuery.getCheckpointIds());
         }
         if(StringUtils.isNotEmpty(cfCarParkDeviceQuery.getProductId())){
-            criteria.andProductIdEqualTo(cfCarParkDeviceQuery.getProductId());
+            criteria.eq("product_id", cfCarParkDeviceQuery.getProductId());
         }
         if(cfCarParkDeviceQuery.getDirection()!=null){
-            criteria.andDirectionEqualTo(cfCarParkDeviceQuery.getDirection());
+            criteria.eq("direction", cfCarParkDeviceQuery.getDirection());
         }
         if(cfCarParkDeviceQuery.getUsername()!=null){
-            criteria.andUsernameEqualTo(cfCarParkDeviceQuery.getUsername());
+            criteria.eq("username", cfCarParkDeviceQuery.getUsername());
         }
         if(cfCarParkDeviceQuery.getPassword()!=null){
-            criteria.andPasswordEqualTo(cfCarParkDeviceQuery.getPassword());
+            criteria.eq("password", cfCarParkDeviceQuery.getPassword());
         }
         if(cfCarParkDeviceQuery.getMacAddress()!=null){
-            criteria.andMacAddressEqualTo(cfCarParkDeviceQuery.getMacAddress());
+            criteria.eq("mac_address", cfCarParkDeviceQuery.getMacAddress());
         }
         if(cfCarParkDeviceQuery.getDeviceNo()!=null){
-            criteria.andDeviceNoEqualTo(cfCarParkDeviceQuery.getDeviceNo());
+            criteria.eq("device_no", cfCarParkDeviceQuery.getDeviceNo());
         }
         if(StringUtils.isNotEmpty(cfCarParkDeviceQuery.getOrderBy())){
-            cfCarParkDeviceExample.setOrderByClause(cfCarParkDeviceQuery.getOrderBy());
+            cfCarParkDeviceExample.last("order by " + cfCarParkDeviceQuery.getOrderBy());
         }
         if(cfCarParkDeviceQuery.getPage()!=null && cfCarParkDeviceQuery.getSize()!=null){
             PageHelper.startPage(cfCarParkDeviceQuery.getPage(), cfCarParkDeviceQuery.getSize());
@@ -263,22 +268,22 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
 
     @Override
     public List<CfCarParkDevice> getListByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery) {
-        return cfCarParkDeviceMapper.selectByExample(getExampleByQuery(cfCarParkDeviceQuery));
+        return cfCarParkDeviceMapper.selectList(getExampleByQuery(cfCarParkDeviceQuery));
     }
 
     @Override
     public Integer countByQuery(CfCarParkDeviceQuery cfCarParkDeviceQuery) {
         cfCarParkDeviceQuery.setPage(null);
-        return cfCarParkDeviceMapper.countByExample(getExampleByQuery(cfCarParkDeviceQuery));
+        return cfCarParkDeviceMapper.selectCount(getExampleByQuery(cfCarParkDeviceQuery)).intValue();
     }
 
     @Override
     public void updateLastOnLineTime(String deviceSerialNumber) {
         //先查出旧数据
-        CfCarParkDeviceExample cfCarParkDeviceExample = new CfCarParkDeviceExample();
-        CfCarParkDeviceExample.Criteria criteria = cfCarParkDeviceExample.createCriteria();
-        criteria.andBarCodeEqualTo(deviceSerialNumber);
-        List<CfCarParkDevice> carParkDevices = cfCarParkDeviceMapper.selectByExample(cfCarParkDeviceExample);
+        QueryWrapper<CfCarParkDevice> cfCarParkDeviceExample = Wrappers.query();
+        QueryWrapper<CfCarParkDevice> criteria = cfCarParkDeviceExample;
+        criteria.eq("bar_code", deviceSerialNumber);
+        List<CfCarParkDevice> carParkDevices = cfCarParkDeviceMapper.selectList(cfCarParkDeviceExample);
         //实时更新数据
         CfCarParkDevice carParkDevice = new CfCarParkDevice();
         carParkDevice.setLastOnlineTime(System.currentTimeMillis());
@@ -319,6 +324,7 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
             }
             if(offLineChanell.size()>0){
                 for(Channel channel: offLineChanell){
+                    MqttHandler.removeClient(channel);
                 }
                 List<CfCarParkDevice> cfCarParkDevices = getListByQuery(cfCarParkDeviceQuery);
                 if(cfCarParkDevices!=null && cfCarParkDevices.size()>0){
@@ -389,7 +395,39 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
 
             if(bytesToString.indexOf("1ACF")==0){
                 //地锁
+                CfGroundLockClient cfGroundLockClient = new CfGroundLockClient();
+                cfGroundLockClient.setChannel(ctx.channel());
+                cfGroundLockClient.setDeviceId(bytesToString.substring(10,16));   //11-16
+                cfGroundLockClient.setMessageId(bytesToString.substring(30,32));  //31-32
+                cfGroundLockClient.setCommand(bytesToString.substring(4,6)); //5-6
+                cfGroundLockClient.setStatus(Integer.parseInt(bytesToString.substring(18,20),16));    //19-20
+                cfGroundLockClient.setVoltage(Integer.parseInt(bytesToString.substring(20,22),16));   //21-22
+                cfGroundLockClient.setExceptionCode(Integer.parseInt(bytesToString.substring(22,24),16)); //23-24
+                cfGroundLockClient.setLoRaSignalStrength(Integer.parseInt(bytesToString.substring(24,26),16)); //25-26
+                cfGroundLockClient.setPercentageOfBatteryRemaining(new Float(Integer.parseInt(bytesToString.substring(26,28),16))); //27-28
+                if(bytesToString.length()>32){
+                    cfGroundLockClient.setBaffleLiftAngle(Integer.parseInt(bytesToString.substring(32,34),16)); //33-34
+                }
+                System.out.println("收集上来的地锁数据:"+cfGroundLockClient);
 
+                CfGroundLockClient groundLockClient = groundLockClientMap.get(cfGroundLockClient.getDeviceId());
+                if(groundLockClient==null || !groundLockClient.getChannel().id().asLongText().equals(ctx.channel().id().asLongText())){
+                    groundLockClientMap.put(cfGroundLockClient.getDeviceId(), cfGroundLockClient);
+                    groundLockClient = cfGroundLockClient;
+                    //将设备在线设备ip记录到redis中去
+                    redisTemplate.boundValueOps(CfCarParkDeviceServiceImpl.DEVICE_LINK_IP+cfGroundLockClient.getDeviceId()).set(InetAddress.getLocalHost().getHostAddress());
+                    redisTemplate.expire(CfCarParkDeviceServiceImpl.DEVICE_LINK_IP+cfGroundLockClient.getDeviceId(),365, TimeUnit.DAYS);
+                }
+
+                //如果还未下发心跳周期设置，设置回复心跳周期
+                if(!groundLockClient.getHeartbeatSetted()){
+                    ByteBuf returnProtocolBuf = Unpooled.buffer();
+                    String returnHexString = "12345678"+"EB90"+"00"+cfGroundLockClient.getDeviceId()+"F5"+"0B";
+                    returnProtocolBuf.writeBytes(returnHexString.getBytes(StandardCharsets.ISO_8859_1));
+                    ctx.channel().writeAndFlush(returnProtocolBuf);
+                    System.out.println("心跳周期已设置:"+returnHexString);
+                    groundLockClient.setHeartbeatSetted(true);
+                }
             }
         } catch (Exception e){
             //调用此方法，避免没有调用release()方法，最终导致gc问题
@@ -401,12 +439,50 @@ public class CfCarParkDeviceServiceImpl implements CfCarParkDeviceService, Appli
 
     @Override
     public void controlledLockUpAndDown(String action, String serialNumber) throws Exception {
+        CfGroundLockClient groundLockClient = groundLockClientMap.get(serialNumber);
+        try {
+            //判断该设备是否在本机
+            String deviceLinkIp = checkSameServer(serialNumber);
+            if(StringUtils.isNotEmpty(deviceLinkIp)){
+                String url = "dubbo://"+deviceLinkIp+":20890/com.cf.carpark.service.CfCarParkDeviceService?version=1.0.0";//更改不同的Dubbo服务暴露的ip地址&端口
+                java.util.Map<String, Object> referenceParams = new java.util.HashMap<>();
+                referenceParams.put("interface", CfCarParkDeviceService.class.getName());
+                referenceParams.put("url", url);
+                referenceParams.put("version", "1.0.0");
+                ReferenceBean<CfCarParkDeviceService> referenceBean = new ReferenceBean<>(referenceParams);
+                referenceBean.setApplicationContext(applicationContext);
+                referenceBean.afterPropertiesSet();
+                CfCarParkDeviceService cfCarParkDeviceService = referenceBean.getObject();
+                cfCarParkDeviceService.controlledLockUpAndDown(action, serialNumber);
+            }
+            if(groundLockClient==null){
+                ExceptionCast.cast(ChargingCode.DEVICE_OFFLINE);
+            }
+
+            String deviceAction = action.equals("up") ? "34" : "35";
+            ByteBuf returnProtocolBuf = Unpooled.buffer();
+            String returnHexString = "12345678"+"EB90"+"00"+groundLockClient.getDeviceId()+"02"+deviceAction;
+            returnProtocolBuf.writeBytes(returnHexString.getBytes(StandardCharsets.ISO_8859_1));
+            groundLockClient.getChannel().writeAndFlush(returnProtocolBuf);
+            System.out.println("升降锁指令已下发:"+returnHexString);
+        } catch (Exception e){
+            //调用此方法，避免没有调用release()方法，最终导致gc问题
+            if(groundLockClient!=null && groundLockClient.getChannel()!=null){
+                groundLockClient.getChannel().writeAndFlush(new TextWebSocketFrame("FF"));
+            }
+            throw e;
+        }
+
 
     }
 
     @Override
     public String checkSameServer(String serialNumber) throws Exception {
-
+        CfGroundLockClient cfGroundLockClient = groundLockClientMap.get(serialNumber);
+        if(cfGroundLockClient!=null){
+            //说明该设备连接在本机
+            return null;
+        }
         String deviceLinkIp = redisTemplate.boundValueOps(CfCarParkDeviceServiceImpl.DEVICE_LINK_IP + serialNumber).get();
         if(StringUtils.isEmpty(deviceLinkIp)){
             //设备未注册到系统中

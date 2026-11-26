@@ -10,7 +10,7 @@ import static com.cf.forward.dh.lib.constant.SDKStructureFieldLenth.SDK_MAX_DETE
  * @version 1.0
  * @description 事件类型
  * {@link com.cf.forward.dh.lib.enumeration.EM_EVENT_IVS_TYPE#EVENT_IVS_SHOP_WINDOW_POST}(橱窗张贴事件)对应的数据块描述信息
- * @date 2020/11/16
+ * @date 2026/11/23 17:34
  */
 public class DEV_EVENT_SHOP_WINDOW_POST_INFO extends NetSDKLib.SdkStructure {
     /**

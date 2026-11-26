@@ -7,7 +7,7 @@ import com.sun.jna.Pointer;
  * className：NET_FACE_PIC_INFO
  * description： 人脸图片信息
  * author：251589
- * createTime：2020/12/28 11:14
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

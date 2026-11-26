@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 47081
  * @version 1.0
  * @description
- * @date 2021/3/2
+ * @date 2026/11/23 17:34
  */
 public enum EM_REAL_DATA_TYPE {
   EM_REAL_DATA_TYPE_PRIVATE(0, "私有码流"),

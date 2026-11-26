@@ -1,7 +1,6 @@
 package com.cf.carpark.device.camera.HuaXia;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,19 +12,19 @@ import java.io.Serializable;
 
 @Getter
 @Setter
-@ApiModel(value = "WhitelistData", description = "华夏白名单下发表单实体")
+@Schema(description = "华夏白名单下发表单实体")
 public class HuaXiaWhitelistData implements Serializable {
 
-    @ApiModelProperty("车牌号")
+    @Schema(description = "车牌号")
     private String plateNum;
 
-    @ApiModelProperty("名单类型(W：表示白名单；B：表示黑名单。)")
+    @Schema(description = "名单类型(W：表示白名单；B：表示黑名单。)")
     private String type;
 
-    @ApiModelProperty("开始时间格式：年/月/日 时:分:秒")
+    @Schema(description = "开始时间格式：年/月/日 时:分:秒")
     private String startTime;
 
-    @ApiModelProperty("结束时间格式：年/月/日 时:分:秒")
+    @Schema(description = "结束时间格式：年/月/日 时:分:秒")
     private String endTime;
 
 }

@@ -1,38 +1,24 @@
 package com.cf.pay.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.Select;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.pay.domain.CfCouponLinkShop;
-import com.cf.pay.domain.CfCouponLinkShopExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfCouponLinkShopMapper {
-    int countByExample(CfCouponLinkShopExample example);
-
-    int deleteByExample(CfCouponLinkShopExample example);
-
-    int deleteByPrimaryKey(String id);
-
-    int insert(CfCouponLinkShop record);
-
-    int insertSelective(CfCouponLinkShop record);
-
-    List<CfCouponLinkShop> selectByExample(CfCouponLinkShopExample example);
-
-    CfCouponLinkShop selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfCouponLinkShop record, @Param("example") CfCouponLinkShopExample example);
-
-    int updateByExample(@Param("record") CfCouponLinkShop record, @Param("example") CfCouponLinkShopExample example);
-
-    int updateByPrimaryKeySelective(CfCouponLinkShop record);
-
-    int updateByPrimaryKey(CfCouponLinkShop record);
+public interface CfCouponLinkShopMapper extends BaseMapper<CfCouponLinkShop> {
 
     /**
      * 批量插入
      * @param batchAddSQL
      * @return
      */
+    @Select(value = """
+    ${value}
+  
+    """)
     Integer batchAdd(String batchAddSQL);
 }

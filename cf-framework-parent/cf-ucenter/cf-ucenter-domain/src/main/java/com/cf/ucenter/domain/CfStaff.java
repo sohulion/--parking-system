@@ -1,10 +1,17 @@
 package com.cf.ucenter.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_staff")
 public class CfStaff implements Serializable{
 
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String employerId;
@@ -15,10 +22,13 @@ public class CfStaff implements Serializable{
 
     private Long createTime;
 
+    @TableField(exist = false)
     private String staffName;
 
+    @TableField(exist = false)
     private String staffAvatar;
 
+    @TableField(exist = false)
     private BigDecimal sameDayCouponCount;
 
     private static final long serialVersionUID = 1L;

@@ -4,7 +4,7 @@ import com.cf.ucenter.domain.CfUser;
 
 /**
  * @author LIQIU
- * @date 2018-4-4
+ * @date 2026/11/23 17:34
  **/
 public abstract class AbstractPreparableIntegrationAuthenticator implements IntegrationAuthenticator{
 

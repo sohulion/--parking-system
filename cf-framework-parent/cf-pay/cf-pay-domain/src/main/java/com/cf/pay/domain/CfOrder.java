@@ -1,15 +1,23 @@
 package com.cf.pay.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_order")
 public class CfOrder implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String randomId;
 
     private String uid;
 
+    @TableField(exist = false)
     private String userName;
 
     private String goodsName;
@@ -58,6 +66,7 @@ public class CfOrder implements Serializable {
 
     private BigDecimal scoreMoney;
 
+    @TableField(exist = false)
     private String RefundReason;
 
     private BigDecimal manualOffer;
@@ -68,6 +77,7 @@ public class CfOrder implements Serializable {
 
     private String handleUid;
 
+    @TableField(exist = false)
     private String handleUidUserName;
 
     private String collectionShopId;
@@ -76,6 +86,7 @@ public class CfOrder implements Serializable {
 
     private BigDecimal collectionAmount;
 
+    @TableField(exist = false)
     private String openId;  //app支付时需要前端自行传入
 
     private static final long serialVersionUID = 1L;

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib.fPTZStatusProcCallBack;
 /**
  * @author 251823
  * @description 订阅云台元数据接口输入参数
- * @date 2021/02/26
+ * @date 2026/11/23 17:34
  */
 public class NET_IN_PTZ_STATUS_PROC extends NetSDKLib.SdkStructure{
 	 /**

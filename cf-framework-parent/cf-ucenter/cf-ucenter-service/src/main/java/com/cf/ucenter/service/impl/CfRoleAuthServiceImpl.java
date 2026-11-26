@@ -1,13 +1,16 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfRoleAuthMapper;
 import com.cf.ucenter.domain.CfRoleAuth;
-import com.cf.ucenter.domain.CfRoleAuthExample;
 import com.cf.ucenter.request.CfRoleAuthQuery;
 import com.cf.ucenter.service.CfRoleAuthService;
 import com.github.pagehelper.PageHelper;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +21,10 @@ import java.util.List;
  *
  * @ClassName CfRoleAuthServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2022/10/6/006 15:15
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfRoleAuthServiceImpl implements CfRoleAuthService {
 
@@ -40,31 +43,31 @@ public class CfRoleAuthServiceImpl implements CfRoleAuthService {
 
     @Override
     public CfRoleAuth update(CfRoleAuth cfRoleAuth) {
-        cfRoleAuthMapper.updateByPrimaryKey(cfRoleAuth);
+        cfRoleAuthMapper.updateById(cfRoleAuth);
         return cfRoleAuth;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfRoleAuthMapper.deleteByPrimaryKey(id);
+        return cfRoleAuthMapper.deleteById(id);
     }
 
     @Override
     public Integer deleteByQuery(CfRoleAuthQuery cfRoleAuthQuery) {
-        return cfRoleAuthMapper.deleteByExample(getExampleByQuery(cfRoleAuthQuery));
+        return cfRoleAuthMapper.delete(getExampleByQuery(cfRoleAuthQuery));
     }
 
     @Override
-    public CfRoleAuthExample getExampleByQuery(CfRoleAuthQuery cfRoleAuthQuery) {
+    public QueryWrapper<CfRoleAuth> getExampleByQuery(CfRoleAuthQuery cfRoleAuthQuery) {
 
-        CfRoleAuthExample cfRoleAuthExample = new CfRoleAuthExample();
-        CfRoleAuthExample.Criteria criteria = cfRoleAuthExample.createCriteria();
+        QueryWrapper<CfRoleAuth> cfRoleAuthExample = Wrappers.query();
+        QueryWrapper<CfRoleAuth> criteria = cfRoleAuthExample;
 
         if(cfRoleAuthQuery.getAuthId()!=null){
-            criteria.andAuthIdEqualTo(cfRoleAuthQuery.getAuthId());
+            criteria.eq("auth_id", cfRoleAuthQuery.getAuthId());
         }
         if(cfRoleAuthQuery.getRoleId()!=null){
-            criteria.andRoleIdEqualTo(cfRoleAuthQuery.getRoleId());
+            criteria.eq("role_id", cfRoleAuthQuery.getRoleId());
         }
 
         if(cfRoleAuthQuery.getPage()!=null && cfRoleAuthQuery.getSize()!=null){
@@ -76,11 +79,11 @@ public class CfRoleAuthServiceImpl implements CfRoleAuthService {
 
     @Override
     public List<CfRoleAuth> getListByQuery(CfRoleAuthQuery cfRoleAuthQuery) {
-        return cfRoleAuthMapper.selectByExample(getExampleByQuery(cfRoleAuthQuery));
+        return cfRoleAuthMapper.selectList(getExampleByQuery(cfRoleAuthQuery));
     }
 
     @Override
     public Integer countByQuery(CfRoleAuthQuery cfRoleAuthQuery) {
-        return cfRoleAuthMapper.countByExample(getExampleByQuery(cfRoleAuthQuery));
+        return cfRoleAuthMapper.selectCount(getExampleByQuery(cfRoleAuthQuery)).intValue();
     }
 }

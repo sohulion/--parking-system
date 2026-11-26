@@ -9,7 +9,7 @@ import com.sun.jna.Pointer;
  * @version 1.0
  * @description 智能分析事件类型
  * 对应接口{@link NetSDKLib#CLIENT_RealLoadPictureEx(NetSDKLib.LLong, int, int, int, Callback, Pointer, Pointer)}
- * @date 2020/10/14
+ * @date 2026/11/23 17:34
  */
 public enum EM_EVENT_IVS_TYPE {
     /**

@@ -1,9 +1,16 @@
 package com.cf.carpark.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@TableName("cf_car_park_device_vendor")
 public class CfCarParkDeviceVendor implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
     private String name;
@@ -22,6 +29,7 @@ public class CfCarParkDeviceVendor implements Serializable {
 
     private String address;
 
+    @TableField("introduction")
     private String introduction;
 
     private static final long serialVersionUID = 1L;

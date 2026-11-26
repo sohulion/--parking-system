@@ -1,8 +1,9 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarPark;
 import com.cf.carpark.domain.CfCarParkLinkUser;
-import com.cf.carpark.domain.CfCarParkLinkUserExample;
 import com.cf.carpark.domain.request.CfCarParkLinkUserQuery;
 import com.cf.framework.domain.ucenter.ext.UserBasicInfo;
 
@@ -13,7 +14,7 @@ import java.util.List;
  *
  * @ClassName CfCarParkLinkUserService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/28/028 7:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkLinkUserService {
@@ -32,7 +33,7 @@ public interface CfCarParkLinkUserService {
 
     CfCarParkLinkUser findById(String id, boolean expectEmpty);
 
-    CfCarParkLinkUserExample getExampleByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery);
+    QueryWrapper<CfCarParkLinkUser> getExampleByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery);
 
     List<CfCarParkLinkUser> getListByQuery(CfCarParkLinkUserQuery cfCarParkLinkUserQuery);
 

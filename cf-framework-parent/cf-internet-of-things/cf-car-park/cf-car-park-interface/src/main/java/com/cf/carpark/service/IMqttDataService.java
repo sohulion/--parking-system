@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 数据接收，发送业务逻辑接口
  * @author gebilaowang
- * @date 2021/3/10 16:22
+ * @date 2026/11/23 17:34
  */
 public interface IMqttDataService {
 
@@ -21,7 +21,7 @@ public interface IMqttDataService {
      * @param packetId: 报文标识符
      * @return String: 向客户端响应的数据
      * @author gebilaowang
-     * @date 2021/3/10 16:28
+     * @date 2026/11/23 17:34
      */
     String inputListening(Channel channel, String topic, String inputMessage, Integer packetId) throws Exception;
 
@@ -32,7 +32,7 @@ public interface IMqttDataService {
      * @param message: 消息内容
      * @return
      * @author gebilaowang
-     * @date 2021/3/10 16:25
+     * @date 2026/11/23 17:34
      */
     void push(String userOnlyCode,String message);
 
@@ -44,7 +44,7 @@ public interface IMqttDataService {
      * @param packetId: 报文标识符
      * @return
      * @author gebilaowang
-     * @date 2021/3/10 16:32
+     * @date 2026/11/23 17:34
      */
     void pushTopic(Channel channel, String message, String topic, Integer packetId) throws Exception;
 
@@ -63,7 +63,7 @@ public interface IMqttDataService {
      * @param message: 消息内容
      * @return
      * @author gebilaowang
-     * @date 2021/3/10 16:32
+     * @date 2026/11/23 17:34
      */
     void pushTopicAll(String message,String... topics) throws Exception;
 
@@ -73,7 +73,7 @@ public interface IMqttDataService {
      * @param message: 消息内容
      * @return
      * @author gebilaowang
-     * @date 2021/3/10 16:32
+     * @date 2026/11/23 17:34
      */
     void pushAll(String message) throws Exception;
 
@@ -114,7 +114,7 @@ public interface IMqttDataService {
     /**
      * 更改停车设备消息通知状态
      * @param serialNumber 序列号
-     * @date 2021/3/10 16:28
+     * @date 2026/11/23 17:34
      */
     Integer updateCarParkDeviceStatus(String serialNumber) throws Exception;
 }

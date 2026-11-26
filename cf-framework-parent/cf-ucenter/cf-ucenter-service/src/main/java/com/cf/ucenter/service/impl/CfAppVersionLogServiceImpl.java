@@ -1,14 +1,17 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.utils.IdWorker;
 import com.cf.ucenter.dao.mapper.CfAppVersionLogMapper;
 import com.cf.ucenter.domain.CfAppVersionLog;
-import com.cf.ucenter.domain.CfAppVersionLogExample;
 import com.cf.ucenter.request.CfAppVersionLogQuery;
 import com.cf.ucenter.service.CfAppVersionLogService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +22,10 @@ import java.util.List;
  *
  * @ClassName CfAppVersionLogServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/11/011 23:06
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfAppVersionLogServiceImpl implements CfAppVersionLogService {
 
@@ -76,53 +79,53 @@ public class CfAppVersionLogServiceImpl implements CfAppVersionLogService {
 
     @Override
     public CfAppVersionLog update(CfAppVersionLog cfAppVersionLog) {
-        cfAppVersionLogMapper.updateByPrimaryKey(cfAppVersionLog);
+        cfAppVersionLogMapper.updateById(cfAppVersionLog);
         return cfAppVersionLog;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfAppVersionLogMapper.deleteByPrimaryKey(id);
+        return cfAppVersionLogMapper.deleteById(id);
     }
 
     @Override
     public List<CfAppVersionLog> getListByQuery(CfAppVersionLogQuery cfAppVersionLogQuery) {
-        return cfAppVersionLogMapper.selectByExample(getExampleByQuery(cfAppVersionLogQuery));
+        return cfAppVersionLogMapper.selectList(getExampleByQuery(cfAppVersionLogQuery));
     }
 
     @Override
     public Integer countByQuery(CfAppVersionLogQuery cfAppVersionLogQuery) {
         cfAppVersionLogQuery.setPage(null);
-        return cfAppVersionLogMapper.countByExample(getExampleByQuery(cfAppVersionLogQuery));
+        return cfAppVersionLogMapper.selectCount(getExampleByQuery(cfAppVersionLogQuery)).intValue();
     }
 
     @Override
-    public CfAppVersionLogExample getExampleByQuery(CfAppVersionLogQuery cfAppVersionLogQuery) {
-        CfAppVersionLogExample cfAppVersionLogExample = new CfAppVersionLogExample();
-        CfAppVersionLogExample.Criteria criteria = cfAppVersionLogExample.createCriteria();
+    public QueryWrapper<CfAppVersionLog> getExampleByQuery(CfAppVersionLogQuery cfAppVersionLogQuery) {
+        QueryWrapper<CfAppVersionLog> cfAppVersionLogExample = Wrappers.query();
+        QueryWrapper<CfAppVersionLog> criteria = cfAppVersionLogExample;
         if(StringUtils.isNoneEmpty(cfAppVersionLogQuery.getPlatform())){
-            criteria.andPlatformEqualTo(cfAppVersionLogQuery.getPlatform());
+            criteria.eq("platform", cfAppVersionLogQuery.getPlatform());
         }
         if(StringUtils.isNoneEmpty(cfAppVersionLogQuery.getVersionNumber())){
-            criteria.andVersionNumberEqualTo(cfAppVersionLogQuery.getVersionNumber());
+            criteria.eq("version_number", cfAppVersionLogQuery.getVersionNumber());
         }
         if(cfAppVersionLogQuery.getLevel()!=null){
-            criteria.andLevelEqualTo(cfAppVersionLogQuery.getLevel());
+            criteria.eq("level", cfAppVersionLogQuery.getLevel());
         }
         if(cfAppVersionLogQuery.getMinLevel()!=null){
-            criteria.andLevelGreaterThanOrEqualTo(cfAppVersionLogQuery.getMinLevel());
+            criteria.ge("level", cfAppVersionLogQuery.getMinLevel());
         }
         if(cfAppVersionLogQuery.getMaxLevel()!=null){
-            criteria.andLevelLessThanOrEqualTo(cfAppVersionLogQuery.getMaxLevel());
+            criteria.le("level", cfAppVersionLogQuery.getMaxLevel());
         }
         if(cfAppVersionLogQuery.getMinPublishTime()!=null){
-            criteria.andPublishTimeGreaterThanOrEqualTo(cfAppVersionLogQuery.getMinPublishTime());
+            criteria.ge("publish_time", cfAppVersionLogQuery.getMinPublishTime());
         }
         if(cfAppVersionLogQuery.getMaxPublishTime()!=null){
-            criteria.andPublishTimeLessThanOrEqualTo(cfAppVersionLogQuery.getMaxPublishTime());
+            criteria.le("publish_time", cfAppVersionLogQuery.getMaxPublishTime());
         }
         if(StringUtils.isNoneEmpty(cfAppVersionLogQuery.getOrderBy())){
-            cfAppVersionLogExample.setOrderByClause(cfAppVersionLogQuery.getOrderBy());
+            cfAppVersionLogExample.last("order by " + cfAppVersionLogQuery.getOrderBy());
         }
         if(cfAppVersionLogQuery.getPage()!=null && cfAppVersionLogQuery.getSize()!=null){
             PageHelper.startPage(cfAppVersionLogQuery.getPage(), cfAppVersionLogQuery.getSize());

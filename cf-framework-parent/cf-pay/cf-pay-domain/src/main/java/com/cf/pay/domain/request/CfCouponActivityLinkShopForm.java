@@ -1,21 +1,21 @@
 package com.cf.pay.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
 public class CfCouponActivityLinkShopForm implements Serializable {
-    @ApiModelProperty(value = "数据id", required = false)
+    @Schema(description = "数据id")
     private String id;
-    @ApiModelProperty(value = "优惠券活动id", required = false)
+    @Schema(description = "优惠券活动id")
     private String couponActivityId;
-    @ApiModelProperty(value = "店铺id(停车场/商店等)", required = false)
+    @Schema(description = "店铺id(停车场/商店等)")
     private String shopId;
-    @ApiModelProperty(value = "场景(carpark-停车场/shop-商店)", required = false)
+    @Schema(description = "场景(carpark-停车场/shop-商店)")
     private String scene;
-    @ApiModelProperty(value = "是否为主店铺(0-否/1-是)", required = false)
+    @Schema(description = "是否为主店铺(0-否/1-是)")
     private Byte mainShop;
-    @ApiModelProperty(value = "是否为要求服务中", required = false)
+    @Schema(description = "是否为要求服务中")
     private Byte requireUsing;
 
     private static final long serialVersionUID = 1L;

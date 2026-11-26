@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @version 1.0
  * @description 配置二维码有效时间
  * 对应枚举{@link com.cf.forward.dh.lib.enumeration.NET_EM_CFG_OPERATE_TYPE#NET_EM_CFG_QR_CODE}
- * @date 2020/12/11
+ * @date 2026/11/23 17:34
  */
 public class NET_CFG_QR_CODE_INFO extends NetSDKLib.SdkStructure{
 	/**

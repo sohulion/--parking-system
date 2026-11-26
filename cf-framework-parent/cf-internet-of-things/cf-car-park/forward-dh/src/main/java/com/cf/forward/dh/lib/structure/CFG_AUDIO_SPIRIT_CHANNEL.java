@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 语音激励音频通道配置
- * @date 2020/11/9
+ * @date 2026/11/23 17:34
  */
 public class CFG_AUDIO_SPIRIT_CHANNEL extends NetSDKLib.SdkStructure {
     /**

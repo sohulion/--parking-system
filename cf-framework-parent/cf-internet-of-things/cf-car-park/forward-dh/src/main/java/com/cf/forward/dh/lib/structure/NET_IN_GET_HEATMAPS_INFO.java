@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 251589
  * @version 1.0
  * @description {@link NetSDKLib#CLIENT_GetHeatMapsDirectly}的输入参数
- * @date 2020/11/10
+ * @date 2026/11/23 17:34
  **/
 
 

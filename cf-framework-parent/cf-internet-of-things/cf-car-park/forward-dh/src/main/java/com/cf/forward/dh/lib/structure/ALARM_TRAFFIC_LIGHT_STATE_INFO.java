@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_TRFAFFIC_LIGHT_SOURCE;
  * (交通灯事件)对应的数据块描述信息
  *
  * @author ： 47040
- * @since ： Created in 2020/8/29 16:41
+ * @since ： Created in 2026/11/23 17:35
  */
 public class ALARM_TRAFFIC_LIGHT_STATE_INFO extends NetSDKLib.SdkStructure {
 

@@ -1,8 +1,15 @@
 package com.cf.ucenter.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 
+@TableName("cf_subscribe_message_template")
 public class CfSubscribeMessageTemplate implements Serializable {
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
 
     private String appid;

@@ -1,21 +1,22 @@
 package com.cf.ucenter.api.swagger;
 
 import com.cf.framework.domain.response.ResponseResult;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.Operation;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 
-@Api(tags = {"用户群组管理"})
+@Tag(name = "用户群组管理")
 public interface CfUserGroupSwagger {
-    @ApiOperation(value = "创建群")
-    @ApiImplicitParams({
-        @ApiImplicitParam(name="authorization",value = "jwt串(请加\"Bearer \"前缀，注意有空格)",required=true,paramType="header",dataType="string"),
-        @ApiImplicitParam(name="name",value = "群名",required=true,paramType="query",dataType="string"),
-        @ApiImplicitParam(name="people_cap",value = "群人数上限",required=true,paramType="query",dataType="int")
+    @Operation(summary = "创建群")
+    @Parameters({
+        @Parameter(name = "authorization", description = "jwt串(请加\"Bearer \"前缀，注意有空格)", required = true, in = ParameterIn.HEADER),
+        @Parameter(name = "name", description = "群名", required = true, in = ParameterIn.QUERY),
+        @Parameter(name = "people_cap", description = "群人数上限", required = true, in = ParameterIn.QUERY)
     })
     public ResponseResult createGroup(
         @NotEmpty String name,

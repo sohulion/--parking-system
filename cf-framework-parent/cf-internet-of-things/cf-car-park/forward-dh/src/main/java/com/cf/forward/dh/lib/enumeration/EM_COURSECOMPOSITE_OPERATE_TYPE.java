@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.structure.*;
  * 录播主机组合通道操作
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 19:49
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_COURSECOMPOSITE_OPERATE_TYPE {
     /**

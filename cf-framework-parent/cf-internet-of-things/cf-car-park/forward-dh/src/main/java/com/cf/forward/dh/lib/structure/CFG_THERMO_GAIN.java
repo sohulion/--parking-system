@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 增益设置
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public class CFG_THERMO_GAIN extends NetSDKLib.SdkStructure {
   /** 自动增益控制 [0-255]具体取值范围由能力决定 */

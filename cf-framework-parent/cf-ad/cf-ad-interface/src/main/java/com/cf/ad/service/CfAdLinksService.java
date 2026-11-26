@@ -1,10 +1,10 @@
 package com.cf.ad.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ad.domain.CfAdLinks;
-import com.cf.ad.domain.CfAdLinksExample;
 import com.cf.ad.domain.request.AdCounts;
 import com.cf.ad.domain.request.CfAdLinksQuery;
-import io.swagger.models.auth.In;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public interface CfAdLinksService {
 
     Integer deleteByQuery(CfAdLinksQuery cfAdLinksQuery);
 
-    CfAdLinksExample getExampleByQuery(CfAdLinksQuery cfAdLinksQuery);
+    QueryWrapper<CfAdLinks> getExampleByQuery(CfAdLinksQuery cfAdLinksQuery);
 
     List<CfAdLinks> getListByQuery(CfAdLinksQuery cfAdLinksQuery);
 

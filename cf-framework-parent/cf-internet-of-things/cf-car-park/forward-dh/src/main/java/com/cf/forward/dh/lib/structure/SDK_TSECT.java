@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 时间段结构
- * @date 2020/10/19
+ * @date 2026/11/23 17:34
  */
 public class SDK_TSECT extends NetSDKLib.SdkStructure {
     /**

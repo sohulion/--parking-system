@@ -2,7 +2,7 @@ package com.cf.forward.dh.lib.structure;
 /**
  * @author 119178
  * @description 事件类型EVENT_IVS_TRAFFIC_ROAD_BLOCK(交通路障检测事件)对应的数据块描述信息
- * @date 2020/12/21
+ * @date 2026/11/23 17:34
  */
 
 import com.cf.forward.dh.lib.NetSDKLib.EVENT_COMM_INFO;

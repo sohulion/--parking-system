@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 47081
  * @version 1.0
  * @description 视频诊断录像保存位置
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public enum EM_SOURCE_VIDEO_LOCATION {
   /** 未知 */

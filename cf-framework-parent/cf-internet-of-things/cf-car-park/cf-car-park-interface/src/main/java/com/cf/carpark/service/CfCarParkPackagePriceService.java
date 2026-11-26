@@ -1,7 +1,8 @@
 package com.cf.carpark.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.carpark.domain.CfCarParkPackagePrice;
-import com.cf.carpark.domain.CfCarParkPackagePriceExample;
 import com.cf.carpark.domain.ext.CfCarParkOrder;
 import com.cf.carpark.domain.request.CfCarParkPackagePriceQuery;
 import com.cf.pay.domain.response.ResultMap;
@@ -14,7 +15,7 @@ import java.util.Map;
  *
  * @ClassName CfCarParkPackagePriceService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/28/028 7:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfCarParkPackagePriceService {
@@ -29,7 +30,7 @@ public interface CfCarParkPackagePriceService {
 
     public List<CfCarParkPackagePrice> getListByQuery(CfCarParkPackagePriceQuery cfCarParkPackagePriceQuery);
 
-    public CfCarParkPackagePriceExample getExampleByQuery(CfCarParkPackagePriceQuery cfCarParkPackagePriceQuery);
+    public QueryWrapper<CfCarParkPackagePrice> getExampleByQuery(CfCarParkPackagePriceQuery cfCarParkPackagePriceQuery);
 
     /**
      * 购买停车套餐

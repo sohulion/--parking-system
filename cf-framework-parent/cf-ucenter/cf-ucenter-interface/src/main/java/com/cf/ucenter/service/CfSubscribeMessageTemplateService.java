@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfSubscribeMessageTemplate;
-import com.cf.ucenter.domain.CfSubscribeMessageTemplateExample;
 import com.cf.ucenter.request.CfSubscribeMessageTemplateQuery;
 
 import java.util.List;
@@ -22,6 +23,6 @@ public interface CfSubscribeMessageTemplateService {
 
     Integer countByQuery(CfSubscribeMessageTemplateQuery cfSubscribeMessageTemplateQuery);
 
-    CfSubscribeMessageTemplateExample getExampleByQuery(CfSubscribeMessageTemplateQuery cfSubscribeMessageTemplateQuery);
+    QueryWrapper<CfSubscribeMessageTemplate> getExampleByQuery(CfSubscribeMessageTemplateQuery cfSubscribeMessageTemplateQuery);
 
 }

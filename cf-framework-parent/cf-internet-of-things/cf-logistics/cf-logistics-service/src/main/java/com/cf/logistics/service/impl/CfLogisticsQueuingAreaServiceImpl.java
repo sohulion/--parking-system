@@ -1,24 +1,27 @@
 package com.cf.logistics.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
 import com.cf.framework.utils.DbUtils;
 import com.cf.framework.utils.IdWorker;
 import com.cf.logistics.dao.mapper.CfLogisticsQueuingAreaMapper;
 import com.cf.logistics.domain.CfLogisticsQueuingArea;
-import com.cf.logistics.domain.CfLogisticsQueuingAreaExample;
 import com.cf.logistics.domain.request.CfLogisticsQueuingAreaQuery;
 import com.cf.logistics.service.CfLogisticsQueuingAreaService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfLogisticsQueuingAreaServiceImpl implements CfLogisticsQueuingAreaService {
 
@@ -30,24 +33,24 @@ public class CfLogisticsQueuingAreaServiceImpl implements CfLogisticsQueuingArea
     @Override
     public CfLogisticsQueuingArea add(CfLogisticsQueuingArea cfLogisticsQueuingArea) {
         cfLogisticsQueuingArea.setId(idWorker.nextLongId());
-        cfLogisticsQueuingAreaMapper.insertSelective(cfLogisticsQueuingArea);
+        cfLogisticsQueuingAreaMapper.insert(cfLogisticsQueuingArea);
         return cfLogisticsQueuingArea;
     }
 
     @Override
     public CfLogisticsQueuingArea update(CfLogisticsQueuingArea cfLogisticsQueuingArea) {
-        cfLogisticsQueuingAreaMapper.updateByPrimaryKeySelective(cfLogisticsQueuingArea);
+        cfLogisticsQueuingAreaMapper.updateById(cfLogisticsQueuingArea);
         return cfLogisticsQueuingArea;
     }
 
     @Override
     public Integer delete(Long id) {
-        return cfLogisticsQueuingAreaMapper.deleteByPrimaryKey(id);
+        return cfLogisticsQueuingAreaMapper.deleteById(id);
     }
 
     @Override
     public CfLogisticsQueuingArea findById(Long id) {
-        return cfLogisticsQueuingAreaMapper.selectByPrimaryKey(id);
+        return cfLogisticsQueuingAreaMapper.selectById(id);
     }
 
     @Override
@@ -63,21 +66,21 @@ public class CfLogisticsQueuingAreaServiceImpl implements CfLogisticsQueuingArea
     }
 
     @Override
-    public CfLogisticsQueuingAreaExample getExampleByQuery(CfLogisticsQueuingAreaQuery cfLogisticsQueuingAreaQuery) {
-        CfLogisticsQueuingAreaExample cfLogisticsQueuingAreaExample = new CfLogisticsQueuingAreaExample();
-        CfLogisticsQueuingAreaExample.Criteria criteria = cfLogisticsQueuingAreaExample.createCriteria();
+    public QueryWrapper<CfLogisticsQueuingArea> getExampleByQuery(CfLogisticsQueuingAreaQuery cfLogisticsQueuingAreaQuery) {
+        QueryWrapper<CfLogisticsQueuingArea> cfLogisticsQueuingAreaExample = Wrappers.query();
+        QueryWrapper<CfLogisticsQueuingArea> criteria = cfLogisticsQueuingAreaExample;
         if(cfLogisticsQueuingAreaQuery.getIds()!=null && cfLogisticsQueuingAreaQuery.getIds().size()>0){
-            criteria.andIdIn(cfLogisticsQueuingAreaQuery.getIds());
+            criteria.in("id", cfLogisticsQueuingAreaQuery.getIds());
         }
         if(StringUtils.isNotEmpty(cfLogisticsQueuingAreaQuery.getAreaName())){
-            criteria.andAreaNameLike("%"+cfLogisticsQueuingAreaQuery.getAreaName()+"%");
+            criteria.like("area_name", "%"+cfLogisticsQueuingAreaQuery.getAreaName()+"%");
         }
         if(cfLogisticsQueuingAreaQuery.getGroupFlag()!=null){
-            criteria.andGroupFlagEqualTo(cfLogisticsQueuingAreaQuery.getGroupFlag());
+            criteria.eq("group_flag", cfLogisticsQueuingAreaQuery.getGroupFlag());
         }
 
         if(StringUtils.isNotEmpty(cfLogisticsQueuingAreaQuery.getOrderBy())){
-            cfLogisticsQueuingAreaExample.setOrderByClause(cfLogisticsQueuingAreaQuery.getOrderBy());
+            cfLogisticsQueuingAreaExample.last("order by " + cfLogisticsQueuingAreaQuery.getOrderBy());
         }
         if(cfLogisticsQueuingAreaQuery.getPage()!=null && cfLogisticsQueuingAreaQuery.getSize()!=null){
             PageHelper.startPage(cfLogisticsQueuingAreaQuery.getPage(), cfLogisticsQueuingAreaQuery.getSize());
@@ -87,7 +90,7 @@ public class CfLogisticsQueuingAreaServiceImpl implements CfLogisticsQueuingArea
 
     @Override
     public List<CfLogisticsQueuingArea> getListByQuery(CfLogisticsQueuingAreaQuery cfLogisticsQueuingAreaQuery) {
-        return cfLogisticsQueuingAreaMapper.selectByExample(getExampleByQuery(cfLogisticsQueuingAreaQuery));
+        return cfLogisticsQueuingAreaMapper.selectList(getExampleByQuery(cfLogisticsQueuingAreaQuery));
     }
 
     @Override
@@ -103,6 +106,6 @@ public class CfLogisticsQueuingAreaServiceImpl implements CfLogisticsQueuingArea
     public Integer countByQuery(CfLogisticsQueuingAreaQuery cfLogisticsQueuingAreaQuery) {
         cfLogisticsQueuingAreaQuery.setPage(null);
         cfLogisticsQueuingAreaQuery.setOrderBy(null);
-        return cfLogisticsQueuingAreaMapper.countByExample(getExampleByQuery(cfLogisticsQueuingAreaQuery));
+        return cfLogisticsQueuingAreaMapper.selectCount(getExampleByQuery(cfLogisticsQueuingAreaQuery)).intValue();
     }
 }

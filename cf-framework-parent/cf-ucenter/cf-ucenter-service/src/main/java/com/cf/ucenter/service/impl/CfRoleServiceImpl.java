@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.alibaba.fastjson.JSONObject;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
@@ -8,15 +12,13 @@ import com.cf.ucenter.dao.mapper.CfRoleAuthMapper;
 import com.cf.ucenter.dao.mapper.CfRoleMapper;
 import com.cf.ucenter.domain.CfRole;
 import com.cf.ucenter.domain.CfRoleAuth;
-import com.cf.ucenter.domain.CfRoleAuthExample;
-import com.cf.ucenter.domain.CfRoleExample;
 import com.cf.ucenter.request.CfRoleForm;
 import com.cf.ucenter.request.CfRoleQuery;
 import com.cf.ucenter.service.CfRoleService;
 import com.cf.ucenter.service.CfUserRoleService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,10 +32,10 @@ import java.util.Map;
  *
  * @ClassName CfRoleServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/4/6/006 15:15
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfRoleServiceImpl implements CfRoleService {
 
@@ -48,7 +50,7 @@ public class CfRoleServiceImpl implements CfRoleService {
 
     @Override
     public List<CfRole> list() {
-        return cfRoleMapper.selectByExample(new CfRoleExample());
+        return cfRoleMapper.selectList(Wrappers.query());
     }
 
     @Override
@@ -68,7 +70,7 @@ public class CfRoleServiceImpl implements CfRoleService {
         if(cfRole.getIcon()==null){
             cfRole.setIcon("");
         }
-        Integer effectRows = cfRoleMapper.updateByPrimaryKey(cfRole);
+        Integer effectRows = cfRoleMapper.updateById(cfRole);
         if(effectRows==0){
             return null;
         }
@@ -89,7 +91,7 @@ public class CfRoleServiceImpl implements CfRoleService {
 
     @Override
     public Integer delete(String id) {
-        int i = cfRoleMapper.deleteByPrimaryKey(id);
+        int i = cfRoleMapper.deleteById(id);
         deleteRoleAuthByRoleId(id);
         cfUserRoleService.deleteUserRoleByRoleId(id);
         return i;
@@ -97,10 +99,10 @@ public class CfRoleServiceImpl implements CfRoleService {
 
     @Override
     public Integer deleteRoleAuthByRoleId(String roleId) {
-        CfRoleAuthExample cfRoleAuthExample = new CfRoleAuthExample();
-        CfRoleAuthExample.Criteria criteria = cfRoleAuthExample.createCriteria();
-        criteria.andRoleIdEqualTo(roleId);
-        return cfRoleAuthMapper.deleteByExample(cfRoleAuthExample);
+        QueryWrapper<CfRoleAuth> cfRoleAuthExample = Wrappers.query();
+        QueryWrapper<CfRoleAuth> criteria = cfRoleAuthExample;
+        criteria.eq("role_id", roleId);
+        return cfRoleAuthMapper.delete(cfRoleAuthExample);
     }
 
     @Override
@@ -122,17 +124,17 @@ public class CfRoleServiceImpl implements CfRoleService {
     }
 
     @Override
-    public CfRoleExample getExampleByQuery(CfRoleQuery cfRoleQuery) {
-        CfRoleExample cfRoleExample = new CfRoleExample();
-        CfRoleExample.Criteria criteria = cfRoleExample.createCriteria();
+    public QueryWrapper<CfRole> getExampleByQuery(CfRoleQuery cfRoleQuery) {
+        QueryWrapper<CfRole> cfRoleExample = Wrappers.query();
+        QueryWrapper<CfRole> criteria = cfRoleExample;
         if(cfRoleQuery.getFlagKey()!=null){
-            criteria.andFlagKeyEqualTo(cfRoleQuery.getFlagKey());
+            criteria.eq("flag_key", cfRoleQuery.getFlagKey());
         }
         if(cfRoleQuery.getDepartmentId()!=null){
-            criteria.andDepartmentIdEqualTo(cfRoleQuery.getDepartmentId());
+            criteria.eq("department_id", cfRoleQuery.getDepartmentId());
         }
         if(StringUtils.isNotEmpty(cfRoleQuery.getOrderBy())){
-            cfRoleExample.setOrderByClause(cfRoleQuery.getOrderBy());
+            cfRoleExample.last("order by " + cfRoleQuery.getOrderBy());
         }
         if(cfRoleQuery.getPage()!=null && cfRoleQuery.getSize()!=null){
             PageHelper.startPage(cfRoleQuery.getPage(), cfRoleQuery.getSize());
@@ -142,17 +144,17 @@ public class CfRoleServiceImpl implements CfRoleService {
 
     @Override
     public List<CfRole> getListByQuery(CfRoleQuery cfRoleQuery) {
-        return cfRoleMapper.selectByExample(getExampleByQuery(cfRoleQuery));
+        return cfRoleMapper.selectList(getExampleByQuery(cfRoleQuery));
     }
 
     @Override
     public Integer countByQuery(CfRoleQuery cfRoleQuery) {
         cfRoleQuery.setPage(null);
-        return cfRoleMapper.countByExample(getExampleByQuery(cfRoleQuery));
+        return cfRoleMapper.selectCount(getExampleByQuery(cfRoleQuery)).intValue();
     }
 
     @Override
     public Integer deleteByQuery(CfRoleQuery cfRoleQuery) {
-        return cfRoleMapper.deleteByExample(getExampleByQuery(cfRoleQuery));
+        return cfRoleMapper.delete(getExampleByQuery(cfRoleQuery));
     }
 }

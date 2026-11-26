@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 停车位的数据信息
  *
  * @author 47040
- * @since Created in 2020/11/18 14:29
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_MANUALSNAP_PARKINGSPACE_INFO extends NetSDKLib.SdkStructure {
     /**

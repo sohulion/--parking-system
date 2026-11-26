@@ -1,15 +1,15 @@
 package com.cf.carpark.domain.request;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class CfCarParkCarQuery implements Serializable {
     private String id;
-    @ApiModelProperty(value = "车牌号", required = false)
+    @Schema(description = "车牌号")
     private String numberPlate;
 
     private String uid;
@@ -27,7 +27,7 @@ public class CfCarParkCarQuery implements Serializable {
     private Long createTime;
 
     private Long updateTime;
-    @ApiModelProperty(value = "类型(0-已删除/1-审核中/2-正常)", required = false)
+    @Schema(description = "类型(0-已删除/1-审核中/2-正常)")
     private Byte status;
 
     private String identityImage;
@@ -35,11 +35,11 @@ public class CfCarParkCarQuery implements Serializable {
     private String identityNumber;
 
     private String orderBy;
-    @ApiModelProperty(value = "页码数(1-100)", required = true)
+    @Schema(description = "页码数(1-100)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 1, message = "最小页码数1")
     @Max(value = 100, message = "最大页码数100")
     private Integer page;
-    @ApiModelProperty(value = "每页请求数(3-30)", required = true)
+    @Schema(description = "每页请求数(3-30)", requiredMode = Schema.RequiredMode.REQUIRED)
     @Min(value = 3, message = "最小每页请求数3")
     @Max(value = 30, message = "最大每页请求数30")
     private Integer size;

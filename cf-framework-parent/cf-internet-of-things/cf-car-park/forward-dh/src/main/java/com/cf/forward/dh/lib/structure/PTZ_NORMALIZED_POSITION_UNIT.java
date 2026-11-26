@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 归一化的云台控制坐标单元
- * @date 2021/2/20
+ * @date 2026/11/23 17:34
  */
 public class PTZ_NORMALIZED_POSITION_UNIT extends NetSDKLib.SdkStructure {
   /** 云台水平方向角度,范围[-1, 1] */

@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 事件类型 EVENT_IVS_PARKING_LOT_STATUS_DETECTION(室外停车位状态检测)对应的数据块描述信息
  *
  * @author ： 47040
- * @since ： Created in 2020/8/14 18:56
+ * @since ： Created in 2026/11/23 17:35
  */
 public class DEV_EVENT_PARKING_LOT_STATUS_DETECTION_INFO extends NetSDKLib.SdkStructure {
     /**

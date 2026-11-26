@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description 楼层号(梯控需求)
- * @date 2021/2/8
+ * @date 2026/11/23 17:34
  */
 public class NET_FLOORS_INFO extends NetSDKLib.SdkStructure {
   /** 有效的楼层数量再次扩展 */

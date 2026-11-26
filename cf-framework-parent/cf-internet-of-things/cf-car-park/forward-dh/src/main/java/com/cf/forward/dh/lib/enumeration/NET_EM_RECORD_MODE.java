@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 录像模式
  *
  * @author ： 47040
- * @since ： Created in 2020/9/28 15:39
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum NET_EM_RECORD_MODE {
     /**

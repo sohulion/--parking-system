@@ -7,7 +7,7 @@ import com.sun.jna.Pointer;
  * @author 47081
  * @version 1.0
  * @description {@link NetSDKLib#CLIENT_MatchTwoFaceImage}的入参
- * @date 2020/10/19
+ * @date 2026/11/23 17:34
  */
 public class NET_MATCH_TWO_FACE_IN extends NetSDKLib.SdkStructure {
     public int dwSize;

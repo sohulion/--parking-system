@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * 交通灯类型
  * @author ： 47040
- * @since ： Created in 2020/8/29 16:49
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum EM_TRFAFFIC_LIGHT_TYPE {
     /**

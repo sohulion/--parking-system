@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Created by mrt on 2020/5/22.
+ * Created by mrt on 2026/11/23.
  */
 public class BCryptUtil {
     public static String encode(String password){

@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * 景物形状
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 16:01
+ * @since ： Created in 2026/11/23 17:35
  */
 public enum NET_EM_SHAPE_TYPE {
     /**

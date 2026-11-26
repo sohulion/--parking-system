@@ -10,7 +10,7 @@ import com.cf.forward.dh.lib.enumeration.NET_MONITORWALL_OPERATE_TYPE;
  * 对应接口 {@link NetSDKLib#CLIENT_OperateMonitorWall}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/19 11:30
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_MONITORWALL_SET_ENABLE extends NetSDKLib.SdkStructure {
     /**

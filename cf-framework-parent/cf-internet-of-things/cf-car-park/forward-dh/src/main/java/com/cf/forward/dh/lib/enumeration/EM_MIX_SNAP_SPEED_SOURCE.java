@@ -4,7 +4,7 @@ package com.cf.forward.dh.lib.enumeration;
  * @author 47081
  * @version 1.0
  * @description 视频抓拍速度来源
- * @date 2021/2/22
+ * @date 2026/11/23 17:34
  */
 public enum EM_MIX_SNAP_SPEED_SOURCE {
   /** 未知 */

@@ -1,11 +1,18 @@
 package com.cf.logistics.domain;
 
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 
+@TableName("cf_logistics_task")
 public class CfLogisticsTask implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long pid;
@@ -56,12 +63,17 @@ public class CfLogisticsTask implements Serializable {
 
     private Integer sortIndex;
 
+    @TableField(exist = false)
     private CfLogisticsStorehouse cfLogisticsStorehouse;
 
+    @TableField(exist = false)
     private CfLogisticsFactory cfLogisticsFactory;
 
+    @TableField(exist = false)
     private String driverName;  //司机姓名，需要自动预约时请传入，并非真实数据库表字段
+    @TableField(exist = false)
     private String driverTel;   //司机手机号，需要自动预约时请传入，并非真实数据库表字段
+    @TableField(exist = false)
     private String vehicleName; //司机车辆车牌号，需要自动预约时请传入，并非真实数据库表字段
 
     private static final long serialVersionUID = 1L;

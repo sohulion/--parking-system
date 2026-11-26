@@ -6,7 +6,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PATH;
 
 /**
  * @author ： 47040
- * @since ： Created in 2020/12/28 15:58
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_DOWNLOAD_CONDITION_INFO extends NetSDKLib.SdkStructure {
 

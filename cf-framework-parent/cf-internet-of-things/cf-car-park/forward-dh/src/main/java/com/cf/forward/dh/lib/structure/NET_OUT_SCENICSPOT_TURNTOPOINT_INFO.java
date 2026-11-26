@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 接口 {@link NetSDKLib#CLIENT_ScenicSpotTurnToPoint}
  *
  * @author ： 47040
- * @since ： Created in 2020/10/26 17:29
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_SCENICSPOT_TURNTOPOINT_INFO extends NetSDKLib.SdkStructure {
     /**

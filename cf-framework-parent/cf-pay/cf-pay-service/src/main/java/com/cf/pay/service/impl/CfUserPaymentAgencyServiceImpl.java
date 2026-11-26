@@ -1,5 +1,9 @@
 package com.cf.pay.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.pay.PayCode;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.exception.ExceptionCast;
@@ -7,11 +11,10 @@ import com.cf.framework.utils.DbUtils;
 import com.cf.framework.utils.IdWorker;
 import com.cf.pay.dao.mapper.CfUserPaymentAgencyMapper;
 import com.cf.pay.domain.CfUserPaymentAgency;
-import com.cf.pay.domain.CfUserPaymentAgencyExample;
 import com.cf.pay.domain.request.CfUserPaymentAgencyQuery;
 import com.cf.pay.service.CfUserPaymentAgencyService;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +26,10 @@ import java.util.Map;
  *
  * @ClassName CfUserPaymentAgencyServiceImpl
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/5/9/009 20:07
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfUserPaymentAgencyServiceImpl implements CfUserPaymentAgencyService {
 
@@ -37,7 +40,7 @@ public class CfUserPaymentAgencyServiceImpl implements CfUserPaymentAgencyServic
 
     @Override
     public CfUserPaymentAgency findById(String id) {
-        return cfUserPaymentAgencyMapper.selectByPrimaryKey(id);
+        return cfUserPaymentAgencyMapper.selectById(id);
     }
 
     @Override
@@ -53,10 +56,10 @@ public class CfUserPaymentAgencyServiceImpl implements CfUserPaymentAgencyServic
 
     @Override
     public CfUserPaymentAgency findByUidAndPaymentAgencyShortName(String uid, String paymentAgencyShortName) {
-        CfUserPaymentAgencyExample cfUserPaymentAgencyExample = new CfUserPaymentAgencyExample();
-        CfUserPaymentAgencyExample.Criteria criteria = cfUserPaymentAgencyExample.createCriteria();
-        criteria.andUidEqualTo(uid).andPaymentAgencyShortNameEqualTo(paymentAgencyShortName);
-        List<CfUserPaymentAgency> cfUserPaymentAgencies = cfUserPaymentAgencyMapper.selectByExample(cfUserPaymentAgencyExample);
+        QueryWrapper<CfUserPaymentAgency> cfUserPaymentAgencyExample = Wrappers.query();
+        QueryWrapper<CfUserPaymentAgency> criteria = cfUserPaymentAgencyExample;
+        criteria.eq("uid", uid).eq("payment_agency_short_name", paymentAgencyShortName);
+        List<CfUserPaymentAgency> cfUserPaymentAgencies = cfUserPaymentAgencyMapper.selectList(cfUserPaymentAgencyExample);
         if(cfUserPaymentAgencies==null || cfUserPaymentAgencies.size()==0){
             ExceptionCast.cast(PayCode.MERCHANT_PAYMENT_ACCOUNT_DOES_NOT_EXIST);
         }
@@ -64,30 +67,30 @@ public class CfUserPaymentAgencyServiceImpl implements CfUserPaymentAgencyServic
     }
 
     @Override
-    public CfUserPaymentAgencyExample getExampleByQuery(CfUserPaymentAgencyQuery cfUserPaymentAgencyQuery) {
-        CfUserPaymentAgencyExample cfUserPaymentAgencyExample = new CfUserPaymentAgencyExample();
-        CfUserPaymentAgencyExample.Criteria criteria = cfUserPaymentAgencyExample.createCriteria();
+    public QueryWrapper<CfUserPaymentAgency> getExampleByQuery(CfUserPaymentAgencyQuery cfUserPaymentAgencyQuery) {
+        QueryWrapper<CfUserPaymentAgency> cfUserPaymentAgencyExample = Wrappers.query();
+        QueryWrapper<CfUserPaymentAgency> criteria = cfUserPaymentAgencyExample;
         if(StringUtils.isNotEmpty(cfUserPaymentAgencyQuery.getName())){
-            criteria.andNameLike("%"+cfUserPaymentAgencyQuery.getName()+"%");
+            criteria.like("name", "%"+cfUserPaymentAgencyQuery.getName()+"%");
         }
         if(StringUtils.isNotEmpty(cfUserPaymentAgencyQuery.getPaymentAgencyShortName())){
-            criteria.andPaymentAgencyShortNameEqualTo(cfUserPaymentAgencyQuery.getPaymentAgencyShortName());
+            criteria.eq("payment_agency_short_name", cfUserPaymentAgencyQuery.getPaymentAgencyShortName());
         }
         if(StringUtils.isNotEmpty(cfUserPaymentAgencyQuery.getUseScenes())){
-            criteria.andUseScenesEqualTo(cfUserPaymentAgencyQuery.getUseScenes());
+            criteria.eq("use_scenes", cfUserPaymentAgencyQuery.getUseScenes());
         }
         if(StringUtils.isNotEmpty(cfUserPaymentAgencyQuery.getUid())){
-            criteria.andUidEqualTo(cfUserPaymentAgencyQuery.getUid());
+            criteria.eq("uid", cfUserPaymentAgencyQuery.getUid());
         }
         if(StringUtils.isNotEmpty(cfUserPaymentAgencyQuery.getOrderBy())){
-            cfUserPaymentAgencyExample.setOrderByClause(cfUserPaymentAgencyQuery.getOrderBy());
+            cfUserPaymentAgencyExample.last("order by " + cfUserPaymentAgencyQuery.getOrderBy());
         }
         return cfUserPaymentAgencyExample;
     }
 
     @Override
     public List<CfUserPaymentAgency> getListByQuery(CfUserPaymentAgencyQuery cfUserPaymentAgencyQuery) {
-        return cfUserPaymentAgencyMapper.selectByExample(getExampleByQuery(cfUserPaymentAgencyQuery));
+        return cfUserPaymentAgencyMapper.selectList(getExampleByQuery(cfUserPaymentAgencyQuery));
     }
 
     @Override
@@ -114,13 +117,13 @@ public class CfUserPaymentAgencyServiceImpl implements CfUserPaymentAgencyServic
 
     @Override
     public CfUserPaymentAgency update(CfUserPaymentAgency cfUserPaymentAgency) {
-        cfUserPaymentAgencyMapper.updateByPrimaryKeySelective(cfUserPaymentAgency);
+        cfUserPaymentAgencyMapper.updateById(cfUserPaymentAgency);
         return cfUserPaymentAgency;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfUserPaymentAgencyMapper.deleteByPrimaryKey(id);
+        return cfUserPaymentAgencyMapper.deleteById(id);
     }
 
     @Override

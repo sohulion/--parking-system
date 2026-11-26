@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * @author 47081
  * @version 1.0
  * @description netSdk错误类型枚举
- * @date 2020/7/28
+ * @date 2026/11/23 17:34
  */
 public enum ENUMERROR {
     NET_UNDEFIND(-2, "没有定义"),

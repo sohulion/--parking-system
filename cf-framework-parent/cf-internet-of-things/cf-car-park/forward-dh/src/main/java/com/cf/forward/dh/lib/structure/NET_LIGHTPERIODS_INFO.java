@@ -7,7 +7,7 @@ import com.cf.forward.dh.lib.enumeration.EM_TRFAFFIC_LIGHT_TYPE;
  * 交通灯的持续时间，时间单位毫秒
  *
  * @author ： 47040
- * @since ： Created in 2020/8/29 16:48
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_LIGHTPERIODS_INFO extends NetSDKLib.SdkStructure {
 

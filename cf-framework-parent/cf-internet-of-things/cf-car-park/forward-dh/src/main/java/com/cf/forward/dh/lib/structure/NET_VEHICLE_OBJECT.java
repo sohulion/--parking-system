@@ -8,7 +8,7 @@ import com.cf.forward.dh.lib.enumeration.EM_VEHICLEINOUT_CAR_TYPE;
  * 车辆信息
  *
  * @author ： 47040
- * @since ： Created in 2020/12/17 11:54
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_VEHICLE_OBJECT extends NetSDKLib.SdkStructure {
     /**

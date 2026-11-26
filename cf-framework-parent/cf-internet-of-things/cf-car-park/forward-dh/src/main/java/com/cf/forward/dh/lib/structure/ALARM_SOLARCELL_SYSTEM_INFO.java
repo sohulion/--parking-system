@@ -12,7 +12,7 @@ import com.cf.forward.dh.lib.enumeration.EM_SOLARCELL_SYSTEM_FAULT_TYPE;
  * \else
  * 事件类型 {@link SDK_ALARM_Ex_TYPE#SDK_ALARM_SOLARCELL_SYSTEM_INFO}(太阳能系统信息上报)
  * \endif
- * @date 2020/8/11
+ * @date 2026/11/23 17:34
  */
 public class ALARM_SOLARCELL_SYSTEM_INFO extends NetSDKLib.SdkStructure {
     /**

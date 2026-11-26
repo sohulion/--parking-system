@@ -1,7 +1,8 @@
 package com.cf.charging.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.charging.domain.CfChargingPort;
-import com.cf.charging.domain.CfChargingPortExample;
 import com.cf.charging.domain.request.CfChargingPortQuery;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public interface CfChargingPortService {
 
     Integer delete(String id);
 
-    CfChargingPortExample getExampleByQuery(CfChargingPortQuery cfChargingPortQuery);
+    QueryWrapper<CfChargingPort> getExampleByQuery(CfChargingPortQuery cfChargingPortQuery);
 
     List<CfChargingPort> getListByQuery(CfChargingPortQuery cfChargingPortQuery);
 

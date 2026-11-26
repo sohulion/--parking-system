@@ -1,7 +1,8 @@
 package com.cf.pay.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.pay.domain.CfQrCode;
-import com.cf.pay.domain.CfQrCodeExample;
 import com.cf.pay.domain.request.CfQrCodeQuery;
 import com.google.zxing.WriterException;
 
@@ -24,7 +25,7 @@ public interface CfQrCodeService {
 
     CfQrCode findById(String id, boolean expectEmpty);
 
-    CfQrCodeExample getExampleByQuery(CfQrCodeQuery cfQrCodeQuery);
+    QueryWrapper<CfQrCode> getExampleByQuery(CfQrCodeQuery cfQrCodeQuery);
 
     List<CfQrCode> getListByQuery(CfQrCodeQuery cfQrCodeQuery);
 

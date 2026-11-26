@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_USER_PICTURE_DATA
  * description：
  * author：251589
- * createTime：2020/12/22 21:56
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

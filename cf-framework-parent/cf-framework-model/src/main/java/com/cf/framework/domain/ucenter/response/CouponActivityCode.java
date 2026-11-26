@@ -2,12 +2,12 @@ package com.cf.framework.domain.ucenter.response;
 
 import com.cf.framework.domain.response.ResultCode;
 import com.google.common.collect.ImmutableMap;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.ToString;
 
 
 /**
- * Created by admin on 2020/3/5.
+ * Created by admin on 2026/11/23.
  */
 @ToString
 public enum CouponActivityCode implements ResultCode {
@@ -24,14 +24,14 @@ public enum CouponActivityCode implements ResultCode {
     ;
 
     //操作代码
-    @ApiModelProperty(value = "操作是否成功", example = "true", required = true)
+    @Schema(description = "操作是否成功", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     boolean success;
 
     //操作代码
-    @ApiModelProperty(value = "操作代码", example = "22001", required = true)
+    @Schema(description = "操作代码", example = "22001", requiredMode = Schema.RequiredMode.REQUIRED)
     int code;
     //提示信息
-    @ApiModelProperty(value = "操作提示", example = "操作过于频繁！", required = true)
+    @Schema(description = "操作提示", example = "操作过于频繁！", requiredMode = Schema.RequiredMode.REQUIRED)
     String message;
     private CouponActivityCode(boolean success, int code, String message){
         this.success = success;

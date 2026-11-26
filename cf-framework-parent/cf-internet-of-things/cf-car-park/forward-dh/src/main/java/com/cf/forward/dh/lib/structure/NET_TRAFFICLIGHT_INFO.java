@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * className：NET_TRAFFICLIGHT_INFO
  * description：交通信号灯信息
  * author：251589
- * createTime：2021/1/19 15:04
+ * createTime：2026/11/23 17:35
  *
  * @version v1.0
  */

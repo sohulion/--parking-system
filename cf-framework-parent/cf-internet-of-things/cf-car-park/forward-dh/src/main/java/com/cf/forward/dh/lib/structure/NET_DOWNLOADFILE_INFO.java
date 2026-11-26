@@ -8,7 +8,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.MAX_PATH;
  * CLIENT_DownLoadMultiFile 接口参数
  *
  * @author ： 47040
- * @since ： Created in 2020/12/28 15:36
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_DOWNLOADFILE_INFO extends NetSDKLib.SdkStructure {
 

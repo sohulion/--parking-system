@@ -6,7 +6,7 @@ import com.cf.ucenter.admin.swagger.RoleSwagger;
 import com.cf.ucenter.domain.CfRole;
 import com.cf.ucenter.request.CfRoleForm;
 import com.cf.ucenter.service.CfRoleService;
-import org.apache.dubbo.config.annotation.Reference;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -22,14 +22,14 @@ import java.util.List;
  *
  * @ClassName RoleController
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/21/021 15:05
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 @RestController
 @RequestMapping("roleAdmin/")
 @Validated
 public class RoleController implements RoleSwagger {
-    @Reference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
+    @DubboReference(version = "1.0.0", retries = 0, timeout = 30000, check = false)
     private CfRoleService cfRoleService;
 
     @PreAuthorize("hasAuthority('ucenter-RoleController-list')")

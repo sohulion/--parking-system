@@ -1,7 +1,8 @@
 package com.cf.ucenter.service;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.ucenter.domain.CfAppVersionLog;
-import com.cf.ucenter.domain.CfAppVersionLogExample;
 import com.cf.ucenter.request.CfAppVersionLogQuery;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  *
  * @ClassName CfAppVersionLogService
  * @Author 隔壁小王子 981011512@qq.com
- * @Date 2020/12/11/011 23:06
+ * @Date 2026/11/23 17:34
  * @Version 1.0
  **/
 public interface CfAppVersionLogService {
@@ -49,6 +50,6 @@ public interface CfAppVersionLogService {
      * @param cfAppVersionLogQuery
      * @return
      */
-    CfAppVersionLogExample getExampleByQuery(CfAppVersionLogQuery cfAppVersionLogQuery);
+    QueryWrapper<CfAppVersionLog> getExampleByQuery(CfAppVersionLogQuery cfAppVersionLogQuery);
 
 }

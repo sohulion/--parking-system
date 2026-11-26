@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 道闸栏状态
- * @date 2020/12/15
+ * @date 2026/11/23 17:34
  */
 public enum EM_TRAFFICSTROBE_STATUS {
 

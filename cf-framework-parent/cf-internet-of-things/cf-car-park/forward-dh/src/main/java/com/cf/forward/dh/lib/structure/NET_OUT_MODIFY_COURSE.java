@@ -6,7 +6,7 @@ import com.cf.forward.dh.lib.NetSDKLib;
  * 修改课程记录 出参指针 {@link NetSDKLib#CLIENT_ModifyCourse}
  *
  * @author ： 47040
- * @since ： Created in 2020/9/17 16:42
+ * @since ： Created in 2026/11/23 17:35
  */
 public class NET_OUT_MODIFY_COURSE extends NetSDKLib.SdkStructure {
     /**

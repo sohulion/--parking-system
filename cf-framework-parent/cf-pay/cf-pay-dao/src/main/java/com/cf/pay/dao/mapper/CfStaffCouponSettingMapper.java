@@ -1,33 +1,29 @@
 package com.cf.pay.dao.mapper;
 
+
+
+import org.apache.ibatis.annotations.Insert;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cf.pay.domain.CfStaffCouponSetting;
-import com.cf.pay.domain.CfStaffCouponSettingExample;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CfStaffCouponSettingMapper {
-    int countByExample(CfStaffCouponSettingExample example);
+public interface CfStaffCouponSettingMapper extends BaseMapper<CfStaffCouponSetting> {
 
-    int deleteByExample(CfStaffCouponSettingExample example);
+    @Insert(value = """
+<script>
 
-    int deleteByPrimaryKey(String id);
+    insert into cf_staff_coupon_setting
+    (id,same_day_quota,staff_id,coupon_activity_id,coupon_type)
+    values
+    <foreach collection="list" item="item" index="index" separator=",">
+      (#{item.id},#{item.sameDayQuota},#{item.staffId},#{item.couponActivityId},#{item.couponType})
+    </foreach>
+  
+</script>
 
-    int insert(CfStaffCouponSetting record);
-
-    int insertSelective(CfStaffCouponSetting record);
-
-    List<CfStaffCouponSetting> selectByExample(CfStaffCouponSettingExample example);
-
-    CfStaffCouponSetting selectByPrimaryKey(String id);
-
-    int updateByExampleSelective(@Param("record") CfStaffCouponSetting record, @Param("example") CfStaffCouponSettingExample example);
-
-    int updateByExample(@Param("record") CfStaffCouponSetting record, @Param("example") CfStaffCouponSettingExample example);
-
-    int updateByPrimaryKeySelective(CfStaffCouponSetting record);
-
-    int updateByPrimaryKey(CfStaffCouponSetting record);
+    """)
 
     int batchAdd(List<CfStaffCouponSetting> cfStaffCouponSettingList);
 }

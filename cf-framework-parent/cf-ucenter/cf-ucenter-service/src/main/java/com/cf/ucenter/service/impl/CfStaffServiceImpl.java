@@ -1,5 +1,9 @@
 package com.cf.ucenter.service.impl;
 
+
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.cf.framework.domain.response.CommonCode;
 import com.cf.framework.domain.ucenter.response.StaffCode;
 import com.cf.framework.exception.ExceptionCast;
@@ -13,14 +17,14 @@ import com.cf.ucenter.service.CfUserRoleService;
 import com.cf.ucenter.service.CfUserService;
 import com.github.pagehelper.PageHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Service(version = "1.0.0", loadbalance = "roundrobin")
+@DubboService(version = "1.0.0", loadbalance = "roundrobin")
 @Transactional
 public class CfStaffServiceImpl implements CfStaffService {
 
@@ -57,34 +61,34 @@ public class CfStaffServiceImpl implements CfStaffService {
         if(cfStaff.getStaffId().equals(cfStaff.getEmployerId())){
             ExceptionCast.cast(StaffCode.CANT_NOT_ADD_YOURSELF);
         }
-        cfStaffMapper.updateByPrimaryKey(cfStaff);
+        cfStaffMapper.updateById(cfStaff);
         return cfStaff;
     }
 
     @Override
     public Integer delete(String id) {
-        return cfStaffMapper.deleteByPrimaryKey(id);
+        return cfStaffMapper.deleteById(id);
     }
 
     @Override
-    public CfStaffExample getExampleByQuery(CfStaffQuery cfStaffQuery) {
-        CfStaffExample cfStaffExample = new CfStaffExample();
-        CfStaffExample.Criteria criteria = cfStaffExample.createCriteria();
+    public QueryWrapper<CfStaff> getExampleByQuery(CfStaffQuery cfStaffQuery) {
+        QueryWrapper<CfStaff> cfStaffExample = Wrappers.query();
+        QueryWrapper<CfStaff> criteria = cfStaffExample;
         if(StringUtils.isNotEmpty(cfStaffQuery.getEmployerId())){
-            criteria.andEmployerIdEqualTo(cfStaffQuery.getEmployerId());
+            criteria.eq("employer_id", cfStaffQuery.getEmployerId());
         }
         if(StringUtils.isNotEmpty(cfStaffQuery.getStaffId())){
-            criteria.andStaffIdEqualTo(cfStaffQuery.getStaffId());
+            criteria.eq("staff_id", cfStaffQuery.getStaffId());
         }
         if(cfStaffQuery.getMinCreateTime()!=null){
-            criteria.andCreateTimeGreaterThanOrEqualTo(cfStaffQuery.getMinCreateTime());
+            criteria.ge("create_time", cfStaffQuery.getMinCreateTime());
         }
         if(cfStaffQuery.getMaxCreateTime()!=null){
-            criteria.andCreateTimeLessThanOrEqualTo(cfStaffQuery.getMaxCreateTime());
+            criteria.le("create_time", cfStaffQuery.getMaxCreateTime());
         }
 
         if(StringUtils.isNotEmpty(cfStaffQuery.getOrderBy())){
-            cfStaffExample.setOrderByClause(cfStaffQuery.getOrderBy());
+            cfStaffExample.last("order by " + cfStaffQuery.getOrderBy());
         }
         if(cfStaffQuery.getPage()!=null && cfStaffQuery.getSize()!=null){
             PageHelper.startPage(cfStaffQuery.getPage(), cfStaffQuery.getSize());
@@ -94,25 +98,25 @@ public class CfStaffServiceImpl implements CfStaffService {
 
     @Override
     public List<CfStaff> getListByQuery(CfStaffQuery cfStaffQuery) {
-        return cfStaffMapper.selectByExample(getExampleByQuery(cfStaffQuery));
+        return cfStaffMapper.selectList(getExampleByQuery(cfStaffQuery));
     }
 
     @Override
     public Integer countByQuery(CfStaffQuery cfStaffQuery) {
         cfStaffQuery.setPage(null);
-        return cfStaffMapper.countByExample(getExampleByQuery(cfStaffQuery));
+        return cfStaffMapper.selectCount(getExampleByQuery(cfStaffQuery)).intValue();
     }
 
     @Override
     public CfStaff employerDeleteStaff(String employerId, String id) {
-        CfStaff cfStaff = cfStaffMapper.selectByPrimaryKey(id);
+        CfStaff cfStaff = cfStaffMapper.selectById(id);
         if(cfStaff==null || cfStaff.getId()==null){
             ExceptionCast.cast(StaffCode.STAFF_DOES_NOT_EXIST);
         }
         if(!cfStaff.getEmployerId().equals(employerId)){
             ExceptionCast.cast(StaffCode.STAFF_NOT_BELONG_TO_YOU);
         }
-        int i = cfStaffMapper.deleteByPrimaryKey(id);
+        int i = cfStaffMapper.deleteById(id);
         if(i==0){
             ExceptionCast.cast(CommonCode.FAIL);
         }
@@ -122,7 +126,7 @@ public class CfStaffServiceImpl implements CfStaffService {
 
     @Override
     public CfStaff employerUpdateStaff(CfStaff cfStaff) {
-        CfStaff cfStaffOld = cfStaffMapper.selectByPrimaryKey(cfStaff.getId());
+        CfStaff cfStaffOld = cfStaffMapper.selectById(cfStaff.getId());
         if(cfStaffOld==null || cfStaffOld.getId()==null){
             ExceptionCast.cast(StaffCode.STAFF_DOES_NOT_EXIST);
         }

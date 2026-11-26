@@ -9,7 +9,7 @@ import static com.cf.forward.dh.lib.NetSDKLib.CUSTOM_TITLE_LEN;
  *
  * @author 47040
  * @version 1.0.0
- * @since Created in 2021/3/8 20:16
+ * @since Created in 2026/11/23 17:35
  */
 public class NET_USER_DEF_TITLE_INFO extends NetSDKLib.SdkStructure {
     /**

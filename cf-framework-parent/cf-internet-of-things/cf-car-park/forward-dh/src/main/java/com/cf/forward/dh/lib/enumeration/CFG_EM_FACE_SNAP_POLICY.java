@@ -3,7 +3,7 @@ package com.cf.forward.dh.lib.enumeration;
 /**
  * @author 251823
  * @description 人体检测及人体识别支持的脸部抓拍策略（定制）
- * @date 2021/01/11
+ * @date 2026/11/23 17:34
  */
 public enum CFG_EM_FACE_SNAP_POLICY {
 	// 未知
